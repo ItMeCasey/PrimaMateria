@@ -2,6 +2,7 @@
 
 ## 2026.12.1 (not released)
 
+- Fixed: the game crashed at startup on Forge (26.2 and 26.3) with the released jar, which holds both loaders' code.
 - Fixed: the mod now loads before ModJS, so startup scripts can reach its script global.
 
 ## 2026.11.2 (not released)

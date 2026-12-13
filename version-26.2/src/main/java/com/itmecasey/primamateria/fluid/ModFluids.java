@@ -64,8 +64,9 @@ public final class ModFluids {
         for (String name : FACTORIES) {
             try {
                 return (Factory) Class.forName(name).getDeclaredConstructor().newInstance();
-            } catch (ClassNotFoundException e) {
-                // the other loader's class: not in this jar
+            } catch (ClassNotFoundException | NoClassDefFoundError e) {
+                // the other loader's class: not in this jar, or (in the combined release jar) in it but built on an API
+                // this loader does not have
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("Cannot start the fluid factory " + name, e);
             }
