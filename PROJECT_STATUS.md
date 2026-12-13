@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-12
-Summary: Prima Materia 2026.11.2 is code complete and not released: real placeable fluids (brine and a molten fluid for every metal, vanilla and compat), ore compat for 95 materials of other mods by item tag, recipe sync to dedicated-server clients, all sounds and the pour particle triggered, drawn crystal textures, structure-file start island; Casey plays it next.
+Updated: 2026-12-13
+Summary: Prima Materia 2026.12.1 is released as beta on GitHub and CurseForge (two combined jars, 26.2 and 26.3), fixing the Forge startup crash of the 2026.11.2 jars; real fluids, ore compat for 95 materials and recipe sync to dedicated-server clients shipped in 2026.11.2; Casey plays it next.
 Spend: none
 
 ## Design
@@ -121,4 +121,6 @@ Spend: none
 - [ ] Add Prima Materia to the Command Center (Project Manager) (w:1)
 
 ## Fixes
-- [~] 2026.12.1: loads before ModJS so startup scripts see the global; not tried in a game, not released (w:1)
+- [~] Loads before ModJS so startup scripts see the global; released in 2026.12.1, not tried in a game (w:1)
+- [x] Forge startup crash with the combined jar fixed; server check passed on both Forge dev builds with both loaders' fluid classes present, fix confirmed in the released jars (w:2)
+- [x] Release 2026.12.1 on GitHub (tag v2026.12.1) and CurseForge as beta (file ids 10281962 and 10281964) (w:2)
