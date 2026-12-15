@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LAUNCH = r"C:\Users\casey\.claude\tools\launch-isolated.ps1"
+LAUNCH = (__import__("os").path.expanduser("~") + '\\.claude\\tools\\launch-isolated.ps1')
 BASH = r"C:\Program Files\Git\usr\bin\bash.exe"
 TIMEOUT = 900
 OPTIONS = {
@@ -60,7 +60,7 @@ def tour(layer):
     theme = ''
     # The client holds one of the global Gradle slots (at most 3 builds on this PC) for as long as it runs.
     mode = os.environ.get("PRIMA_TOUR", "1")  # "fluids" runs the fluid tour (FluidTour) instead of the sieve tour
-    command = (r'set PRIMAMATERIA_SHOTS=' + mode + r'&& "' + BASH + r'" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew runClient --no-daemon -q -PdevTools -PwindowSize=1904x1041')
+    command = (r'set PRIMAMATERIA_SHOTS=' + mode + r'&& "' + BASH + ('" ' + __import__("os").path.expanduser("~").replace("\\", "/") + '/.claude/tools/gradle-slot.sh ./gradlew runClient --no-daemon -q -PdevTools -PwindowSize=1904x1041'))
     start = time.time()
     subprocess.run(["powershell", "-NoProfile", "-File", LAUNCH, "-Run", "-WorkDir", str(folder), "-Command", command], check=True)
     done = False

@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LAUNCH = r"C:\Users\casey\.claude\tools\launch-isolated.ps1"
+LAUNCH = (__import__("os").path.expanduser("~") + '\\.claude\\tools\\launch-isolated.ps1')
 TIMEOUT = 900
 OPTIONS = {
     "tutorialStep": "none", "onboardAccessibility": "false", "skipMultiplayerWarning": "true", "joinedFirstServer": "true",

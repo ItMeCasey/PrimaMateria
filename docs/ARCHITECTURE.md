@@ -2,7 +2,7 @@
 
 Forge and NeoForge on Minecraft 26.2 and 26.3 only. Four jars' worth of code, combined into one jar per Minecraft version the way Barely Crafting does it. Java 25. Mod id `primamateria`, package `com.itmecasey.primamateria`, version `2026.11.1`.
 
-The layout is a copy of `C:\Users\casey\Desktop\Minecraft Projects\BarelyCrafting` (four modules, shared `common/`, `version-26.2` as the source of truth, `version-26.3` generated) with ideas from `C:\Users\casey\Desktop\Minecraft Projects\BarelyStorage` (an `art/` style model pipeline). Read those two before scaffolding.
+The layout is a copy of `H:\Minecraft Projects\BarelyCrafting` (four modules, shared `common/`, `version-26.2` as the source of truth, `version-26.3` generated) with ideas from `H:\Minecraft Projects\BarelyStorage` (an `art/` style model pipeline). Read those two before scaffolding.
 
 ## 1. Folders
 
@@ -61,7 +61,7 @@ Rules that keep it in order:
 - **`common/` has no game classes.** It compiles and tests without Minecraft. Everything a number depends on lives there.
 - **`version-26.2` is edited by hand; `version-26.3` is never edited by hand.** `scripts/sync_versions.py` copies and patches it. Each known 26.3 difference is one function in that script.
 - **Each loader folder is its own Gradle build** that includes `common/` and its `version-*` folder as source sets. Loader code is only: entry point, event bus wiring, item and fluid handler capabilities, network registration, client entry.
-- **Every Gradle command goes through the slot wrapper:** `bash /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew <tasks> --no-daemon`.
+- **Every Gradle command goes through the slot wrapper:** `bash ~/.claude/tools/gradle-slot.sh ./gradlew <tasks> --no-daemon`.
 - **Dev test server ports** (in the port registry): 8734 NeoForge 26.2, 8735 Forge 26.2, 8736 NeoForge 26.3, 8737 Forge 26.3.
 
 ## 2. Data formats
@@ -171,7 +171,7 @@ Optional `mature_boost` (0 to 1) shortens the maturing time once.
 
 ### Compat with other mods' materials (later in the first release)
 
-Source: `C:\Users\casey\Desktop\Mod-Playbook\ore-matrix\PRIMA_COMPAT_LISTS.md` (the materials per version and loader that need an entry beyond vanilla; the matrix files in the same folder give the exact ids and tags per mod; `data/<version>-<loader>.json` is machine readable). Compat is plain datapack data, so it ships as extra optional files that only apply when the mod's items exist: sifting drops for a metal's raw material or dust, crushing of its ores, melting and casting of its ingots, written against the convention tags (`c:ores/<metal>`, `c:raw_materials/<metal>`, `c:ingots/<metal>`, `c:dusts/<metal>`, `c:gems/<gem>`) so one file covers every mod that follows them. Mod-specific ids are used only where a mod ignores the tags. Only the 26.2 and 26.3 lists apply (NeoForge 26.2: 181 materials, Forge 26.2: 68, NeoForge 26.3: 163, Forge 26.3: 45).
+Source: `%USERPROFILE%\Desktop\Mod-Playbook\ore-matrix\PRIMA_COMPAT_LISTS.md` (the materials per version and loader that need an entry beyond vanilla; the matrix files in the same folder give the exact ids and tags per mod; `data/<version>-<loader>.json` is machine readable). Compat is plain datapack data, so it ships as extra optional files that only apply when the mod's items exist: sifting drops for a metal's raw material or dust, crushing of its ores, melting and casting of its ingots, written against the convention tags (`c:ores/<metal>`, `c:raw_materials/<metal>`, `c:ingots/<metal>`, `c:dusts/<metal>`, `c:gems/<gem>`) so one file covers every mod that follows them. Mod-specific ids are used only where a mod ignores the tags. Only the 26.2 and 26.3 lists apply (NeoForge 26.2: 181 materials, Forge 26.2: 68, NeoForge 26.3: 163, Forge 26.3: 45).
 
 ### World
 

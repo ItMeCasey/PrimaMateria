@@ -28,7 +28,7 @@ PORTS = {
     "neoforge-26.2": PORT_BASE, "forge-26.2": PORT_BASE + 1, "neoforge-26.3": PORT_BASE + 2, "forge-26.3": PORT_BASE + 3,
 }
 TIMEOUT = 900
-SLOT = "/c/Users/casey/.claude/tools/gradle-slot.sh"
+SLOT = (__import__("os").path.expanduser("~").replace("\\", "/") + '/.claude/tools/gradle-slot.sh')
 GIT_BASH = Path("C:/Program Files/Git/bin/bash.exe")
 BASH = str(GIT_BASH) if GIT_BASH.exists() else "bash"
 # Real load problems: the loader could not load a mod, or an error names this mod. Netty and log4j probe lines about native
