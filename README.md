@@ -1,5 +1,7 @@
 # Prima Materia
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/awURvxU9xv)
+
 A skyblock resource mod for Minecraft 26.2 and 26.3 on Forge and NeoForge. You start on a small island in the void and make everything from first matter: crush stone with a hammer, shake it through a sieve, soak and grow it in a barrel, melt and cast it in a crucible, and let wound-up and fired drives do the shaking for you.
 
 By ItMeCasey Studios. Mod id `primamateria`. First release planned as `2026.11.1`.

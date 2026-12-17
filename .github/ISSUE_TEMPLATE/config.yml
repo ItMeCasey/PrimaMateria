@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: No GitHub account? Report on Discord
+    url: https://discord.gg/awURvxU9xv
+    about: Post it in the mod's Discord channels instead.
   - name: How Prima Materia works and what it covers
     url: https://itmecasey.com/wiki/primamateria/
     about: How sieves, hammers, barrels and crucibles work, the mesh tiers, the data formats and the config file. Read this first.
