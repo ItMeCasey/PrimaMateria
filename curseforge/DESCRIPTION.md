@@ -1,5 +1,7 @@
 ![Prima Materia](https://raw.githubusercontent.com/ItMeCasey/PrimaMateria/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/awURvxU9xv) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/primamateria/)
+
 **Crush it, sieve it, soak it, melt it. A skyblock resource mod where every material comes from breaking matter down and sorting it.**
 
 Prima Materia is a skyblock resource mod for Forge and NeoForge on Minecraft 26.2 and 26.3. You start on a small island in the void with one tree. Hammer leaves into fiber, shake gravel through a sieve, soak stone meal in a barrel, grow crystals in brine, melt dust in a crucible and cast it into ingots. Drives shake the sieves for you. Every recipe and every drop table is a datapack file, so packs can change all of it. Wiki: https://itmecasey.com/wiki/primamateria/
