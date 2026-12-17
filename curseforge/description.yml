@@ -1,0 +1,39 @@
+folder: PrimaMateria
+name: Prima Materia
+discord: https://discord.gg/awURvxU9xv
+summary: A skyblock resource mod where every material comes from breaking matter down and sorting it.
+intro: You start on a small island in the void with one tree. Hammer, sieve, soak and melt your way from leaves to netherite.
+sections:
+- header: features
+  title: Features
+  text: '- **Sieves** with five mesh tiers that decide what you can find.
+
+    - **Hammers** from wood to netherite.
+
+    - **Barrels** for water, compost, clay, brine and growing crystals.
+
+    - **Crucible and casting tray** to melt dust and pour ingots.
+
+    - **Drives** that shake the sieves for you.
+
+    - **A Void Island world type** to start on.'
+- header: compat
+  title: Compatibility
+  text: '- Metals and gems from other mods, by item tag
+
+    - BEI, JEI and REI
+
+    - Show Me What This Is and Jade
+
+    - Datapacks, KubeJS and ModJS can change every recipe and drop'
+faq:
+- - Does it need any other mod?
+  - No.
+- - Can I use it in my modpack?
+  - Yes.
+series: ItMeCasey
+related:
+- skyblock-resources
+- AeroFlux
+- HollowCrustMiningDimension
+wiki: https://itmecasey.com/wiki/primamateria/
