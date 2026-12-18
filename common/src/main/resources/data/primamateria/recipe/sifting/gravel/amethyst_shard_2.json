@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "minecraft:amethyst_shard",
+  "chance": 0.015,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

@@ -27,7 +27,7 @@ public final class ScriptContent {
     }
 
     private enum Kind {
-        ADD, REMOVE, REPLACE
+        ADD, REMOVE, REPLACE, CLEAR
     }
 
     private record Op(Kind kind, String family, Map<String, Object> filter, Map<String, Object> data, int serial) {
@@ -35,7 +35,19 @@ public final class ScriptContent {
 
     static final Map<String, Family<?>> FAMILIES = new LinkedHashMap<>();
     private static final List<Op> OPS = new CopyOnWriteArrayList<>();
+    private static volatile Runnable onChange;
     private static int serial;
+
+    public static void setOnChange(Runnable listener) {
+        onChange = listener;
+    }
+
+    private static void notifyChange() {
+        Runnable r = onChange;
+        if (r != null) {
+            r.run();
+        }
+    }
 
     private static <R> void family(String name, Function<Snapshot, List<R>> read, BiFunction<String, Map<String, Object>, R> make) {
         FAMILIES.put(name, new Family<>(name, read, make));
@@ -74,8 +86,12 @@ public final class ScriptContent {
             }
             return new RecipeLookup.Melting(id, Fields.str(m, "input"), target, Fields.integer(m, "amount", 20));
         });
-        family("casting", Snapshot::casting, (id, m) -> new RecipeLookup.Casting(id, Fields.str(m, Fields.optional(m, "fluid").isEmpty() ? "melt" : "fluid"),
-                Fields.integer(m, "amount", 100), Fields.str(m, "result"), Fields.integer(m, "time", 60)));
+        family("casting", Snapshot::casting, (id, m) -> {
+            String pat = Fields.optional(m, "pattern");
+            return new RecipeLookup.Casting(id, Fields.str(m, Fields.optional(m, "fluid").isEmpty() ? "melt" : "fluid"),
+                    pat.isEmpty() ? com.itmecasey.primamateria.Ids.full(com.itmecasey.primamateria.Ids.INGOT_PATTERN) : pat,
+                    Fields.integer(m, "amount", 100), Fields.str(m, "result"), Fields.integer(m, "time", 60));
+        });
         family("meshes", Snapshot::meshes, (id, m) -> new RecipeLookup.Mesh(id, Fields.str(m, "item"),
                 Fields.integer(m, "tier", 1), Fields.number(m, "speed", 1.0), Fields.optional(m, "texture"),
                 Fields.integer(m, "slot", 1)));
@@ -83,6 +99,15 @@ public final class ScriptContent {
                 Fields.optional(m, "state"), Fields.integer(m, "heat", 1)));
         family("compost", Snapshot::compost, (id, m) -> new RecipeLookup.Compost(id, Fields.idOrTag(m, "item"),
                 Fields.integer(m, "units", 100), Fields.number(m, "mature_boost", 0.0)));
+        family("patterns", Snapshot::patterns, (id, m) -> new RecipeLookup.Pattern(id,
+                m.containsKey("pattern") ? Fields.str(m, "pattern") : Fields.idOrTag(m, "item")));
+        family("fluids", Snapshot::fluids, (id, m) -> {
+            String fluidId = m.containsKey("fluid") ? Fields.str(m, "fluid") : Fields.str(m, "id");
+            boolean hot = Fields.bool(m, "hot", false);
+            boolean molten = Fields.bool(m, "molten", hot);
+            int glow = Math.max(0, Math.min(15, Fields.integer(m, "glow", 0)));
+            return new RecipeLookup.FluidDef(id, fluidId, Fields.color(m, "color"), glow, hot, molten);
+        });
     }
 
     private ScriptContent() {
@@ -99,6 +124,7 @@ public final class ScriptContent {
             return false;
         }
         OPS.add(new Op(Kind.ADD, family, Map.of(), Fields.copy(data), ++serial));
+        notifyChange();
         return true;
     }
 
@@ -113,6 +139,7 @@ public final class ScriptContent {
             return false;
         }
         OPS.add(new Op(Kind.REMOVE, family, Fields.copy(filter), Map.of(), ++serial));
+        notifyChange();
         return true;
     }
 
@@ -126,16 +153,47 @@ public final class ScriptContent {
             return false;
         }
         OPS.add(new Op(Kind.REPLACE, family, Fields.copy(filter), Fields.copy(data), ++serial));
+        notifyChange();
         return true;
+    }
+
+    /** Removes every entry in {@code family} (including datapack entries) until reset or a later {@code add}. */
+    public static boolean removeAll(String family) {
+        if (!FAMILIES.containsKey(family)) {
+            LOG.warning("Prima Materia: scripts cannot change '" + family + "'");
+            return false;
+        }
+        OPS.add(new Op(Kind.CLEAR, family, Map.of(), Map.of(), ++serial));
+        notifyChange();
+        return true;
+    }
+
+    /** Number of live entries currently in {@code family} in {@link RecipeLookup#get()}. */
+    public static int count(String family) {
+        Family<?> f = FAMILIES.get(family);
+        if (f == null) {
+            return 0;
+        }
+        return f.read().apply(RecipeLookup.get()).size();
     }
 
     /** Forgets every script change (a script reload, tests). */
     public static void clear() {
         OPS.clear();
+        notifyChange();
     }
 
     public static boolean hasChanges() {
         return !OPS.isEmpty();
+    }
+
+    public static boolean hasChanges(String family) {
+        for (Op op : OPS) {
+            if (op.family().equals(family)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean check(String family, Map<String, Object> data) {
@@ -173,7 +231,7 @@ public final class ScriptContent {
         return new Snapshot(cast(lists.get("crushing")), cast(lists.get("sifting")), cast(lists.get("residue")),
                 cast(lists.get("composting")), cast(lists.get("soaking")), cast(lists.get("mixing")), cast(lists.get("steeping")),
                 cast(lists.get("growing")), cast(lists.get("melting")), cast(lists.get("casting")), cast(lists.get("meshes")),
-                cast(lists.get("heat")), cast(lists.get("compost")));
+                cast(lists.get("heat")), cast(lists.get("compost")), cast(lists.get("patterns")), cast(lists.get("fluids")));
     }
 
     /** The snapshot with every script change applied, in script order. Returns the same snapshot when there are none. */
@@ -188,6 +246,10 @@ public final class ScriptContent {
         for (Op op : OPS) {
             List<Object> list = lists.get(op.family());
             Family<?> f = FAMILIES.get(op.family());
+            if (op.kind() == Kind.CLEAR) {
+                list.clear();
+                continue;
+            }
             if (op.kind() != Kind.ADD) {
                 list.removeIf(r -> matches(r, op.filter()));
             }
@@ -202,7 +264,7 @@ public final class ScriptContent {
         return new Snapshot(cast(lists.get("crushing")), cast(lists.get("sifting")), cast(lists.get("residue")),
                 cast(lists.get("composting")), cast(lists.get("soaking")), cast(lists.get("mixing")), cast(lists.get("steeping")),
                 cast(lists.get("growing")), cast(lists.get("melting")), cast(lists.get("casting")), cast(lists.get("meshes")),
-                cast(lists.get("heat")), cast(lists.get("compost")));
+                cast(lists.get("heat")), cast(lists.get("compost")), cast(lists.get("patterns")), cast(lists.get("fluids")));
     }
 
     @SuppressWarnings("unchecked")

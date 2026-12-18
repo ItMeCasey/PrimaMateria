@@ -1,0 +1,10 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:polished_basalt",
+  "hammer_tier": 2,
+  "results": [
+    {
+      "item": "minecraft:basalt"
+    }
+  ]
+}

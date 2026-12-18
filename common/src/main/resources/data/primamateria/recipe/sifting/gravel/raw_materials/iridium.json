@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "#c:raw_materials/iridium",
+  "chance": 0.03,
+  "mesh_max": 2
+}

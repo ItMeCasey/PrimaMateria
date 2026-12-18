@@ -16,9 +16,9 @@ PM = "primamateria:"
 
 # input -> (fluid, mB). Item ids only: the convention tags differ between 26.x builds and mods.
 MELTING = {
-    "cobblestone": (MC + "cobblestone", MC + "lava", 200),
-    "stone": (MC + "stone", MC + "lava", 200),
-    "gravel": (MC + "gravel", MC + "lava", 200),
+    "cobblestone": (MC + "cobblestone", MC + "lava", 250),
+    "stone": (MC + "stone", MC + "lava", 250),
+    "gravel": (MC + "gravel", MC + "lava", 250),
     "netherrack": (MC + "netherrack", MC + "lava", 500),
     "copper_dust": (PM + "copper_dust", PM + "molten_copper", 20),
     "iron_dust": (PM + "iron_dust", PM + "molten_iron", 20),
@@ -31,22 +31,29 @@ MELTING = {
     "gold_ingot": (MC + "gold_ingot", PM + "molten_gold", 100),
 }
 
-# fluid -> (ingot, mB, ticks)
+# fluid -> (item, pattern_id_or_None, mB, ticks)
 CASTING = {
-    "copper_ingot": (PM + "molten_copper", MC + "copper_ingot", 100, 60),
-    "iron_ingot": (PM + "molten_iron", MC + "iron_ingot", 100, 60),
-    "gold_ingot": (PM + "molten_gold", MC + "gold_ingot", 100, 60),
+    "copper_ingot": (PM + "molten_copper", MC + "copper_ingot", None, 100, 60),
+    "copper_nugget": (PM + "molten_copper", MC + "copper_nugget", PM + "nugget_pattern", 11, 20),
+    "iron_ingot": (PM + "molten_iron", MC + "iron_ingot", None, 100, 60),
+    "iron_nugget": (PM + "molten_iron", MC + "iron_nugget", PM + "nugget_pattern", 11, 20),
+    "gold_ingot": (PM + "molten_gold", MC + "gold_ingot", None, 100, 60),
+    "gold_nugget": (PM + "molten_gold", MC + "gold_nugget", PM + "nugget_pattern", 11, 20),
 }
 
 # heat sources: (file, block or tag, state, heat)
 HEAT = [
     ("torch", {"block": MC + "torch"}, 1),
     ("wall_torch", {"block": MC + "wall_torch"}, 1),
+    ("lantern", {"block": MC + "lantern"}, 1),
+    ("soul_torch", {"block": MC + "soul_torch"}, 2),
+    ("soul_wall_torch", {"block": MC + "soul_wall_torch"}, 2),
+    ("soul_lantern", {"block": MC + "soul_lantern"}, 2),
     ("campfire", {"block": MC + "campfire", "state": {"lit": "true"}}, 2),
+    ("soul_campfire", {"block": MC + "soul_campfire", "state": {"lit": "true"}}, 2),
     ("magma_block", {"block": MC + "magma_block"}, 3),
-    ("fire", {"block": MC + "fire"}, 3),
-    ("lava", {"block": MC + "lava"}, 4),
-    ("soul_campfire", {"block": MC + "soul_campfire", "state": {"lit": "true"}}, 4),
+    ("lava", {"block": MC + "lava"}, 3),
+    ("fire", {"block": MC + "fire"}, 5),
     ("soul_fire", {"block": MC + "soul_fire"}, 5),
 ]
 
@@ -61,8 +68,11 @@ def main():
         shutil.rmtree(DATA / sub, ignore_errors=True)
     for name, (item, fluid, amount) in MELTING.items():
         write(DATA / "recipe/melting" / f"{name}.json", {"type": PM + "melting", "input": item, "result": fluid, "amount": amount})
-    for name, (fluid, item, amount, ticks) in CASTING.items():
-        write(DATA / "recipe/casting" / f"{name}.json", {"type": PM + "casting", "fluid": fluid, "amount": amount, "result": item, "time": ticks})
+    for name, (fluid, item, pattern, amount, ticks) in CASTING.items():
+        body = {"type": PM + "casting", "fluid": fluid, "amount": amount, "result": item, "time": ticks}
+        if pattern:
+            body["pattern"] = pattern
+        write(DATA / "recipe/casting" / f"{name}.json", body)
     for name, body, heat in HEAT:
         write(DATA / "primamateria/heat" / f"{name}.json", {**body, "heat": heat})
 

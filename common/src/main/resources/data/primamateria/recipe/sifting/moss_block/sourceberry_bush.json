@@ -1,0 +1,6 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "ars_nouveau:sourceberry_bush",
+  "chance": 0.01
+}

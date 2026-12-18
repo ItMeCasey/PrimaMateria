@@ -1,17 +1,20 @@
 package com.itmecasey.primamateria.fluid;
 
+import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.primamateria.Ids;
 import com.itmecasey.primamateria.ModContent;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+// core-bypass: molten fluids need lava physics and custom FluidType properties; BarelyCoreFluids is water-like only
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
@@ -44,16 +47,32 @@ public final class ModFluids {
     private static final Map<String, Fluid> SOURCES = new LinkedHashMap<>();
     private static final Map<String, Fluid> FLOWING = new LinkedHashMap<>();
     private static final Map<String, LiquidBlock> BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<Fluid>> SOURCE_SUPPLIERS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<Fluid>> FLOWING_SUPPLIERS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<LiquidBlock>> BLOCK_SUPPLIERS = new LinkedHashMap<>();
 
     private static final Factory FACTORY = loadFactory();
 
-    static {
+    /** Queues all source fluids, flowing fluids and liquid blocks with Barely Core for lazy registry-event creation. */
+    public static void registerAll() {
         Factory factory = FACTORY;
         for (String id : Ids.FLUIDS) {
-            Fluid source = factory.create(id, false);
-            SOURCES.put(id, source);
-            FLOWING.put(id, factory.create(id, true));
-            BLOCKS.put(id, new PrimaLiquidBlock((FlowingFluid) source, blockProps(id)));
+            SOURCE_SUPPLIERS.put(id, BarelyCoreRegistrations.register(Ids.MODID, Registries.FLUID, id, key -> {
+                Fluid source = factory.create(id, false);
+                SOURCES.put(id, source);
+                return source;
+            }));
+            FLOWING_SUPPLIERS.put(id, BarelyCoreRegistrations.register(Ids.MODID, Registries.FLUID, "flowing_" + id, key -> {
+                Fluid flowing = factory.create(id, true);
+                FLOWING.put(id, flowing);
+                return flowing;
+            }));
+            BLOCK_SUPPLIERS.put(id, BarelyCoreRegistrations.register(Ids.MODID, Registries.BLOCK, id, key -> {
+                // core-bypass: molten fluids need lava physics and custom FluidType properties
+                LiquidBlock block = new PrimaLiquidBlock((FlowingFluid) source(id), blockProps(id));
+                BLOCKS.put(id, block);
+                return block;
+            }));
         }
     }
 
@@ -92,17 +111,20 @@ public final class ModFluids {
 
     /** The source fluid of an id from {@link Ids#FLUIDS}. */
     public static Fluid source(String id) {
-        return SOURCES.get(id);
+        Fluid fluid = SOURCES.get(id);
+        return fluid != null ? fluid : SOURCE_SUPPLIERS.get(id).get();
     }
 
     /** The flowing fluid of an id from {@link Ids#FLUIDS}. */
     public static Fluid flowing(String id) {
-        return FLOWING.get(id);
+        Fluid fluid = FLOWING.get(id);
+        return fluid != null ? fluid : FLOWING_SUPPLIERS.get(id).get();
     }
 
     /** The liquid block of an id from {@link Ids#FLUIDS}. */
     public static LiquidBlock block(String id) {
-        return BLOCKS.get(id);
+        LiquidBlock block = BLOCKS.get(id);
+        return block != null ? block : BLOCK_SUPPLIERS.get(id).get();
     }
 
     /** Builds the real bucket item of a fluid; {@link ModContent} calls this while it builds its items. */

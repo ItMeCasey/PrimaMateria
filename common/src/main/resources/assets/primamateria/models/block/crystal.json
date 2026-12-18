@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "smooth_stone": "minecraft:block/smooth_stone",
-    "amethyst_cluster": "minecraft:block/amethyst_cluster",
-    "particle": "minecraft:block/smooth_stone"
+    "workshop_stone": "primamateria:block/workshop_stone",
+    "crystal_amethyst": "primamateria:block/crystal_amethyst",
+    "particle": "primamateria:block/workshop_stone"
   },
   "elements": [
     {
@@ -25,7 +25,7 @@
             11,
             16
           ],
-          "texture": "#smooth_stone"
+          "texture": "#workshop_stone"
         },
         "east": {
           "uv": [
@@ -34,7 +34,7 @@
             11,
             16
           ],
-          "texture": "#smooth_stone"
+          "texture": "#workshop_stone"
         },
         "south": {
           "uv": [
@@ -43,7 +43,7 @@
             11,
             16
           ],
-          "texture": "#smooth_stone"
+          "texture": "#workshop_stone"
         },
         "west": {
           "uv": [
@@ -52,7 +52,7 @@
             11,
             16
           ],
-          "texture": "#smooth_stone"
+          "texture": "#workshop_stone"
         },
         "up": {
           "uv": [
@@ -61,7 +61,7 @@
             11,
             11
           ],
-          "texture": "#smooth_stone"
+          "texture": "#workshop_stone"
         },
         "down": {
           "uv": [
@@ -70,7 +70,7 @@
             11,
             11
           ],
-          "texture": "#smooth_stone"
+          "texture": "#workshop_stone"
         }
       }
     },
@@ -93,7 +93,7 @@
             10,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "east": {
           "uv": [
@@ -102,7 +102,7 @@
             10,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "south": {
           "uv": [
@@ -111,7 +111,7 @@
             8,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "west": {
           "uv": [
@@ -120,7 +120,7 @@
             8,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "up": {
           "uv": [
@@ -129,7 +129,7 @@
             8,
             8
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "down": {
           "uv": [
@@ -138,7 +138,7 @@
             8,
             10
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         }
       }
     },
@@ -161,7 +161,7 @@
             8,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "east": {
           "uv": [
@@ -170,7 +170,7 @@
             9,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "south": {
           "uv": [
@@ -179,7 +179,7 @@
             10,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "west": {
           "uv": [
@@ -188,7 +188,7 @@
             9,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "up": {
           "uv": [
@@ -197,7 +197,7 @@
             10,
             9
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "down": {
           "uv": [
@@ -206,7 +206,7 @@
             10,
             9
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         }
       }
     },
@@ -229,7 +229,7 @@
             10,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "east": {
           "uv": [
@@ -238,7 +238,7 @@
             8,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "south": {
           "uv": [
@@ -247,7 +247,7 @@
             8,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "west": {
           "uv": [
@@ -256,7 +256,7 @@
             10,
             15
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "up": {
           "uv": [
@@ -265,7 +265,7 @@
             8,
             10
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         },
         "down": {
           "uv": [
@@ -274,7 +274,7 @@
             8,
             8
           ],
-          "texture": "#amethyst_cluster"
+          "texture": "#crystal_amethyst"
         }
       }
     }

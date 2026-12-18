@@ -92,26 +92,32 @@ public final class ShotTour {
         minecraft.stop();
     }
 
+    private static String worldName() {
+        String mode = System.getenv("PRIMAMATERIA_SHOTS");
+        return "showcase".equals(mode) || "showcase_fps".equals(mode) ? "Prima Materia Showcase" : WORLD;
+    }
+
     private static void waitForMenu(Minecraft minecraft) {
         if (minecraft.gui.overlay() != null || minecraft.level != null || minecraft.gui.screen() == null || ++idle < 20) {
             return;
         }
         pauseOnLostFocus = minecraft.options.pauseOnLostFocus;
         minecraft.options.pauseOnLostFocus = false;
+        String world = worldName();
         LevelStorageSource source = minecraft.getLevelSource();
-        if (source.levelExists(WORLD)) {
-            try (LevelStorageSource.LevelStorageAccess access = source.createAccess(WORLD)) {
+        if (source.levelExists(world)) {
+            try (LevelStorageSource.LevelStorageAccess access = source.createAccess(world)) {
                 access.deleteLevel();
             } catch (IOException e) {
                 LOGGER.warn("PRIMAMATERIA-SHOTS could not delete the old world", e);
             }
         }
-        LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE,
+        LevelSettings settings = new LevelSettings(world, GameType.CREATIVE,
                 new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
         stage = Stage.LOADING_WORLD;
         idle = 0;
-        LOGGER.info("PRIMAMATERIA-SHOTS creating world");
-        minecraft.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(0L, false, false),
+        LOGGER.info("PRIMAMATERIA-SHOTS creating world {}", world);
+        minecraft.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0L, false, false),
                 registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
     }
 
@@ -209,6 +215,14 @@ public final class ShotTour {
             FluidTour.plan(y);
             return;
         }
+        if ("showcase".equals(System.getenv("PRIMAMATERIA_SHOTS"))) {
+            ShowcaseTour.plan(y);
+            return;
+        }
+        if ("showcase_fps".equals(System.getenv("PRIMAMATERIA_SHOTS"))) {
+            ShowcaseTour.planFps(y);
+            return;
+        }
         BlockPos s0 = new BlockPos(0, y, 0);
         then(0, () -> {
             server("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule spawn_monsters false",
@@ -222,35 +236,35 @@ public final class ShotTour {
             place(s0, 1, false);
         });
         // 1. the sieve at rest, from two sides
-        then(8, () -> look(s0, 1.5, 2.0, 1.9));
+        then(8, () -> look(s0, 1.0, 1.3, 1.2));
         shoot("sieve_idle", 25);
-        then(2, () -> look(s0, -1.6, 2.2, -1.8));
+        then(2, () -> look(s0, -1.0, 1.4, -1.2));
         shoot("sieve_idle_other_side", 20);
         // 2. every mesh tier, resting
         for (int t = 0; t < 5; t++) {
             int tier = t;
             then(2, () -> place(s0, tier + 1, false));
-            then(6, () -> look(s0, 1.1, 2.3, 1.0));
+            then(6, () -> look(s0, 0.8, 1.5, 0.9));
             shoot("mesh_" + TIERS[tier], 18);
         }
         // 3. loaded and waiting, then shaking by hand
         then(2, () -> place(s0, 3, false));
         then(6, () -> fixed(s0, 2, "minecraft:gravel", 3, 0.1F, 0));
-        then(3, () -> look(s0, 1.5, 2.0, 1.9));
+        then(3, () -> look(s0, 1.0, 1.3, 1.2));
         shoot("sieve_loaded", 20);
         then(2, () -> place(s0, 3, true));
         then(6, () -> sift(s0, 2, DriveKind.HAND, 3, 400));
-        then(4, () -> look(s0, 1.5, 2.0, 1.9));
+        then(4, () -> look(s0, 1.0, 1.3, 1.2));
         shoot("sieve_shake_a", 34);
         shoot("sieve_shake_b", 6);
         then(60, () -> {
         });
         shoot("sieve_shake_c", 2);
-        then(2, () -> look(s0, 0.2, 2.7, 0.2));
+        then(2, () -> look(s0, 0.2, 1.8, 0.3));
         shoot("sieve_shake_top", 12);
         // 4. thin layer with finds showing
         then(3, () -> fixed(s0, 2, "minecraft:gravel", 3, 0.85F, 40));
-        then(3, () -> look(s0, 0.3, 2.4, 0.9));
+        then(3, () -> look(s0, 0.4, 1.4, 0.8));
         shoot("sieve_finds", 20);
         then(2, () -> fixed(s0, 2, "minecraft:sand", 4, 0.0F, 0));
         shoot("sieve_full_load_sand", 12);
@@ -322,17 +336,17 @@ public final class ShotTour {
             show(6, y, new com.itmecasey.primamateria.view.DriveView(DriveKind.POWERED, 0.6F, true, false, now));
             show(8, y, new com.itmecasey.primamateria.view.AutoHammerView("primamateria:iron_hammer", "minecraft:cobblestone", 3, 0.4F, DriveKind.WINDUP, now));
         });
-        then(2, () -> moveTo(new Vec3(-9.0, y + 3.3, 7.6), new Vec3(-9.0, y + 0.8, 10.5)));
+        then(2, () -> moveTo(new Vec3(-9.0, y + 1.9, 8.1), new Vec3(-9.0, y + 0.5, 10.5)));
         shoot("machines_barrels", 30);
-        then(2, () -> moveTo(new Vec3(-8.0, y + 3.2, 9.0), new Vec3(-8.0, y + 0.6, 10.5)));
+        then(2, () -> moveTo(new Vec3(-8.0, y + 1.8, 8.6), new Vec3(-8.0, y + 0.5, 10.5)));
         shoot("machines_crystals", 10);
-        then(2, () -> moveTo(new Vec3(-2.0, y + 3.3, 7.6), new Vec3(-2.0, y + 0.8, 10.5)));
+        then(2, () -> moveTo(new Vec3(-2.0, y + 1.9, 8.1), new Vec3(-2.0, y + 0.5, 10.5)));
         shoot("machines_crucible_tray", 20);
         shoot("machines_pour", 3);
         shoot("machines_pour_b", 2);
-        then(2, () -> moveTo(new Vec3(5.5, y + 2.6, 6.6), new Vec3(5.5, y + 0.6, 10.5)));
+        then(2, () -> moveTo(new Vec3(4.0, y + 1.9, 8.1), new Vec3(4.0, y + 0.5, 10.5)));
         shoot("machines_drives", 20);
-        then(2, () -> moveTo(new Vec3(3.5, y + 3.2, 6.0), new Vec3(3.5, y + 0.6, 10.5)));
+        then(2, () -> moveTo(new Vec3(6.0, y + 1.8, 8.6), new Vec3(6.0, y + 0.5, 10.5)));
         shoot("machines_drives_b", 5);
         then(2, () -> {
             for (int i = 0; i < machines.length; i++) {
@@ -368,6 +382,25 @@ public final class ShotTour {
     /** The grid of 20 sieves: 5 columns, 4 rows, two blocks apart, starting at (2, y, 2). */
     private static BlockPos hall(int y, int i) {
         return new BlockPos(2 + (i % 5) * 2, y, 2 + (i / 5) * 2);
+    }
+
+    static void measureLabel(String label) {
+        then(40, () -> {
+            fpsSum = 0;
+            fpsSamples = 0;
+            sampling = true;
+            com.itmecasey.primamateria.client.SieveStats.reset();
+        });
+        then(120, () -> {
+            sampling = false;
+            int avgFps = fpsSamples == 0 ? 0 : (int) (fpsSum / fpsSamples);
+            double frameMs = avgFps <= 0 ? 0.0 : 1000.0 / avgFps;
+            long calls = Math.max(1, com.itmecasey.primamateria.client.SieveStats.calls);
+            LOGGER.info("PRIMAMATERIA-SHOTS showcase_fps label={} average_fps={} frame_ms={} samples={} renderer_us_per_sieve={} drawn={}",
+                    label, avgFps, String.format(java.util.Locale.ROOT, "%.2f", frameMs), fpsSamples,
+                    String.format(java.util.Locale.ROOT, "%.1f", com.itmecasey.primamateria.client.SieveStats.nanos / 1000.0 / calls),
+                    com.itmecasey.primamateria.client.SieveStats.drawn);
+        });
     }
 
     private static void measure(String mode) {

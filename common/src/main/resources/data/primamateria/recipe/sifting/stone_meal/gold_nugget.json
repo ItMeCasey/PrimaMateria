@@ -1,0 +1,12 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "minecraft:gold_nugget",
+  "chance": 0.18,
+  "count": [
+    1,
+    2
+  ],
+  "mesh_min": 3,
+  "mesh_max": 3
+}

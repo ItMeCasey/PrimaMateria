@@ -2,6 +2,7 @@ package com.itmecasey.primamateria.client;
 
 import com.itmecasey.primamateria.ModAnim;
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.Settings;
 import com.itmecasey.primamateria.anim.SieveAnimator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -24,7 +25,8 @@ final class SieveFx {
     static final int COARSE = 0;
     static final int FINE = 1;
     static final int SOIL = 2;
-    private static final String[] SHAKE_SOUNDS = {"sieve.shake.coarse", "sieve.shake.fine", "sieve.shake.soil"};
+    static final int CRUSHED = 3;
+    private static final String[] SHAKE_SOUNDS = {"sieve.shake.coarse", "sieve.shake.fine", "sieve.shake.soil", "sieve.shake.crushed"};
     private static long budgetTick = Long.MIN_VALUE;
     private static int budgetUsed;
 
@@ -42,18 +44,30 @@ final class SieveFx {
         if (blockId.isEmpty()) {
             return;
         }
+        if ("primamateria:stone_meal".equals(blockId)) {
+            c.soundClass = FINE;
+            c.dry = true;
+        } else if ("primamateria:scoria".equals(blockId) || "primamateria:pale_sand".equals(blockId)) {
+            c.soundClass = CRUSHED;
+            c.dry = true;
+        }
         Identifier id = Identifier.tryParse(blockId);
         if (id == null) {
             return;
         }
         Block block = BuiltInRegistries.BLOCK.getValue(id);
-        SoundType type = block.defaultBlockState().getSoundType();
-        if (type == SoundType.GRAVEL || type == SoundType.STONE || type == SoundType.DEEPSLATE || type == SoundType.NETHERRACK) {
-            c.soundClass = COARSE;
-            c.dry = true;
-        } else if (type == SoundType.SAND || type == SoundType.SNOW || type == SoundType.WOOL) {
-            c.soundClass = FINE;
-            c.dry = true;
+        if (!"primamateria:stone_meal".equals(blockId) && !"primamateria:scoria".equals(blockId) && !"primamateria:pale_sand".equals(blockId)) {
+            SoundType type = block.defaultBlockState().getSoundType();
+            if (type == SoundType.GRAVEL) {
+                c.soundClass = COARSE;
+                c.dry = true;
+            } else if (type == SoundType.STONE || type == SoundType.DEEPSLATE || type == SoundType.NETHERRACK || type == SoundType.BASALT) {
+                c.soundClass = CRUSHED;
+                c.dry = true;
+            } else if (type == SoundType.SAND || type == SoundType.SNOW || type == SoundType.WOOL) {
+                c.soundClass = FINE;
+                c.dry = true;
+            }
         }
         c.mapColor = block.defaultMapColor().col;
         c.layerTexture = SieveModels.layerTexture(blockId);
@@ -74,7 +88,6 @@ final class SieveFx {
         double cy = pos.getY() + 0.7;
         double cz = pos.getZ() + 0.5;
         if ((ev & SieveAnimator.E_LOAD) != 0) {
-            play(level, "sieve.load", cx, cy, cz, 0.7F, 1F, random);
             if (puffs(mode, distSq)) {
                 for (int i = 0; i < 5 && c.dry; i++) {
                     dust(c, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.9, pos.getZ() + 0.3 + random.nextDouble() * 0.4);
@@ -101,13 +114,6 @@ final class SieveFx {
                 }
             }
         }
-        if ((ev & SieveAnimator.E_REVEAL) != 0) {
-            float pitch = (float) Math.pow(2.0, Math.max(0, a.revealedCount - 1) / 12.0);
-            play(level, "sieve.reveal", cx, cy, cz, 0.5F, pitch, random);
-        }
-        if ((ev & SieveAnimator.E_FINISH) != 0) {
-            play(level, "sieve.finish", cx, cy, cz, 0.8F, 1F, random);
-        }
         if ((ev & SieveAnimator.E_MESH) != 0) {
             play(level, "sieve.mesh", cx, cy, cz, 0.7F, 1F, random);
         }
@@ -118,6 +124,9 @@ final class SieveFx {
     }
 
     private static void play(Level level, String name, double x, double y, double z, float volume, float pitch, RandomSource random) {
+        if (!Settings.soundEnabled("sieve")) {
+            return;
+        }
         SoundEvent event = ModContent.sound(name);
         if (event != null) {
             level.playLocalSound(x, y, z, event, SoundSource.BLOCKS, volume, pitch * (0.95F + random.nextFloat() * 0.1F), false);

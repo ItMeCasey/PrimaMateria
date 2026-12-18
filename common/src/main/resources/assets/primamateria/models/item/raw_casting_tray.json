@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "primamateria:block/casting_tray",
   "textures": {
-    "layer0": "primamateria:item/raw_casting_tray"
+    "workshop_clay": "primamateria:block/workshop_clay_raw",
+    "workshop_stone": "primamateria:block/workshop_stone_raw",
+    "particle": "primamateria:block/workshop_clay_raw"
   }
 }

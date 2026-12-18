@@ -1,0 +1,11 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:dirt",
+  "result": "minecraft:flint",
+  "chance": 0.6,
+  "count": [
+    1,
+    2
+  ],
+  "mesh_min": 5
+}

@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=north": {
-      "model": "primamateria:block/windup_drive"
+      "model": "primamateria:block/windup_drive_frame"
     },
     "facing=east": {
-      "model": "primamateria:block/windup_drive",
+      "model": "primamateria:block/windup_drive_frame",
       "y": 90
     },
     "facing=south": {
-      "model": "primamateria:block/windup_drive",
+      "model": "primamateria:block/windup_drive_frame",
       "y": 180
     },
     "facing=west": {
-      "model": "primamateria:block/windup_drive",
+      "model": "primamateria:block/windup_drive_frame",
       "y": 270
     }
   }

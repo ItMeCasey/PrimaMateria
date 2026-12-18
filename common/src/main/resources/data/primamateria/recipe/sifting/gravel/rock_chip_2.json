@@ -1,0 +1,12 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "primamateria:rock_chip",
+  "chance": 0.9,
+  "count": [
+    1,
+    3
+  ],
+  "mesh_min": 2,
+  "mesh_max": 3
+}

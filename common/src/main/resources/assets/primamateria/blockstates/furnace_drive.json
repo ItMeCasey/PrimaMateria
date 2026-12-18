@@ -1,33 +1,33 @@
 {
   "variants": {
     "facing=north,lit=false": {
-      "model": "primamateria:block/furnace_drive"
+      "model": "primamateria:block/furnace_drive_frame"
     },
     "facing=east,lit=false": {
-      "model": "primamateria:block/furnace_drive",
+      "model": "primamateria:block/furnace_drive_frame",
       "y": 90
     },
     "facing=south,lit=false": {
-      "model": "primamateria:block/furnace_drive",
+      "model": "primamateria:block/furnace_drive_frame",
       "y": 180
     },
     "facing=west,lit=false": {
-      "model": "primamateria:block/furnace_drive",
+      "model": "primamateria:block/furnace_drive_frame",
       "y": 270
     },
     "facing=north,lit=true": {
-      "model": "primamateria:block/furnace_drive_lit"
+      "model": "primamateria:block/furnace_drive_lit_frame"
     },
     "facing=east,lit=true": {
-      "model": "primamateria:block/furnace_drive_lit",
+      "model": "primamateria:block/furnace_drive_lit_frame",
       "y": 90
     },
     "facing=south,lit=true": {
-      "model": "primamateria:block/furnace_drive_lit",
+      "model": "primamateria:block/furnace_drive_lit_frame",
       "y": 180
     },
     "facing=west,lit=true": {
-      "model": "primamateria:block/furnace_drive_lit",
+      "model": "primamateria:block/furnace_drive_lit_frame",
       "y": 270
     }
   }

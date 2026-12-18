@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "primamateria:iron_dust",
+  "chance": 0.17,
+  "mesh_min": 5
+}

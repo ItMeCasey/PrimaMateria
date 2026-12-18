@@ -1,0 +1,6 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "minecraft:dark_oak_sapling",
+  "chance": 0.11
+}

@@ -38,14 +38,15 @@ final class CompatSelfTest {
         CrucibleState.Melt nugget = CrucibleRecipes.meltFor(recipes, new ItemStack(Items.IRON_NUGGET));
         SelfTest.verdict("compat_melts_a_nugget_by_tag", nugget != null && nugget.fluid().equals("primamateria:molten_iron") && nugget.amount() == 11,
                 String.valueOf(nugget));
-        CrucibleRecipes.Cast iron = CrucibleRecipes.castFor(recipes, "primamateria:molten_iron");
+        CrucibleRecipes.Cast iron = CrucibleRecipes.castFor(recipes, "primamateria:molten_iron", Ids.full(Ids.INGOT_PATTERN));
         SelfTest.verdict("compat_casts_iron_to_the_vanilla_ingot", iron != null && iron.result().equals("minecraft:iron_ingot"), String.valueOf(iron));
         CrucibleState.Melt netherite = CrucibleRecipes.meltFor(recipes, new ItemStack(Items.NETHERITE_INGOT));
         SelfTest.verdict("compat_melts_netherite", netherite != null && netherite.fluid().equals("primamateria:molten_netherite"), String.valueOf(netherite));
 
         // without the other mods nothing of theirs happens: no tin ingot exists, so the tin fluid casts nothing and tin drops are not offered
-        SelfTest.verdict("compat_without_the_mod_casts_nothing", CrucibleRecipes.castFor(recipes, "primamateria:molten_tin") == null
-                || BuiltInRegistries.ITEM.containsKey(Identifier.parse(CrucibleRecipes.castFor(recipes, "primamateria:molten_tin").result())), "tin");
+        CrucibleRecipes.Cast tin = CrucibleRecipes.castFor(recipes, "primamateria:molten_tin", Ids.full(Ids.INGOT_PATTERN));
+        SelfTest.verdict("compat_without_the_mod_casts_nothing", tin == null
+                || BuiltInRegistries.ITEM.containsKey(Identifier.parse(tin.result())), "tin");
         PrimaRecipes.Sifts gravel = PrimaRecipes.siftsFor(recipes, new ItemStack(Items.GRAVEL));
         boolean broken = gravel.drops().stream().anyMatch(d -> d.item().startsWith("primamateria:tag/") || d.item().startsWith("#"));
         SelfTest.verdict("compat_sifting_offers_only_real_items", !broken && !gravel.drops().isEmpty(), gravel.drops().size() + " gravel drops");

@@ -17,11 +17,13 @@ import net.neoforged.neoforge.client.fluid.FluidTintSources;
  * Draws the four fluids from their own animated textures (still and flowing; brine also has an overlay for the faces behind glass).
  * NeoForge 26 draws fluids from fluid models. Client only: never loaded on a dedicated server.
  */
+// core-bypass: RegisterFluidModelsEvent for custom animated fluid textures; BarelyCoreEvents does not wrap client model events
 @EventBusSubscriber(modid = PrimaMateria.MODID, value = Dist.CLIENT)
 public final class NeoForgeFluidClient {
     private NeoForgeFluidClient() {
     }
 
+    // core-bypass: RegisterFluidModelsEvent for custom animated fluid textures
     @SubscribeEvent
     public static void models(RegisterFluidModelsEvent event) {
         for (String id : Ids.FLUIDS) {

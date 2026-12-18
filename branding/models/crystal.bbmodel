@@ -397,10 +397,10 @@
  ],
  "textures": [
   {
-   "name": "smooth_stone",
+   "name": "workshop_stone",
    "path": "",
    "folder": "block",
-   "namespace": "minecraft",
+   "namespace": "primamateria",
    "id": "0",
    "group": "",
    "scope": 0,
@@ -429,10 +429,10 @@
    "uuid": "61b8f1bb-8c14-5a73-aad1-3b42134f5c1e"
   },
   {
-   "name": "amethyst_cluster",
+   "name": "crystal_amethyst",
    "path": "",
    "folder": "block",
-   "namespace": "minecraft",
+   "namespace": "primamateria",
    "id": "1",
    "group": "",
    "scope": 0,

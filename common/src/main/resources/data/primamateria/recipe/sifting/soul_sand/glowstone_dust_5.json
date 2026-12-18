@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:soul_sand",
+  "result": "minecraft:glowstone_dust",
+  "chance": 0.13,
+  "mesh_min": 5
+}

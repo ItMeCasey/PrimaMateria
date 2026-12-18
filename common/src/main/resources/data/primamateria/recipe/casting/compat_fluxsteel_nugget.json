@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:casting",
+  "fluid": "primamateria:molten_fluxsteel",
+  "pattern": "primamateria:nugget_pattern",
+  "amount": 11,
+  "result": "#c:nuggets/fluxsteel",
+  "time": 20
+}

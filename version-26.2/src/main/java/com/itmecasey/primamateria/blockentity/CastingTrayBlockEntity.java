@@ -45,7 +45,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     /** The picture the renderer and the viewers need. */
     public TrayView view() {
-        return new TrayView(state.fluid(), FluidLook.color(state.fluid()), state.stage(), state.progress(), state.result());
+        return new TrayView(state.fluid(), FluidLook.color(state.fluid()), state.stage(), state.progress(), state.result(), state.pattern());
     }
 
     public void changed() {
@@ -89,16 +89,24 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
         }
     }
 
-    /** What breaking the tray drops besides itself: the finished cast. */
+    /** What breaking the tray drops besides itself: the finished cast and any fitted pattern. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState blockState) {
         super.preRemoveSideEffects(pos, blockState);
-        if (level instanceof ServerLevel serverLevel && state.done()) {
-            ItemStack stack = Transfer.stackOf(state.result(), state.count());
-            if (!stack.isEmpty()) {
-                Containers.dropItemStack(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+        if (level instanceof ServerLevel serverLevel) {
+            if (state.done()) {
+                ItemStack stack = Transfer.stackOf(state.result(), state.count());
+                if (!stack.isEmpty()) {
+                    Containers.dropItemStack(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+                }
+                state.reset();
             }
-            state.reset();
+            if (state.hasPattern()) {
+                ItemStack pat = Transfer.stackOf(state.clearPattern(), 1);
+                if (!pat.isEmpty()) {
+                    Containers.dropItemStack(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, pat);
+                }
+            }
         }
     }
 
@@ -113,13 +121,14 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
         output.putInt("Count", state.count());
         output.putInt("Cool", state.cool());
         output.putInt("Ticks", state.ticks());
+        output.putString("Pattern", state.pattern());
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         state.restore(input.getIntOr("Stage", 0), input.getStringOr("Fluid", ""), input.getStringOr("Result", ""), input.getIntOr("Count", 0),
-                input.getIntOr("Cool", 1), input.getIntOr("Ticks", 0));
+                input.getIntOr("Cool", 1), input.getIntOr("Ticks", 0), input.getStringOr("Pattern", ""));
     }
 
     @Override
@@ -146,12 +155,12 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     @Override
     public ItemStack getItem(int slot) {
-        return state.done() ? Transfer.stackOf(state.result(), state.count()) : ItemStack.EMPTY;
+        return slot == 0 && state.done() ? Transfer.stackOf(state.result(), state.count()) : ItemStack.EMPTY;
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        if (!state.done()) {
+        if (slot != 0 || !state.done()) {
             return ItemStack.EMPTY;
         }
         String item = state.result();
@@ -164,7 +173,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        if (!state.done()) {
+        if (slot != 0 || !state.done()) {
             return ItemStack.EMPTY;
         }
         String item = state.result();
@@ -174,6 +183,20 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     @Override
     public void setItem(int slot, ItemStack stack) {
+        if (slot != 0) {
+            return;
+        }
+        if (stack.isEmpty()) {
+            if (state.done()) {
+                state.reset();
+                changed();
+            }
+            return;
+        }
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        state.restore(TrayView.Stage.DONE.ordinal(), state.fluid(), id, stack.getCount(), Math.max(1, state.cool()), state.ticks(),
+                state.pattern());
+        changed();
     }
 
     @Override
@@ -202,7 +225,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) {
-        return state.done();
+        return slot == 0 && state.done();
     }
 
     // ---- renderer access ----

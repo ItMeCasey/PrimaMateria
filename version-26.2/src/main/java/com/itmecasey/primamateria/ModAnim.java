@@ -1,11 +1,13 @@
 package com.itmecasey.primamateria;
 
+import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.primamateria.blockentity.SievePreviewBlockEntity;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -16,27 +18,30 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
  */
 public final class ModAnim {
     public static final Map<String, SimpleParticleType> PARTICLES = new LinkedHashMap<>();
-    public static final BlockEntityType<SievePreviewBlockEntity> SIEVE_PREVIEW;
-    public static final BlockEntityType<com.itmecasey.primamateria.blockentity.MachinePreviewBlockEntity> MACHINE_PREVIEW;
+    public static BlockEntityType<SievePreviewBlockEntity> SIEVE_PREVIEW;
+    public static BlockEntityType<com.itmecasey.primamateria.blockentity.MachinePreviewBlockEntity> MACHINE_PREVIEW;
     public static final java.util.List<String> MACHINE_BLOCKS = java.util.List.of(Ids.WOODEN_BARREL, Ids.CLAY_BARREL, Ids.CRUCIBLE,
             Ids.CASTING_TRAY, Ids.WINDUP_DRIVE, Ids.FURNACE_DRIVE, Ids.POWERED_DRIVE, Ids.AUTO_HAMMER);
 
-    static {
-        for (String name : Ids.PARTICLES) {
-            PARTICLES.put(name, new SimpleParticleType(false));
-        }
-        SIEVE_PREVIEW = new BlockEntityType<>(SievePreviewBlockEntity::new, java.util.Set.<Block>of(ModContent.block(Ids.SIEVE)));
-    }
-
-    static {
-        java.util.Set<Block> blocks = new java.util.HashSet<>();
-        for (String name : MACHINE_BLOCKS) {
-            blocks.add(ModContent.block(name));
-        }
-        MACHINE_PREVIEW = new BlockEntityType<>(com.itmecasey.primamateria.blockentity.MachinePreviewBlockEntity::new, blocks);
-    }
-
     private ModAnim() {
+    }
+
+    /** Queues particle types and preview block entity types with Barely Core for lazy registry-event creation. */
+    public static void registerAll() {
+        for (String name : Ids.PARTICLES) {
+            BarelyCoreRegistrations.register(Ids.MODID, Registries.PARTICLE_TYPE, name, key -> {
+                SimpleParticleType particle = new SimpleParticleType(false);
+                PARTICLES.put(name, particle);
+                return particle;
+            });
+        }
+        BarelyCoreRegistrations.register(Ids.MODID, Registries.BLOCK_ENTITY_TYPE, "sieve_preview", key ->
+                SIEVE_PREVIEW = BarelyCoreRegistrations.blockEntityType(SievePreviewBlockEntity::new, ModContent.block(Ids.SIEVE)));
+        BarelyCoreRegistrations.register(Ids.MODID, Registries.BLOCK_ENTITY_TYPE, "machine_preview", key -> {
+            Block[] blocks = MACHINE_BLOCKS.stream().map(ModContent::block).toArray(Block[]::new);
+            return MACHINE_PREVIEW = BarelyCoreRegistrations.blockEntityType(
+                    com.itmecasey.primamateria.blockentity.MachinePreviewBlockEntity::new, blocks);
+        });
     }
 
     public static SimpleParticleType particle(String name) {

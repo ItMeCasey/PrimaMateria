@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:soaking",
+  "fluid": "minecraft:lava",
+  "amount": 1000,
+  "input": "minecraft:soul_sand",
+  "result": "minecraft:soul_soil",
+  "time": 100
+}

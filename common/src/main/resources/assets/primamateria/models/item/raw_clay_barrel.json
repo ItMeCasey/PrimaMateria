@@ -1,6 +1,9 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "primamateria:block/clay_barrel",
   "textures": {
-    "layer0": "primamateria:item/raw_clay_barrel"
+    "workshop_iron": "primamateria:block/workshop_iron_raw",
+    "workshop_clay": "primamateria:block/workshop_clay_raw",
+    "workshop_brick": "primamateria:block/workshop_brick_raw",
+    "particle": "primamateria:block/workshop_clay_raw"
   }
 }

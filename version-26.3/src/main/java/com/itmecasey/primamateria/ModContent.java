@@ -1,32 +1,30 @@
 package com.itmecasey.primamateria;
 
-import com.itmecasey.primamateria.block.BarrelBlock;
-import com.itmecasey.primamateria.block.SieveBlock;
-import com.itmecasey.primamateria.blockentity.BarrelBlockEntity;
+import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
+import com.itmecasey.barelycore.api.registration.BarelyCoreTabs;
 import com.itmecasey.primamateria.block.AutoHammerBlock;
-import com.itmecasey.primamateria.block.SieveBlock;
-import com.itmecasey.primamateria.blockentity.AutoHammerBlockEntity;
-import com.itmecasey.primamateria.block.DriveBlock;
-import com.itmecasey.primamateria.block.SieveBlock;
-import com.itmecasey.primamateria.blockentity.DriveBlockEntity;
+import com.itmecasey.primamateria.block.BarrelBlock;
 import com.itmecasey.primamateria.block.CastingTrayBlock;
 import com.itmecasey.primamateria.block.CrucibleBlock;
+import com.itmecasey.primamateria.block.DriveBlock;
 import com.itmecasey.primamateria.block.SieveBlock;
+import com.itmecasey.primamateria.blockentity.AutoHammerBlockEntity;
+import com.itmecasey.primamateria.blockentity.BarrelBlockEntity;
 import com.itmecasey.primamateria.blockentity.CastingTrayBlockEntity;
 import com.itmecasey.primamateria.blockentity.CrucibleBlockEntity;
+import com.itmecasey.primamateria.blockentity.DriveBlockEntity;
 import com.itmecasey.primamateria.blockentity.SieveBlockEntity;
 import com.itmecasey.primamateria.item.HammerItem;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
@@ -52,46 +50,30 @@ public final class ModContent {
     private static final ToolMaterial[] HAMMER_MATERIALS = {ToolMaterial.WOOD, ToolMaterial.STONE, ToolMaterial.COPPER, ToolMaterial.IRON,
             ToolMaterial.DIAMOND, ToolMaterial.NETHERITE};
 
-    /** Blocks by id path, in {@link Ids#BLOCKS} order. */
+    /** Blocks by id path, populated during registration in {@link Ids#BLOCKS} order. */
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
-    /** Items by id path: block items first, then {@link Ids#ITEMS}. */
+    /** Items by id path, populated during registration: block items first, then {@link Ids#ITEMS}. */
     public static final Map<String, Item> ITEMS = new LinkedHashMap<>();
-    /** Sound events by id path, in {@link Ids#SOUNDS} order. */
+    /** Sound events by id path, populated during registration in {@link Ids#SOUNDS} order. */
     public static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 
-    static {
-        for (String name : Ids.BLOCKS) {
-            Block block = makeBlock(name, blockProps(name));
-            BLOCKS.put(name, block);
-            ITEMS.put(name, new BlockItem(block, itemProps(name).useBlockDescriptionPrefix()));
-        }
-        for (String name : Ids.ITEMS) {
-            ITEMS.put(name, makeItem(name, itemProps(name)));
-        }
-        for (String name : Ids.SOUNDS) {
-            SOUNDS.put(name, SoundEvent.createVariableRangeEvent(id(name)));
-        }
-    }
+    private static final Map<String, Supplier<Block>> BLOCK_SUPPLIERS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<Item>> ITEM_SUPPLIERS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<SoundEvent>> SOUND_SUPPLIERS = new LinkedHashMap<>();
 
-    /** The sieve's block entity type. Declared after the block map is filled. */
-    public static final BlockEntityType<SieveBlockEntity> SIEVE_BE = new BlockEntityType<>(SieveBlockEntity::new, Set.of(block(Ids.SIEVE)));
-
+    /** The sieve's block entity type (populated when block entity types register). */
+    public static BlockEntityType<SieveBlockEntity> SIEVE_BE;
     /** The block entity type of both barrels. */
-    public static final BlockEntityType<BarrelBlockEntity> BARREL_BE = new BlockEntityType<>(BarrelBlockEntity::new,
-            Set.of(block(Ids.WOODEN_BARREL), block(Ids.CLAY_BARREL)));
+    public static BlockEntityType<BarrelBlockEntity> BARREL_BE;
     /** The auto hammer's block entity type. */
-    public static final BlockEntityType<AutoHammerBlockEntity> AUTO_HAMMER_BE =
-            new BlockEntityType<>(AutoHammerBlockEntity::new, Set.of(block(Ids.AUTO_HAMMER)));
+    public static BlockEntityType<AutoHammerBlockEntity> AUTO_HAMMER_BE;
     /** The three drives' block entity types (one class, one type per kind). */
-    public static final BlockEntityType<DriveBlockEntity> WINDUP_DRIVE_BE = new BlockEntityType<>(
-            (pos, state) -> new DriveBlockEntity(DriveKind.WINDUP, ModContent.WINDUP_DRIVE_BE, pos, state), Set.of(block(Ids.WINDUP_DRIVE)));
-    public static final BlockEntityType<DriveBlockEntity> FURNACE_DRIVE_BE = new BlockEntityType<>(
-            (pos, state) -> new DriveBlockEntity(DriveKind.FURNACE, ModContent.FURNACE_DRIVE_BE, pos, state), Set.of(block(Ids.FURNACE_DRIVE)));
-    public static final BlockEntityType<DriveBlockEntity> POWERED_DRIVE_BE = new BlockEntityType<>(
-            (pos, state) -> new DriveBlockEntity(DriveKind.POWERED, ModContent.POWERED_DRIVE_BE, pos, state), Set.of(block(Ids.POWERED_DRIVE)));
+    public static BlockEntityType<DriveBlockEntity> WINDUP_DRIVE_BE;
+    public static BlockEntityType<DriveBlockEntity> FURNACE_DRIVE_BE;
+    public static BlockEntityType<DriveBlockEntity> POWERED_DRIVE_BE;
     /** The crucible's and the casting tray's block entity types. */
-    public static final BlockEntityType<CrucibleBlockEntity> CRUCIBLE_BE = new BlockEntityType<>(CrucibleBlockEntity::new, Set.of(block(Ids.CRUCIBLE)));
-    public static final BlockEntityType<CastingTrayBlockEntity> TRAY_BE = new BlockEntityType<>(CastingTrayBlockEntity::new, Set.of(block(Ids.CASTING_TRAY)));
+    public static BlockEntityType<CrucibleBlockEntity> CRUCIBLE_BE;
+    public static BlockEntityType<CastingTrayBlockEntity> TRAY_BE;
 
     private ModContent() {
     }
@@ -110,15 +92,18 @@ public final class ModContent {
     }
 
     public static Block block(String name) {
-        return BLOCKS.get(name);
+        Block block = BLOCKS.get(name);
+        return block != null ? block : BLOCK_SUPPLIERS.get(name).get();
     }
 
     public static Item item(String name) {
-        return ITEMS.get(name);
+        Item item = ITEMS.get(name);
+        return item != null ? item : ITEM_SUPPLIERS.get(name).get();
     }
 
     public static SoundEvent sound(String name) {
-        return SOUNDS.get(name);
+        SoundEvent sound = SOUNDS.get(name);
+        return sound != null ? sound : SOUND_SUPPLIERS.get(name).get();
     }
 
     private static Block makeBlock(String name, BlockBehaviour.Properties props) {
@@ -212,12 +197,62 @@ public final class ModContent {
         return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name)));
     }
 
-    public static CreativeModeTab creativeTab() {
-        return CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup." + MODID))
-                .icon(() -> new ItemStack(item(Ids.SIEVE)))
-                .displayItems((params, output) -> ITEMS.values().forEach(output::accept))
-                .build();
+    /** Registers all blocks, items, fluids, block entities, recipes, sounds, particles and the creative tab via Barely Core. */
+    public static void registerAll() {
+        com.itmecasey.primamateria.fluid.ModFluids.registerAll();
+        for (String name : Ids.BLOCKS) {
+            BLOCK_SUPPLIERS.put(name, BarelyCoreRegistrations.register(MODID, Registries.BLOCK, name, key -> {
+                Block block = makeBlock(name, blockProps(name));
+                BLOCKS.put(name, block);
+                return block;
+            }));
+            ITEM_SUPPLIERS.put(name, BarelyCoreRegistrations.register(MODID, Registries.ITEM, name, key -> {
+                Item item = new BlockItem(block(name), itemProps(name).useBlockDescriptionPrefix());
+                ITEMS.put(name, item);
+                return item;
+            }));
+        }
+        for (String name : Ids.ITEMS) {
+            ITEM_SUPPLIERS.put(name, BarelyCoreRegistrations.register(MODID, Registries.ITEM, name, key -> {
+                Item item = makeItem(name, itemProps(name));
+                ITEMS.put(name, item);
+                return item;
+            }));
+        }
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.SIEVE,
+                key -> SIEVE_BE = BarelyCoreRegistrations.blockEntityType(SieveBlockEntity::new, block(Ids.SIEVE)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, "barrel",
+                key -> BARREL_BE = BarelyCoreRegistrations.blockEntityType(BarrelBlockEntity::new,
+                        block(Ids.WOODEN_BARREL), block(Ids.CLAY_BARREL)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.AUTO_HAMMER,
+                key -> AUTO_HAMMER_BE = BarelyCoreRegistrations.blockEntityType(AutoHammerBlockEntity::new, block(Ids.AUTO_HAMMER)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.WINDUP_DRIVE,
+                key -> WINDUP_DRIVE_BE = BarelyCoreRegistrations.blockEntityType(
+                        (pos, state) -> new DriveBlockEntity(DriveKind.WINDUP, WINDUP_DRIVE_BE, pos, state), block(Ids.WINDUP_DRIVE)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.FURNACE_DRIVE,
+                key -> FURNACE_DRIVE_BE = BarelyCoreRegistrations.blockEntityType(
+                        (pos, state) -> new DriveBlockEntity(DriveKind.FURNACE, FURNACE_DRIVE_BE, pos, state), block(Ids.FURNACE_DRIVE)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.POWERED_DRIVE,
+                key -> POWERED_DRIVE_BE = BarelyCoreRegistrations.blockEntityType(
+                        (pos, state) -> new DriveBlockEntity(DriveKind.POWERED, POWERED_DRIVE_BE, pos, state), block(Ids.POWERED_DRIVE)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.CRUCIBLE,
+                key -> CRUCIBLE_BE = BarelyCoreRegistrations.blockEntityType(CrucibleBlockEntity::new, block(Ids.CRUCIBLE)));
+        BarelyCoreRegistrations.register(MODID, Registries.BLOCK_ENTITY_TYPE, Ids.CASTING_TRAY,
+                key -> TRAY_BE = BarelyCoreRegistrations.blockEntityType(CastingTrayBlockEntity::new, block(Ids.CASTING_TRAY)));
+        ModAnim.registerAll();
+        com.itmecasey.primamateria.recipe.PrimaRecipes.registerTypes(
+                (name, type) -> BarelyCoreRegistrations.register(MODID, Registries.RECIPE_TYPE, name, id -> type));
+        com.itmecasey.primamateria.recipe.PrimaRecipes.registerSerializers(
+                (name, ser) -> BarelyCoreRegistrations.register(MODID, Registries.RECIPE_SERIALIZER, name, id -> ser));
+        for (String name : Ids.SOUNDS) {
+            SOUND_SUPPLIERS.put(name, BarelyCoreRegistrations.register(MODID, Registries.SOUND_EVENT, name, key -> {
+                SoundEvent sound = SoundEvent.createVariableRangeEvent(id(name));
+                SOUNDS.put(name, sound);
+                return sound;
+            }));
+        }
+        BarelyCoreTabs.register(MODID, Ids.CREATIVE_TAB, Component.translatable("itemGroup." + MODID),
+                () -> item(Ids.SIEVE), output -> ITEMS.values().forEach(output::accept));
     }
 
     public static void registerBlocks(BiConsumer<String, Block> out) {

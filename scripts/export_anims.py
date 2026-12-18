@@ -22,7 +22,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "branding" / "models"
 ASSETS = ROOT / "common" / "src" / "main" / "resources" / "assets" / "primamateria"
-CONTRACT = {"sieve": ["frame", "tray", "strap_nw", "strap_ne", "strap_sw", "strap_se", "mesh", "layer", "finds", "chute"]}
+CONTRACT = {
+    "sieve": ["frame", "tray", "strap_nw", "strap_ne", "strap_sw", "strap_se", "mesh", "layer", "finds", "chute"],
+    "auto_hammer": ["frame", "arm"],
+    "windup_drive": ["frame", "gear", "crank", "cam"],
+    "furnace_drive": ["frame", "ember", "cam", "damper"],
+    "powered_drive": ["frame", "crystal", "rotor"],
+}
 MESH_TEXTURES = ["mesh_cloth", "mesh_copper", "mesh_iron", "mesh_diamond", "mesh_netherite"]
 FACE_ORDER = ["north", "east", "south", "west", "up", "down"]
 INTERP = {"linear", "step", "catmullrom", "bezier"}
@@ -221,10 +227,99 @@ def sieve(doc):
     write(ASSETS / "blockstates/sieve.json", {"multipart": mp})
 
 
+def export_animated_bones(name, doc):
+    """Exports moving bones & clips to primamateria_anim/<name>.json and returns (frame_cubes, moving_cubes)."""
+    nodes = list(groups_of(doc))
+    names = [n["name"] for n, _, _ in nodes]
+    for need in CONTRACT[name]:
+        if need not in names:
+            raise ExportError(f"{name}.bbmodel is missing the contract bone {need}")
+    km = keymap_of(doc)
+    textures = {}
+    frame_cubes, moving_cubes = [], []
+    bones = []
+    for node, parent, cubes in nodes:
+        static = node["name"] == "frame"
+        entry = {"name": node["name"], "parent": parent["name"] if parent else "", "pivot": node["origin"], "cubes": []}
+        for e in cubes:
+            if static:
+                frame_cubes.append(e)
+                continue
+            moving_cubes.append(e)
+            keys = {km[f["texture"]] for f in e["faces"].values()}
+            if len(keys) != 1:
+                raise ExportError(f"cube {e['name']} of a moving bone uses more than one texture")
+            key = keys.pop()
+            tid = next(tex_id(t) for t in doc["textures"] if t["name"] == key)
+            textures[key] = tid
+            entry["cubes"].append({"from": e["from"], "to": e["to"], "texture": key,
+                                   "uv": {f: e["faces"][f]["uv"] for f in FACE_ORDER}})
+        bones.append(entry)
+    anim = {"format": 1, "name": name, "textures": textures, "bones": bones, "clips": clips_json(doc, names)}
+    write(ASSETS / "primamateria_anim" / f"{name}.json", anim)
+    return frame_cubes, moving_cubes
+
+
+def facing_variants(model_ref):
+    return {"variants": {
+        "facing=north": {"model": model_ref},
+        "facing=east": {"model": model_ref, "y": 90},
+        "facing=south": {"model": model_ref, "y": 180},
+        "facing=west": {"model": model_ref, "y": 270},
+    }}
+
+
+def auto_hammer(doc):
+    frame_cubes, arm_cubes = export_animated_bones("auto_hammer", doc)
+    write(ASSETS / "models/block/auto_hammer_frame.json", model_json(doc, frame_cubes))
+    write(ASSETS / "models/block/auto_hammer_arm.json", model_json(doc, arm_cubes))
+    write(ASSETS / "models/block/auto_hammer.json", model_json(doc, frame_cubes + arm_cubes))
+    write(ASSETS / "blockstates/auto_hammer.json", {"multipart": [
+        {"apply": {"model": "primamateria:block/auto_hammer_frame"}},
+        {"when": {"moving": "false"}, "apply": {"model": "primamateria:block/auto_hammer_arm"}},
+    ]})
+
+
+def windup_drive(doc):
+    frame_cubes, moving_cubes = export_animated_bones("windup_drive", doc)
+    write(ASSETS / "models/block/windup_drive_frame.json", model_json(doc, frame_cubes))
+    write(ASSETS / "models/block/windup_drive.json", model_json(doc, frame_cubes + moving_cubes))
+    write(ASSETS / "blockstates/windup_drive.json", facing_variants("primamateria:block/windup_drive_frame"))
+
+
+def lit_model(doc, cubes, glow_names=("wall_in",)):
+    m = model_json(doc, cubes)
+    m["textures"]["workshop_ember"] = "primamateria:block/workshop_ember"
+    for elem, src in zip(m["elements"], cubes):
+        if src["name"] in glow_names:
+            for face in elem["faces"].values():
+                face["texture"] = "#workshop_ember"
+    return m
+
+
+def furnace_drive(doc):
+    frame_cubes, moving_cubes = export_animated_bones("furnace_drive", doc)
+    unlit_moving = [e for e in moving_cubes if e["name"] != "ember_bed"]
+    write(ASSETS / "models/block/furnace_drive_frame.json", model_json(doc, frame_cubes))
+    write(ASSETS / "models/block/furnace_drive_lit_frame.json", lit_model(doc, frame_cubes))
+    write(ASSETS / "models/block/furnace_drive.json", model_json(doc, frame_cubes + unlit_moving))
+    write(ASSETS / "models/block/furnace_drive_lit.json", lit_model(doc, frame_cubes + moving_cubes))
+    variants = {}
+    for lit, model in (("false", "primamateria:block/furnace_drive_frame"), ("true", "primamateria:block/furnace_drive_lit_frame")):
+        for d, rot in (("north", None), ("east", 90), ("south", 180), ("west", 270)):
+            v = {"model": model}
+            if rot is not None:
+                v["y"] = rot
+            variants[f"facing={d},lit={lit}"] = v
+    write(ASSETS / "blockstates/furnace_drive.json", {"variants": variants})
+
+
 def powered_drive(doc):
-    base = [e for e in doc["elements"] if not e["name"].startswith("charge_")]
+    frame_cubes, moving_cubes = export_animated_bones("powered_drive", doc)
     seg = sorted((e for e in doc["elements"] if e["name"].startswith("charge_")), key=lambda e: e["name"])
-    write(ASSETS / "models/block/powered_drive.json", model_json(doc, base))
+    write(ASSETS / "models/block/powered_drive_frame.json", model_json(doc, frame_cubes))
+    write(ASSETS / "models/block/powered_drive.json", model_json(doc, frame_cubes + moving_cubes))
+    write(ASSETS / "blockstates/powered_drive.json", facing_variants("primamateria:block/powered_drive_frame"))
     for k in range(1, 6):
         write(ASSETS / f"models/block/powered_drive_charge_{k}.json", model_json(doc, seg[:k], extra_display=False))
 
@@ -232,13 +327,16 @@ def powered_drive(doc):
 def main():
     try:
         sieve(load("sieve"))
-        for name in ("wooden_barrel", "clay_barrel", "crucible", "auto_hammer", "casting_tray", "windup_drive", "furnace_drive", "crystal"):
+        for name in ("wooden_barrel", "clay_barrel", "crucible", "casting_tray", "crystal"):
             static_models(name, load(name))
+        auto_hammer(load("auto_hammer"))
+        windup_drive(load("windup_drive"))
+        furnace_drive(load("furnace_drive"))
         powered_drive(load("powered_drive"))
     except ExportError as e:
         print("EXPORT FAILED:", e)
         sys.exit(1)
-    print("exported sieve (frame, tray, 5 mesh slots, 4 fill levels, animation file), barrels, crucible, auto hammer, powered drive")
+    print("exported sieve, barrels, crucible, casting tray, and animated auto_hammer / windup_drive / furnace_drive / powered_drive")
 
 
 if __name__ == "__main__":

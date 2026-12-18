@@ -2,5 +2,6 @@
   "type": "primamateria:sifting",
   "input": "minecraft:dirt",
   "result": "minecraft:beetroot_seeds",
-  "chance": 0.06
+  "chance": 0.1,
+  "mesh_max": 1
 }

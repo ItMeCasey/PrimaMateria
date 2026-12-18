@@ -131,7 +131,7 @@ public class AutoHammerBlockEntity extends BlockEntity implements com.itmecasey.
         }
         String finished = state.stroke(now, Settings.getInt("auto_hammer.strokes_per_block"));
         setMoving(true);
-        com.itmecasey.primamateria.ModSounds.play(serverLevel, worldPosition, "auto_hammer.strike", 0.6F, 1.0F);
+        com.itmecasey.primamateria.ModSounds.play(serverLevel, worldPosition, "auto_hammer.strike", 0.18F, 1.0F);
         if (finished != null) {
             List<Drop> drops = HammerLogic.crush(serverLevel, worldPosition, Transfer.stackOf(finished, 1), Transfer.itemId(hammer),
                     HammerItem.tierOf(hammer), true, null);

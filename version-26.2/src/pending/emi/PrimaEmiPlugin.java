@@ -127,7 +127,7 @@ public class PrimaEmiPlugin implements EmiPlugin {
                 widgets.addSlot(ingredient(card.outputs().get(i).entry()), p.x(), p.y()).recipeContext(this);
             }
             for (Cards.Text t : layout.texts()) {
-                widgets.addText(Component.literal(t.text()), t.x(), t.y(), 0xFF404040, false);
+                widgets.addText(Component.literal(t.text()), t.x(), t.y(), 0xFFE6EAF2, true);
             }
         }
     }

@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:sand",
+  "result": "minecraft:kelp",
+  "chance": 0.1,
+  "mesh_max": 1
+}

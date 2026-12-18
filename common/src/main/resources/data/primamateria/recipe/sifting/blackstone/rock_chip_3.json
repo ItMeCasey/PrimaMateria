@@ -1,0 +1,12 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:blackstone",
+  "result": "primamateria:rock_chip",
+  "chance": 0.93,
+  "count": [
+    2,
+    5
+  ],
+  "mesh_min": 3,
+  "mesh_max": 3
+}

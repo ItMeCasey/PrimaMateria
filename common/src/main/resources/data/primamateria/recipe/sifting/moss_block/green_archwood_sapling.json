@@ -1,0 +1,6 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "ars_nouveau:green_archwood_sapling",
+  "chance": 0.005
+}

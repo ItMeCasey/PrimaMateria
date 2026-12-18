@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:casting",
+  "fluid": "primamateria:molten_enderite",
+  "pattern": "primamateria:nugget_pattern",
+  "amount": 11,
+  "result": "#c:nuggets/enderite",
+  "time": 20
+}

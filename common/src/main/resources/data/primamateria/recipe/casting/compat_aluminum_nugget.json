@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:casting",
+  "fluid": "primamateria:molten_aluminum",
+  "pattern": "primamateria:nugget_pattern",
+  "amount": 11,
+  "result": "#c:nuggets/aluminum",
+  "time": 20
+}

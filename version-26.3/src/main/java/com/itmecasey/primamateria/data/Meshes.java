@@ -13,6 +13,7 @@ public final class Meshes {
     public record Mesh(String item, int tier, double speed, String texture, int slot) {
     }
 
+    private static volatile Map<String, Mesh> baseByItem = Map.of();
     private static volatile Map<String, Mesh> byItem = Map.of();
 
     /** The data folder {@code primamateria/mesh}. */
@@ -34,6 +35,7 @@ public final class Meshes {
                     meshes.put(mesh.item(), mesh);
                 }
             }
+            baseByItem = Map.copyOf(meshes);
             set(meshes);
             org.slf4j.LoggerFactory.getLogger("PrimaMateria").info("Loaded {} mesh tiers", meshes.size());
         }
@@ -44,6 +46,22 @@ public final class Meshes {
 
     public static void set(Map<String, Mesh> meshes) {
         byItem = Map.copyOf(meshes);
+    }
+
+    public static void applyScriptSnapshot(java.util.List<RecipeLookup.Mesh> list) {
+        if (!com.itmecasey.primamateria.script.ScriptContent.hasChanges("meshes")) {
+            if (!baseByItem.isEmpty()) {
+                byItem = baseByItem;
+            }
+            return;
+        }
+        Map<String, Mesh> map = new java.util.HashMap<>();
+        for (RecipeLookup.Mesh m : list) {
+            if (m.tier() >= 1 && m.speed() > 0 && m.slot() >= 0 && m.slot() <= 8) {
+                map.put(m.item(), new Mesh(m.item(), m.tier(), m.speed(), m.texture(), m.slot()));
+            }
+        }
+        byItem = Map.copyOf(map);
     }
 
     /** The mesh data of an item id such as {@code primamateria:iron_mesh}, or null when the item is not a mesh. */

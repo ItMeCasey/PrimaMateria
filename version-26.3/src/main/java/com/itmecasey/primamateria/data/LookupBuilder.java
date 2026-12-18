@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class LookupBuilder {
     private static final Logger LOGGER = LoggerFactory.getLogger("PrimaMateria");
+    private static volatile RecipeLookup.Snapshot baseSnapshot = RecipeLookup.Snapshot.EMPTY;
 
     private LookupBuilder() {
     }
@@ -46,12 +47,95 @@ public final class LookupBuilder {
         add(data, "meshes", folders.get("primamateria/mesh"));
         add(data, "heat", folders.get("primamateria/heat"));
         add(data, "compost", folders.get("primamateria/compost"));
-        RecipeLookup.Snapshot snapshot = ScriptContent.apply(ScriptContent.fromData(data));
-        RecipeLookup.set(snapshot);
-        LOGGER.info("Recipe lookup: {} sifting, {} crushing, {} barrel, {} crucible recipes, {} meshes",
+        data.put("patterns", List.of(
+                Map.entry("primamateria:ingot_pattern", Map.of("item", com.itmecasey.primamateria.Ids.full(com.itmecasey.primamateria.Ids.INGOT_PATTERN))),
+                Map.entry("primamateria:nugget_pattern", Map.of("item", com.itmecasey.primamateria.Ids.full(com.itmecasey.primamateria.Ids.NUGGET_PATTERN)))));
+        baseSnapshot = ScriptContent.fromData(data);
+        ScriptContent.setOnChange(LookupBuilder::reapplyScripts);
+        reapplyScripts();
+        RecipeLookup.Snapshot snapshot = RecipeLookup.get();
+        LOGGER.info("Recipe lookup: {} sifting, {} crushing, {} barrel, {} crucible recipes, {} meshes, {} patterns, {} custom fluids",
                 snapshot.sifting().size(), snapshot.crushing().size(),
                 snapshot.soaking().size() + snapshot.mixing().size() + snapshot.steeping().size() + snapshot.growing().size() + snapshot.composting().size(),
-                snapshot.melting().size() + snapshot.casting().size(), snapshot.meshes().size());
+                snapshot.melting().size() + snapshot.casting().size(), snapshot.meshes().size(),
+                snapshot.patterns().size(), snapshot.fluids().size());
+    }
+
+    /** Re-applies all active script operations on top of the last datapack snapshot and refreshes runtime caches. */
+    public static void reapplyScripts() {
+        RecipeLookup.Snapshot snapshot = ScriptContent.apply(baseSnapshot);
+        RecipeLookup.set(snapshot);
+        com.itmecasey.primamateria.fluid.FluidLook.applyCustom(snapshot.fluids());
+        Meshes.applyScriptSnapshot(snapshot.meshes());
+        HeatSources.applyScriptSnapshot(snapshot.heat());
+        CompostValues.applyScriptSnapshot(snapshot.compost());
+        com.itmecasey.primamateria.recipe.PrimaRecipes.clearIndex();
+    }
+
+    public static RecipeLookup.Snapshot filterAvailable(RecipeLookup.Snapshot s) {
+        List<RecipeLookup.Crushing> crushing = new ArrayList<>();
+        for (RecipeLookup.Crushing c : s.crushing()) {
+            if (!hasItem(c.input())) {
+                continue;
+            }
+            List<RecipeLookup.Chance> results = c.results().stream().filter(r -> hasItem(r.item())).toList();
+            if (!results.isEmpty()) {
+                crushing.add(new RecipeLookup.Crushing(c.id(), c.input(), c.hammerTier(), results));
+            }
+        }
+        java.util.Set<String> seenCasting = new java.util.HashSet<>();
+        List<RecipeLookup.Casting> casting = new ArrayList<>();
+        for (RecipeLookup.Casting c : s.casting()) {
+            if (!hasFluid(c.fluid()) || !hasItem(c.pattern())) {
+                continue;
+            }
+            String resolved = resolveItemText(c.result());
+            if (resolved != null && seenCasting.add(c.fluid() + "|" + c.pattern() + "|" + resolved)) {
+                casting.add(c);
+            }
+        }
+        return new RecipeLookup.Snapshot(
+                List.copyOf(crushing),
+                s.sifting().stream().filter(r -> hasItem(r.input()) && hasItem(r.result())).toList(),
+                s.residue().stream().filter(r -> hasItem(r.input()) && hasItem(r.result())).toList(),
+                s.composting().stream().filter(r -> hasItem(r.result())).toList(),
+                s.soaking().stream().filter(r -> hasFluid(r.fluid()) && hasItem(r.input()) && hasItem(r.result())).toList(),
+                s.mixing().stream().filter(r -> hasFluid(r.baseFluid()) && hasFluid(r.addedFluid()) && hasItem(r.result())).toList(),
+                s.steeping().stream().filter(r -> hasFluid(r.fluid()) && hasItem(r.input()) && hasFluid(r.resultFluid())).toList(),
+                s.growing().stream().filter(r -> hasFluid(r.fluid()) && hasItem(r.seed()) && hasItem(r.result())).toList(),
+                s.melting().stream().filter(r -> hasItem(r.input()) && hasFluid(r.fluid())).toList(),
+                List.copyOf(casting),
+                s.meshes().stream().filter(m -> hasItem(m.item())).toList(),
+                s.heat(),
+                s.compost().stream().filter(c -> hasItem(c.item())).toList(),
+                s.patterns().stream().filter(p -> hasItem(p.item())).toList(),
+                s.fluids());
+    }
+
+    private static String resolveItemText(String ref) {
+        if (ref == null || ref.isEmpty()) {
+            return null;
+        }
+        return com.itmecasey.primamateria.recipe.ItemRef.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonPrimitive(ref))
+                .result()
+                .map(com.itmecasey.primamateria.recipe.ItemRef::resolveText)
+                .orElse(null);
+    }
+
+    private static boolean hasItem(String ref) {
+        return resolveItemText(ref) != null;
+    }
+
+    private static boolean hasFluid(String id) {
+        if (id == null || id.isEmpty()) {
+            return false;
+        }
+        if (com.itmecasey.primamateria.fluid.FluidLook.isCustom(id)) {
+            return true;
+        }
+        Identifier fid = Identifier.tryParse(id);
+        return fid != null && net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(fid);
     }
 
     private static void add(Map<String, List<Map.Entry<String, Map<String, Object>>>> data, String family, Map<Identifier, JsonObject> files) {

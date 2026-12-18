@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:dirt",
+  "result": "minecraft:pumpkin_seeds",
+  "chance": 0.165,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

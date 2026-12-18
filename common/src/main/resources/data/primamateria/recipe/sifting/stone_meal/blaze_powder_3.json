@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "minecraft:blaze_powder",
+  "chance": 0.05,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

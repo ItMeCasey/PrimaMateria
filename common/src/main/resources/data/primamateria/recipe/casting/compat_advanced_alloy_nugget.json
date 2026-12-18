@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:casting",
+  "fluid": "primamateria:molten_advanced_alloy",
+  "pattern": "primamateria:nugget_pattern",
+  "amount": 11,
+  "result": "#c:nuggets/advanced_alloy",
+  "time": 20
+}

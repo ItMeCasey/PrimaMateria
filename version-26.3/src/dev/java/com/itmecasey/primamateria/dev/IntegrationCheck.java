@@ -1,14 +1,24 @@
 package com.itmecasey.primamateria.dev;
 
 import com.itmecasey.primamateria.compat.GameAccess;
+import com.itmecasey.primamateria.data.CompostValues;
+import com.itmecasey.primamateria.data.HeatSources;
+import com.itmecasey.primamateria.data.Meshes;
 import com.itmecasey.primamateria.data.RecipeLookup;
 import com.itmecasey.primamateria.event.GameEvents;
+import com.itmecasey.primamateria.fluid.FluidLook;
+import com.itmecasey.primamateria.machine.CrucibleLogic;
+import com.itmecasey.primamateria.recipe.CrucibleRecipes;
+import com.itmecasey.primamateria.recipe.PrimaRecipes;
 import com.itmecasey.primamateria.script.PrimaMateriaApi;
 import com.itmecasey.primamateria.script.ScriptContent;
 import com.itmecasey.primamateria.view.ViewAccess;
 import com.itmecasey.primamateria.viewer.Cards;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,6 +70,7 @@ public final class IntegrationCheck {
             verdict("integration_runs_without_modjs", PrimaMateriaApi.INSTANCE.on("sifted", e -> { }),
                     "the global API works with no script mod installed");
             PrimaMateriaApi.INSTANCE.reset();
+            testScriptRuntime(server);
             return failures;
         }
         // Scripts run when the world loads; give them the first server tick.
@@ -73,6 +84,82 @@ public final class IntegrationCheck {
         verdict("integration_modjs_content_call", gold, "a ModJS sifting.add reached the snapshot (" + changed.sifting().size() + " entries)");
         verdict("integration_modjs_config_read", PrimaMateriaApi.INSTANCE.config.get("sieve.max_load").equals("4"), "config.get");
         PrimaMateriaApi.INSTANCE.reset();
+        testScriptRuntime(server);
         return failures;
+    }
+
+    private static void testScriptRuntime(MinecraftServer server) {
+        try {
+            PrimaMateriaApi api = PrimaMateriaApi.INSTANCE;
+            api.sifting.add(Map.of("input", "minecraft:cobblestone", "result", "minecraft:emerald", "chance", 1.0, "mesh_min", 1));
+            boolean siftOk = PrimaRecipes.siftsFor(server.overworld().recipeAccess(), new ItemStack(Items.COBBLESTONE))
+                    .drops().stream().anyMatch(d -> d.item().equals("minecraft:emerald"));
+            verdict("script_runtime_sifting", siftOk, "scripted sifting recipe is live in PrimaRecipes");
+
+            api.crushing.add(Map.of("input", "minecraft:bedrock", "hammer_tier", 1,
+                    "results", List.of(Map.of("item", "minecraft:diamond", "chance", 1.0))));
+            PrimaRecipes.Crush crush = PrimaRecipes.crushFor(server.overworld().recipeAccess(), new ItemStack(Items.BEDROCK));
+            boolean crushOk = crush != null && crush.results().stream().anyMatch(r -> r.item().equals("minecraft:diamond"));
+            verdict("script_runtime_crushing", crushOk, "scripted crushing recipe is live in PrimaRecipes");
+
+            api.casting.add(Map.of("fluid", "primamateria:molten_iron", "pattern", "minecraft:stick",
+                    "amount", 144, "result", "minecraft:iron_sword", "time", 40));
+            boolean patOk = CrucibleRecipes.isPattern(server.overworld().recipeAccess(), new ItemStack(Items.STICK));
+            CrucibleRecipes.Cast cast = CrucibleRecipes.castFor(server.overworld().recipeAccess(), "primamateria:molten_iron", "minecraft:stick");
+            boolean castOk = patOk && cast != null && cast.result().equals("minecraft:iron_sword");
+            verdict("script_runtime_casting", castOk, "scripted casting pattern and recipe are live in CrucibleRecipes");
+
+            api.meshes.add(Map.of("item", "minecraft:stick", "tier", 6, "speed", 2.5));
+            Meshes.Mesh mesh = Meshes.get("minecraft:stick");
+            verdict("script_runtime_meshes", mesh != null && mesh.tier() == 6, "scripted mesh tier is live in Meshes");
+
+            api.heat.add(Map.of("block", "minecraft:gold_block", "heat", 9));
+            boolean heatOk = HeatSources.all().stream().anyMatch(h -> h.block().equals("minecraft:gold_block") && h.heat() == 9);
+            verdict("script_runtime_heat", heatOk, "scripted heat source is live in HeatSources");
+
+            api.compost.add(Map.of("item", "minecraft:cobblestone", "units", 250));
+            CompostValues.Value cv = CompostValues.of(new ItemStack(Items.COBBLESTONE));
+            verdict("script_runtime_compost", cv != null && cv.units() == 250, "scripted compost value is live in CompostValues");
+
+            api.patterns.add(Map.of("item", "minecraft:blaze_rod"));
+            verdict("script_runtime_custom_pattern",
+                    CrucibleRecipes.isPattern(server.overworld().recipeAccess(), new ItemStack(Items.BLAZE_ROD)),
+                    "scripted pattern works without a casting recipe");
+
+            api.fluids.add(Map.of("id", "mypack:molten_steel", "color", "#6B7280", "glow", 12, "hot", true));
+            boolean fluidOk = FluidLook.color("mypack:molten_steel") == 0x6B7280
+                    && FluidLook.glow("mypack:molten_steel") == 12
+                    && CrucibleLogic.hot("mypack:molten_steel")
+                    && FluidLook.isMolten("mypack:molten_steel");
+            verdict("script_runtime_custom_fluid", fluidOk, "scripted molten fluid color, glow, hot, molten flags are live");
+
+            api.melting.add(Map.of("input", "minecraft:anvil", "result", Map.of("fluid", "mypack:molten_steel"), "amount", 500));
+            api.casting.add(Map.of("fluid", "mypack:molten_steel", "pattern", "minecraft:blaze_rod",
+                    "amount", 288, "result", "minecraft:iron_axe", "time", 80));
+            var steelMelt = CrucibleRecipes.meltFor(server.overworld().recipeAccess(), new ItemStack(Items.ANVIL));
+            var steelCast = CrucibleRecipes.castFor(server.overworld().recipeAccess(), "mypack:molten_steel", "minecraft:blaze_rod");
+            boolean steelChain = steelMelt != null && steelMelt.fluid().equals("mypack:molten_steel") && steelMelt.amount() == 500
+                    && steelCast != null && steelCast.result().equals("minecraft:iron_axe") && steelCast.amount() == 288;
+            verdict("script_runtime_custom_fluid_chain", steelChain, "melting and casting with scripted fluid and pattern work end-to-end");
+
+            api.sifting.removeAll();
+            boolean wiped = PrimaRecipes.siftsFor(server.overworld().recipeAccess(), new ItemStack(Items.GRAVEL)).drops().isEmpty()
+                    && api.sifting.count() == 0;
+            verdict("script_runtime_remove_all", wiped, "removeAll() wipes all live sifting recipes");
+        } finally {
+            PrimaMateriaApi.INSTANCE.reset();
+        }
+        boolean cleared = !PrimaRecipes.siftsFor(server.overworld().recipeAccess(), new ItemStack(Items.COBBLESTONE))
+                .drops().stream().anyMatch(d -> d.item().equals("minecraft:emerald"))
+                && !PrimaRecipes.siftsFor(server.overworld().recipeAccess(), new ItemStack(Items.GRAVEL)).drops().isEmpty()
+                && PrimaRecipes.crushFor(server.overworld().recipeAccess(), new ItemStack(Items.BEDROCK)) == null
+                && !CrucibleRecipes.isPattern(server.overworld().recipeAccess(), new ItemStack(Items.STICK))
+                && !CrucibleRecipes.isPattern(server.overworld().recipeAccess(), new ItemStack(Items.BLAZE_ROD))
+                && !FluidLook.isCustom("mypack:molten_steel")
+                && !CrucibleLogic.hot("mypack:molten_steel")
+                && Meshes.get("minecraft:stick") == null
+                && HeatSources.all().stream().noneMatch(h -> h.block().equals("minecraft:gold_block"))
+                && CompostValues.of(new ItemStack(Items.COBBLESTONE)) == null;
+        verdict("script_runtime_reset_clears", cleared, "reset() removes scripted entries and restores datapack defaults");
     }
 }

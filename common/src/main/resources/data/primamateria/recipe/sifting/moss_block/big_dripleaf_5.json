@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "minecraft:big_dripleaf",
+  "chance": 0.13,
+  "mesh_min": 5
+}

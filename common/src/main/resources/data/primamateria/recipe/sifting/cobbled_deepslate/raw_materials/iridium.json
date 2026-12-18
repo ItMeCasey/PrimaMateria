@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "#c:raw_materials/iridium",
+  "chance": 0.04,
+  "mesh_max": 1
+}

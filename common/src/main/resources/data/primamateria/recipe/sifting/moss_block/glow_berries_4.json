@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "minecraft:glow_berries",
+  "chance": 0.265,
+  "mesh_min": 4,
+  "mesh_max": 4
+}

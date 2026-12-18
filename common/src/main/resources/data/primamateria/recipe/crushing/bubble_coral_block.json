@@ -1,0 +1,9 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:bubble_coral_block",
+  "results": [
+    {
+      "item": "minecraft:bubble_coral"
+    }
+  ]
+}

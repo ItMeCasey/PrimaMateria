@@ -1,0 +1,9 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:brain_coral_block",
+  "results": [
+    {
+      "item": "minecraft:brain_coral"
+    }
+  ]
+}

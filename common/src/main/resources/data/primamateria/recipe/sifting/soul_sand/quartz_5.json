@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:soul_sand",
+  "result": "minecraft:quartz",
+  "chance": 0.21,
+  "mesh_min": 5
+}

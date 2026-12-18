@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "#c:raw_materials/boron",
+  "chance": 0.09,
+  "mesh_min": 5
+}

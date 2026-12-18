@@ -54,7 +54,10 @@ public final class RecipeLookup {
     public record Melting(String id, String input, String fluid, int amount) {
     }
 
-    public record Casting(String id, String fluid, int amount, String result, int time) {
+    public record Casting(String id, String fluid, String pattern, int amount, String result, int time) {
+        public Casting(String id, String fluid, int amount, String result, int time) {
+            this(id, fluid, com.itmecasey.primamateria.Ids.full(com.itmecasey.primamateria.Ids.INGOT_PATTERN), amount, result, time);
+        }
     }
 
     public record Mesh(String id, String item, int tier, double speed, String texture, int slot) {
@@ -67,12 +70,26 @@ public final class RecipeLookup {
     public record Compost(String id, String item, int units, double matureBoost) {
     }
 
+    public record Pattern(String id, String item) {
+    }
+
+    public record FluidDef(String id, String fluid, int color, int glow, boolean hot, boolean molten) {
+    }
+
     public record Snapshot(List<Crushing> crushing, List<Sifting> sifting, List<Residue> residue, List<Composting> composting,
                            List<Soaking> soaking, List<Mixing> mixing, List<Steeping> steeping, List<Growing> growing,
                            List<Melting> melting, List<Casting> casting, List<Mesh> meshes, List<Heat> heat,
-                           List<Compost> compost) {
+                           List<Compost> compost, List<Pattern> patterns, List<FluidDef> fluids) {
         public static final Snapshot EMPTY = new Snapshot(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+
+        public Snapshot(List<Crushing> crushing, List<Sifting> sifting, List<Residue> residue, List<Composting> composting,
+                        List<Soaking> soaking, List<Mixing> mixing, List<Steeping> steeping, List<Growing> growing,
+                        List<Melting> melting, List<Casting> casting, List<Mesh> meshes, List<Heat> heat,
+                        List<Compost> compost) {
+            this(crushing, sifting, residue, composting, soaking, mixing, steeping, growing, melting, casting, meshes, heat,
+                    compost, List.of(), List.of());
+        }
 
         public Snapshot {
             crushing = List.copyOf(crushing);
@@ -88,6 +105,8 @@ public final class RecipeLookup {
             meshes = List.copyOf(meshes);
             heat = List.copyOf(heat);
             compost = List.copyOf(compost);
+            patterns = patterns == null ? List.of() : List.copyOf(patterns);
+            fluids = fluids == null ? List.of() : List.copyOf(fluids);
         }
     }
 }

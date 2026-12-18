@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "minecraft:azalea",
+  "chance": 0.1,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

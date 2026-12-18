@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "#c:raw_materials/nickel",
+  "chance": 0.09,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

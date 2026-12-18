@@ -121,6 +121,10 @@ class ViewerTest {
             for (Cards.Text t : l.texts()) {
                 assertTrue(t.y() >= 0 && t.y() + 8 <= cat.height + 1, c.id() + " text '" + t.text() + "' at " + t.y());
                 assertTrue(t.x() >= 0 && t.x() <= cat.width, c.id() + " text x " + t.x());
+                if ((cat == Cards.Category.SIFTING || cat == Cards.Category.CRUSHING) && t.x() < 36) {
+                    assertTrue(t.y() >= l.catalyst().y() + Cards.SLOT,
+                            c.id() + " catalyst label '" + t.text() + "' overlaps slot at y=" + t.y());
+                }
             }
         }
     }

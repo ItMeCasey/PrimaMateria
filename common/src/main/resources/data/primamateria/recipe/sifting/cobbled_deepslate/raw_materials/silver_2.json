@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "#c:raw_materials/silver",
+  "chance": 0.08,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

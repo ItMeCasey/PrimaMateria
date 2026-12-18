@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:soaking",
+  "fluid": "minecraft:water",
+  "amount": 1000,
+  "input": "minecraft:milk_bucket",
+  "result": "minecraft:slime_block",
+  "time": 100
+}

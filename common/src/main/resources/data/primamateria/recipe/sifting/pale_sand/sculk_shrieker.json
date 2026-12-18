@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:pale_sand",
+  "result": "minecraft:sculk_shrieker",
+  "chance": 0.01,
+  "mesh_min": 5
+}

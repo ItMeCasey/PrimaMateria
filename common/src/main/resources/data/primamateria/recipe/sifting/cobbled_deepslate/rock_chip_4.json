@@ -1,0 +1,11 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "primamateria:rock_chip",
+  "chance": 0.93,
+  "count": [
+    2,
+    4
+  ],
+  "mesh_min": 5
+}

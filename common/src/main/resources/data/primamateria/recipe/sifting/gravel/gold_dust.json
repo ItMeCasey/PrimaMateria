@@ -2,6 +2,6 @@
   "type": "primamateria:sifting",
   "input": "minecraft:gravel",
   "result": "primamateria:gold_dust",
-  "chance": 0.05,
-  "mesh_min": 3
+  "chance": 0.03,
+  "mesh_max": 1
 }

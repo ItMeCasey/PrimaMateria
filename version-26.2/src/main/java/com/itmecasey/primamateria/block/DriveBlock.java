@@ -76,10 +76,11 @@ public class DriveBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        Direction facing = state.getValue(StateProps.FACING);
         return switch (kind) {
-            case WINDUP -> ModShapes.WINDUP_DRIVE;
-            case FURNACE -> ModShapes.FURNACE_DRIVE;
-            default -> ModShapes.POWERED_DRIVE;
+            case WINDUP -> ModShapes.windup(facing);
+            case FURNACE -> ModShapes.furnace(facing);
+            default -> ModShapes.powered(facing);
         };
     }
 
@@ -105,16 +106,26 @@ public class DriveBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof DriveBlockEntity be) {
+            if (player.isShiftKeyDown()) {
+                ItemStack fuel = be.takeFuel();
+                if (!fuel.isEmpty()) {
+                    Transfer.giveBack(player, fuel);
+                    return InteractionResult.SUCCESS;
+                }
+                return InteractionResult.PASS;
+            }
             int taken = be.insertFuel(stack);
             if (taken <= 0) {
-                return InteractionResult.PASS;
+                if (hit.getDirection() == Direction.UP && stack.getItem() instanceof net.minecraft.world.item.BlockItem && !be.isFuel(stack)) {
+                    return InteractionResult.PASS;
+                }
+                return InteractionResult.FAIL;
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(taken);
             }
             return InteractionResult.SUCCESS;
         }
-        // the client cannot tell fuel from anything else without the fuel map, and a swing on a miss is harmless
         return InteractionResult.SUCCESS;
     }
 
@@ -125,6 +136,13 @@ public class DriveBlock extends BaseEntityBlock {
         }
         if (!(level.getBlockEntity(pos) instanceof DriveBlockEntity be)) {
             return InteractionResult.PASS;
+        }
+        if (kind == DriveKind.FURNACE && player.isShiftKeyDown()) {
+            ItemStack fuel = be.takeFuel();
+            if (!fuel.isEmpty()) {
+                Transfer.giveBack(player, fuel);
+                return InteractionResult.SUCCESS;
+            }
         }
         boolean crank = kind == DriveKind.WINDUP && !player.isShiftKeyDown();
         if (crank) {

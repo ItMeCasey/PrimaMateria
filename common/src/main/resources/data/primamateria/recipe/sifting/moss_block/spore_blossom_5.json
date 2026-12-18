@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "minecraft:spore_blossom",
+  "chance": 0.09,
+  "mesh_min": 5
+}

@@ -1,0 +1,9 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:diorite",
+  "results": [
+    {
+      "item": "minecraft:gravel"
+    }
+  ]
+}

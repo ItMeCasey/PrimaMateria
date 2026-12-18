@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:pale_sand",
+  "result": "minecraft:ender_eye",
+  "chance": 0.09,
+  "mesh_min": 4
+}

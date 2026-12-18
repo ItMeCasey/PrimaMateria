@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:pale_sand",
+  "result": "minecraft:echo_shard",
+  "chance": 0.03,
+  "mesh_min": 5
+}

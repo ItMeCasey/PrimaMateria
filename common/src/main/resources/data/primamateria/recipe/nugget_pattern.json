@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BC"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "C": "minecraft:clay_ball"
+  },
+  "result": {
+    "id": "primamateria:nugget_pattern",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "#c:raw_materials/lithium",
+  "chance": 0.085,
+  "mesh_min": 5
+}

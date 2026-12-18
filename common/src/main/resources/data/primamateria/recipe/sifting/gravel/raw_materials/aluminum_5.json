@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "#c:raw_materials/aluminum",
+  "chance": 0.09,
+  "mesh_min": 5
+}

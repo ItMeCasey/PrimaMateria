@@ -196,8 +196,8 @@ def banners(base):
 def main():
     draw_icon()
     base = save_icons()
-    banners(base)
-    print("icons and banners written")
+    pass  # banner.png and social.png come from branding/source/render_banners.py
+    print("icons written")
 
 
 if __name__ == "__main__":

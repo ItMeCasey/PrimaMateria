@@ -11,10 +11,10 @@ final class MachineAssets {
     static final Identifier LAVA = file("minecraft", "block/lava_still");
     static final Identifier COMPOST = file("minecraft", "block/composter_compost");
     static final Identifier MELT = file("minecraft", "block/white_concrete_powder");
-    static final Identifier BRASS = file("minecraft", "block/gold_block");
-    static final Identifier IRON = file("minecraft", "block/iron_block");
-    static final Identifier WOOD = file("minecraft", "block/oak_planks");
-    static final Identifier AMETHYST = file("minecraft", "block/amethyst_block");
+    static final Identifier BRASS = file("primamateria", "block/workshop_brass");
+    static final Identifier IRON = file("primamateria", "block/workshop_iron");
+    static final Identifier WOOD = file("primamateria", "block/workshop_oak");
+    static final Identifier AMETHYST = file("primamateria", "block/workshop_amethyst");
     static final Identifier CRYSTAL_FALLBACK = file("primamateria", "block/crystal_quartz");
 
     private static final Map<String, Identifier> FLUIDS = new HashMap<>();
@@ -32,6 +32,8 @@ final class MachineAssets {
         FLUIDS.clear();
         CRYSTALS.clear();
         FRAMES.clear();
+        MachineRenderer.clearCaches();
+        MachineOverlays.clearCache();
     }
 
     private static boolean exists(Identifier f) {

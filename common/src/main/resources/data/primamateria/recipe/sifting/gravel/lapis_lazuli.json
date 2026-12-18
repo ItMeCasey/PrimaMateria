@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "minecraft:lapis_lazuli",
+  "chance": 0.03,
+  "mesh_max": 1
+}

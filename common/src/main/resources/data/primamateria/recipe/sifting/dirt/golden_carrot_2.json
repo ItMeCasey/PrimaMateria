@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:dirt",
+  "result": "minecraft:golden_carrot",
+  "chance": 0.01,
+  "mesh_min": 5
+}

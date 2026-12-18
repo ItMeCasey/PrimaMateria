@@ -2,8 +2,8 @@
   "format": 1,
   "name": "sieve",
   "textures": {
-    "oak_planks": "minecraft:block/oak_planks",
-    "gold_block": "minecraft:block/gold_block",
+    "workshop_oak": "primamateria:block/workshop_oak",
+    "workshop_brass": "primamateria:block/workshop_brass",
     "mesh": "primamateria:block/mesh_cloth"
   },
   "bones": [
@@ -37,7 +37,7 @@
             15,
             4.5
           ],
-          "texture": "oak_planks",
+          "texture": "workshop_oak",
           "uv": {
             "north": [
               3.5,
@@ -88,7 +88,7 @@
             15,
             12.5
           ],
-          "texture": "oak_planks",
+          "texture": "workshop_oak",
           "uv": {
             "north": [
               3.5,
@@ -139,7 +139,7 @@
             15,
             11.5
           ],
-          "texture": "oak_planks",
+          "texture": "workshop_oak",
           "uv": {
             "north": [
               11.5,
@@ -190,7 +190,7 @@
             15,
             11.5
           ],
-          "texture": "oak_planks",
+          "texture": "workshop_oak",
           "uv": {
             "north": [
               3.5,
@@ -241,7 +241,7 @@
             15.5,
             4
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               12,
@@ -292,7 +292,7 @@
             15.5,
             4
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               3.5,
@@ -343,7 +343,7 @@
             15.5,
             12.5
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               12,
@@ -394,7 +394,7 @@
             15.5,
             12.5
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               3.5,
@@ -538,7 +538,7 @@
             13,
             3.5
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               11.5,
@@ -600,7 +600,7 @@
             13,
             3.5
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               3.5,
@@ -662,7 +662,7 @@
             13,
             13
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               11.5,
@@ -724,7 +724,7 @@
             13,
             13
           ],
-          "texture": "gold_block",
+          "texture": "workshop_brass",
           "uv": {
             "north": [
               3.5,

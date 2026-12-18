@@ -178,6 +178,18 @@ def cool(rng, i):
     return mix(hiss, scale(delay(tick, 0.42), 0.7))
 
 
+def crushed(rng, i):
+    out = [0.0]
+    for k in range(10 + i):
+        t = k * 0.024 + rng.uniform(0, 0.008)
+        n = int(rng.uniform(0.007, 0.018) * RATE)
+        shard = shaped(highpass(noise(n, rng), 0.52), env(n, 0.0003, 0.014, 2.2))
+        ping = shaped(sine(n, 1600 + rng.uniform(0, 700), 1100), env(n, 0.0003, 0.01, 2.5))
+        out = mix(out, delay(scale(mix(shard, scale(ping, 0.35)), rng.uniform(0.45, 1.0)), t))
+    grit = shaped(lowpass(highpass(noise(int(0.28 * RATE), rng), 0.18), 0.55), env(int(0.28 * RATE), 0.02, 0.24, 1.5))
+    return mix(out, scale(grit, 0.45))
+
+
 def finish_barrel(rng, i):
     out = [0.0]
     for k, f in enumerate((660, 880, 1100)):
@@ -189,7 +201,8 @@ def finish_barrel(rng, i):
 
 EVENTS = {
     "sieve.load": ("sieve/load", thud), "sieve.shake.coarse": ("sieve/shake_coarse", coarse), "sieve.shake.fine": ("sieve/shake_fine", fine),
-    "sieve.shake.soil": ("sieve/shake_soil", soil), "sieve.reveal": ("sieve/reveal", reveal), "sieve.finish": ("sieve/finish", finish),
+    "sieve.shake.soil": ("sieve/shake_soil", soil), "sieve.shake.crushed": ("sieve/shake_crushed", crushed),
+    "sieve.reveal": ("sieve/reveal", reveal), "sieve.finish": ("sieve/finish", finish),
     "sieve.mesh": ("sieve/mesh", pluck), "drive.crank": ("drive/crank", crank), "drive.tick": ("drive/tick", clack),
     "auto_hammer.strike": ("auto_hammer/strike", strike), "crucible.pour": ("crucible/pour", pour),
     "casting_tray.cool": ("casting_tray/cool", cool), "barrel.finish": ("barrel/finish", finish_barrel),

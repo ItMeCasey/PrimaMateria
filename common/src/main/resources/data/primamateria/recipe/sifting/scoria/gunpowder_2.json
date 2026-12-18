@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:scoria",
+  "result": "minecraft:gunpowder",
+  "chance": 0.09,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

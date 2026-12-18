@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:red_sand",
+  "result": "minecraft:dead_bush",
+  "chance": 0.07,
+  "mesh_max": 3
+}

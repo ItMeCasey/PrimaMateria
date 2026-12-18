@@ -1,0 +1,12 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:scoria",
+  "result": "primamateria:rock_chip",
+  "chance": 0.75,
+  "count": [
+    1,
+    4
+  ],
+  "mesh_min": 2,
+  "mesh_max": 2
+}

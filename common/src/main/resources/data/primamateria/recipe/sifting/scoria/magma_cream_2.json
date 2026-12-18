@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:scoria",
+  "result": "minecraft:magma_cream",
+  "chance": 0.06,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

@@ -63,7 +63,7 @@ public class PrimaReiPlugin implements REIClientPlugin {
         }
 
         static CardDisplay byId(String id) {
-            for (Cards.Card c : Cards.all(RecipeLookup.get())) {
+            for (Cards.Card c : Cards.all(com.itmecasey.primamateria.data.LookupBuilder.filterAvailable(RecipeLookup.get()))) {
                 if (c.id().equals(id)) {
                     return new CardDisplay(c);
                 }
@@ -217,7 +217,7 @@ public class PrimaReiPlugin implements REIClientPlugin {
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        for (Cards.Card card : Cards.all(RecipeLookup.get())) {
+        for (Cards.Card card : Cards.all(com.itmecasey.primamateria.data.LookupBuilder.filterAvailable(RecipeLookup.get()))) {
             registry.add(new CardDisplay(card));
         }
     }

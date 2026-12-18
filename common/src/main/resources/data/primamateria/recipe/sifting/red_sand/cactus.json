@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:red_sand",
+  "result": "minecraft:cactus",
+  "chance": 0.12,
+  "mesh_max": 3
+}

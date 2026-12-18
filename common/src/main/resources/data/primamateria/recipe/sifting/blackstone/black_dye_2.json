@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:blackstone",
+  "result": "minecraft:black_dye",
+  "chance": 0.08,
+  "mesh_min": 2,
+  "mesh_max": 3
+}

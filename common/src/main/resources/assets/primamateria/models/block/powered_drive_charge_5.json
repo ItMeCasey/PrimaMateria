@@ -1,347 +1,347 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "amethyst_block": "minecraft:block/amethyst_block",
-    "particle": "minecraft:block/amethyst_block"
+    "workshop_amethyst": "primamateria:block/workshop_amethyst",
+    "particle": "primamateria:block/workshop_amethyst"
   },
   "elements": [
     {
       "from": [
         3.5,
-        6,
-        0.5
+        1,
+        1
       ],
       "to": [
         5,
-        8,
-        1
+        2,
+        1.5
       ],
       "faces": {
         "north": {
           "uv": [
             11,
-            8,
+            14,
             12.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "east": {
           "uv": [
+            14.5,
+            14,
             15,
-            8,
-            15.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "south": {
           "uv": [
             3.5,
-            8,
+            14,
             5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "west": {
           "uv": [
-            0.5,
-            8,
             1,
-            10
+            14,
+            1.5,
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "up": {
           "uv": [
             3.5,
-            0.5,
+            1,
             5,
-            1
+            1.5
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "down": {
           "uv": [
             3.5,
-            15,
+            14.5,
             5,
-            15.5
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         }
       }
     },
     {
       "from": [
         5.5,
-        6,
-        0.5
+        1,
+        1
       ],
       "to": [
         7,
-        8,
-        1
+        2,
+        1.5
       ],
       "faces": {
         "north": {
           "uv": [
             9,
-            8,
+            14,
             10.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "east": {
           "uv": [
+            14.5,
+            14,
             15,
-            8,
-            15.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "south": {
           "uv": [
             5.5,
-            8,
+            14,
             7,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "west": {
           "uv": [
-            0.5,
-            8,
             1,
-            10
+            14,
+            1.5,
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "up": {
           "uv": [
             5.5,
-            0.5,
+            1,
             7,
-            1
+            1.5
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "down": {
           "uv": [
             5.5,
-            15,
+            14.5,
             7,
-            15.5
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         }
       }
     },
     {
       "from": [
         7.5,
-        6,
-        0.5
+        1,
+        1
       ],
       "to": [
         9,
-        8,
-        1
+        2,
+        1.5
       ],
       "faces": {
         "north": {
           "uv": [
             7,
-            8,
+            14,
             8.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "east": {
           "uv": [
+            14.5,
+            14,
             15,
-            8,
-            15.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "south": {
           "uv": [
             7.5,
-            8,
+            14,
             9,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "west": {
           "uv": [
-            0.5,
-            8,
             1,
-            10
+            14,
+            1.5,
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "up": {
           "uv": [
             7.5,
-            0.5,
+            1,
             9,
-            1
+            1.5
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "down": {
           "uv": [
             7.5,
-            15,
+            14.5,
             9,
-            15.5
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         }
       }
     },
     {
       "from": [
         9.5,
-        6,
-        0.5
+        1,
+        1
       ],
       "to": [
         11,
-        8,
-        1
+        2,
+        1.5
       ],
       "faces": {
         "north": {
           "uv": [
             5,
-            8,
+            14,
             6.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "east": {
           "uv": [
+            14.5,
+            14,
             15,
-            8,
-            15.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "south": {
           "uv": [
             9.5,
-            8,
+            14,
             11,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "west": {
           "uv": [
-            0.5,
-            8,
             1,
-            10
+            14,
+            1.5,
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "up": {
           "uv": [
             9.5,
-            0.5,
+            1,
             11,
-            1
+            1.5
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "down": {
           "uv": [
             9.5,
-            15,
+            14.5,
             11,
-            15.5
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         }
       }
     },
     {
       "from": [
         11.5,
-        6,
-        0.5
+        1,
+        1
       ],
       "to": [
         13,
-        8,
-        1
+        2,
+        1.5
       ],
       "faces": {
         "north": {
           "uv": [
             3,
-            8,
+            14,
             4.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "east": {
           "uv": [
+            14.5,
+            14,
             15,
-            8,
-            15.5,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "south": {
           "uv": [
             11.5,
-            8,
+            14,
             13,
-            10
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "west": {
           "uv": [
-            0.5,
-            8,
             1,
-            10
+            14,
+            1.5,
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "up": {
           "uv": [
             11.5,
-            0.5,
+            1,
             13,
-            1
+            1.5
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         },
         "down": {
           "uv": [
             11.5,
-            15,
+            14.5,
             13,
-            15.5
+            15
           ],
-          "texture": "#amethyst_block"
+          "texture": "#workshop_amethyst"
         }
       }
     }

@@ -30,7 +30,7 @@ public final class FluidTanks {
             return new CrucibleTank(crucible.state(), fluid -> accepted(crucible.getLevel(), fluid));
         }
         if (be instanceof CastingTrayBlockEntity tray) {
-            return new TrayTank(tray.state(), fluid -> plan(tray.getLevel(), fluid));
+            return new TrayTank(tray.state(), fluid -> plan(tray.getLevel(), fluid, tray.state().pattern()));
         }
         return null;
     }
@@ -52,12 +52,12 @@ public final class FluidTanks {
         return level instanceof ServerLevel server ? CrucibleLogic.accepts(server, fluid) : CrucibleLogic.hot(fluid);
     }
 
-    private static CrucibleRecipes.Cast cast(@Nullable net.minecraft.world.level.Level level, String fluid) {
-        return level instanceof ServerLevel server ? CrucibleRecipes.castFor(server.recipeAccess(), fluid) : null;
+    private static CrucibleRecipes.Cast cast(@Nullable net.minecraft.world.level.Level level, String fluid, String pattern) {
+        return level instanceof ServerLevel server ? CrucibleRecipes.castFor(server.recipeAccess(), fluid, pattern) : null;
     }
 
-    private static TrayTank.Plan plan(@Nullable net.minecraft.world.level.Level level, String fluid) {
-        CrucibleRecipes.Cast cast = cast(level, fluid);
+    private static TrayTank.Plan plan(@Nullable net.minecraft.world.level.Level level, String fluid, String pattern) {
+        CrucibleRecipes.Cast cast = cast(level, fluid, pattern);
         return cast == null ? null : new TrayTank.Plan(cast.amount(), cast.result(), 1, cast.time());
     }
 }

@@ -74,10 +74,10 @@ final class BarrelSelfTest {
                 && BarrelRecipes.forItem(recipes, stack(Ids.SALT_DUST, 1)).steeping().size() == 1
                 && BarrelRecipes.forItem(recipes, stack("diamond_seed", 1)).growing().size() == 1
                 && BarrelRecipes.forItem(recipes, stack("emerald_seed", 1)).growing().size() == 1
-                && BarrelRecipes.mixing(recipes).size() == 2 && BarrelRecipes.composting(recipes) != null,
+                && BarrelRecipes.mixing(recipes).size() == 4 && BarrelRecipes.composting(recipes) != null,
                 BarrelRecipes.mixing(recipes).size() + " mixing recipes");
-        SelfTest.verdict("compost_values_loaded", CompostValues.count() == 15 && CompostValues.of(new ItemStack(Items.APPLE)).units() == 100
-                && CompostValues.of(new ItemStack(Items.OAK_SAPLING)).units() == 100
+        SelfTest.verdict("compost_values_loaded", CompostValues.count() == 81 && CompostValues.of(new ItemStack(Items.APPLE)).units() == 100
+                && CompostValues.of(new ItemStack(Items.OAK_SAPLING)).units() == 125
                 && CompostValues.of(new ItemStack(Items.BONE_MEAL)).boost() == 0.5 && CompostValues.of(new ItemStack(Items.STONE)) == null,
                 CompostValues.count() + " values");
 

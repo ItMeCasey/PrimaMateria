@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:pale_sand",
+  "result": "minecraft:chorus_fruit",
+  "chance": 0.11,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

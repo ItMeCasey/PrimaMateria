@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:sand",
+  "result": "minecraft:iron_nugget",
+  "chance": 0.18,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

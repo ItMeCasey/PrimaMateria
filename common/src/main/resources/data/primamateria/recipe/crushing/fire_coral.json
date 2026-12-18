@@ -1,0 +1,9 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:fire_coral",
+  "results": [
+    {
+      "item": "minecraft:fire_coral_fan"
+    }
+  ]
+}

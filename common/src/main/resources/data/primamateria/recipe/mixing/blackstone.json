@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:mixing",
+  "base_fluid": "minecraft:lava",
+  "added_fluid": "primamateria:brine",
+  "amount": 1000,
+  "result": "minecraft:blackstone",
+  "needs_heatproof": true
+}

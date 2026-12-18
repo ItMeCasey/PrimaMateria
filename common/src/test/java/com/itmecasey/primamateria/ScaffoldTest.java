@@ -24,7 +24,7 @@ class ScaffoldTest {
         all.addAll(Ids.ITEMS);
         assertEquals(all.size(), new HashSet<>(all).size(), "a block and an item share an id");
         assertEquals(12, Ids.BLOCKS.size());
-        assertEquals(29 + com.itmecasey.primamateria.fluid.Metals.ALL.size() - 3, Ids.ITEMS.size());
+        assertEquals(31 + com.itmecasey.primamateria.fluid.Metals.ALL.size() - 3, Ids.ITEMS.size());
         assertEquals(Ids.HAMMERS.size(), Ids.HAMMER_DURABILITY.size());
         assertEquals(5, Ids.MESHES.size());
         assertTrue(Ids.BLOCKS.containsAll(Ids.BLOCK_ENTITIES));
@@ -65,6 +65,15 @@ class ScaffoldTest {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> Settings.apply("unknown.key", 5));
         Settings.reset();
         assertEquals(1, Settings.getInt("sieve.link_radius"));
+        assertTrue(Settings.soundEnabled("sieve"));
+        Settings.apply("sound.sieve", false);
+        assertFalse(Settings.soundEnabled("sieve"));
+        Settings.apply("sound.sieve", true);
+        Settings.apply("sound.enabled", false);
+        assertFalse(Settings.soundEnabled("sieve"));
+        assertFalse(Settings.soundEnabled("auto_hammer"));
+        Settings.reset();
+        assertTrue(Settings.soundEnabled("sieve"));
     }
 
     @Test

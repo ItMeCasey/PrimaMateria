@@ -69,16 +69,17 @@ final class CrucibleSelfTest {
         // ---- recipes and heat sources are loaded ----
         CrucibleState.Melt stone = CrucibleRecipes.meltFor(recipes, new ItemStack(Items.COBBLESTONE));
         CrucibleState.Melt copper = CrucibleRecipes.meltFor(recipes, new ItemStack(ModContent.item("copper_dust")));
-        CrucibleRecipes.Cast iron = CrucibleRecipes.castFor(recipes, "primamateria:molten_iron");
-        SelfTest.verdict("melting_recipes_loaded", stone != null && stone.fluid().equals("minecraft:lava") && stone.amount() == 200
+        CrucibleRecipes.Cast iron = CrucibleRecipes.castFor(recipes, "primamateria:molten_iron", "primamateria:ingot_pattern");
+        SelfTest.verdict("melting_recipes_loaded", stone != null && stone.fluid().equals("minecraft:lava") && stone.amount() == 250
                 && copper != null && copper.fluid().equals("primamateria:molten_copper") && copper.amount() == 20
                 && CrucibleRecipes.meltFor(recipes, new ItemStack(Items.STICK)) == null, "stone and copper dust");
         SelfTest.verdict("casting_recipes_loaded", iron != null && iron.result().equals("minecraft:iron_ingot") && iron.amount() == 100
-                && iron.time() == 60 && CrucibleRecipes.castFor(recipes, "minecraft:lava") == null, "iron");
-        SelfTest.verdict("heat_sources_loaded", HeatSources.all().size() == 8, HeatSources.all().size() + " rules");
+                && iron.time() == 60 && CrucibleRecipes.castFor(recipes, "minecraft:lava", "primamateria:ingot_pattern") == null
+                && CrucibleRecipes.castFor(recipes, "primamateria:molten_iron", "") == null, "iron");
+        SelfTest.verdict("heat_sources_loaded", HeatSources.all().size() == 12, HeatSources.all().size() + " rules");
 
         BlockPos spot = base;
-        int[] expected = {1, 2, 3, 3, 4, 5};
+        int[] expected = {1, 2, 3, 5, 3, 5};
         Block[] sources = {Blocks.TORCH, Blocks.CAMPFIRE, Blocks.MAGMA_BLOCK, Blocks.FIRE, Blocks.LAVA, Blocks.SOUL_FIRE};
         for (int i = 0; i < sources.length; i++) {
             // fire is removed by the game when nothing supports it; soul fire needs soul sand
@@ -104,18 +105,18 @@ final class CrucibleSelfTest {
         be.tick(level);
         SelfTest.verdict("heat_is_read_from_the_block_below", be.heat() == 3, "heat " + be.heat());
         melt(level, be, 400);
-        SelfTest.verdict("stone_melts_to_lava", be.state().amount() == 200 && be.state().fluid().equals("minecraft:lava") && be.state().solidCount() == 0,
+        SelfTest.verdict("stone_melts_to_lava", be.state().amount() == 250 && be.state().fluid().equals("minecraft:lava") && be.state().solidCount() == 0,
                 be.state().amount() + " mB " + be.state().fluid());
-        SelfTest.verdict("melted_event_fired", melted.size() == 1 && melted.get(0).fluid().equals("minecraft:lava") && melted.get(0).amount() == 200
+        SelfTest.verdict("melted_event_fired", melted.size() == 1 && melted.get(0).fluid().equals("minecraft:lava") && melted.get(0).amount() == 250
                 && melted.get(0).input().equals("minecraft:cobblestone"), melted.size() + " events");
-        SelfTest.verdict("view_shows_the_contents", be.view().amount() == 200 && be.view().contentId().equals("minecraft:lava") && be.view().glow() == 15
+        SelfTest.verdict("view_shows_the_contents", be.view().amount() == 250 && be.view().contentId().equals("minecraft:lava") && be.view().glow() == 15
                 && be.view().heat() == 3, "view");
 
         // ---- a different fluid cannot melt into lava ----
         ItemStack dust = new ItemStack(ModContent.item("copper_dust"), 1);
         CrucibleLogic.useCrucible(level, pos, player, InteractionHand.MAIN_HAND, dust);
         melt(level, be, 100);
-        SelfTest.verdict("one_fluid_kind_at_a_time", be.state().amount() == 200 && be.state().solidCount() == 1, "copper dust waits");
+        SelfTest.verdict("one_fluid_kind_at_a_time", be.state().amount() == 250 && be.state().solidCount() == 1, "copper dust waits");
         SelfTest.verdict("empty_hand_takes_a_solid_back", tryTake(level, pos, player) && be.state().solidCount() == 0, "dust back out");
 
         // ---- no heat, no melting ----
@@ -183,6 +184,16 @@ final class CrucibleSelfTest {
         CastingTrayBlockEntity west = tray(level, pourPos.west());
         CastingTrayBlockEntity north = tray(level, pourPos.north());
         pourBe.tick(level);
+        boolean unpatternedPoured = pourBe.pourIntoTrays(level);
+        SelfTest.verdict("tray_without_pattern_refuses_pour", !unpatternedPoured && pourBe.state().amount() == 250
+                && !east.state().hasPattern() && east.state().stage() == TrayView.Stage.EMPTY, "no pattern, no pour");
+        east.state().setPattern("primamateria:ingot_pattern");
+        west.state().setPattern("primamateria:ingot_pattern");
+        north.state().setPattern("primamateria:ingot_pattern");
+        pourBe.tick(level);
+        SelfTest.verdict("crucible_does_not_autopour_without_redstone", pourBe.state().amount() == 250 && east.state().canAccept()
+                && north.state().canAccept() && west.state().canAccept(), "no redstone, no pour");
+        CrucibleLogic.useCrucible(level, pourPos, player, InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         SelfTest.verdict("crucible_pours_into_trays_while_it_has_enough", pourBe.state().amount() == 50 && !east.state().canAccept()
                 && !north.state().canAccept() && west.state().canAccept(), pourBe.state().amount() + " mB left, 2 trays poured");
         SelfTest.verdict("view_shows_the_pour", pourBe.view().pourSides() != 0 && east.view().stage() == TrayView.Stage.FILLING
@@ -209,10 +220,18 @@ final class CrucibleSelfTest {
         pourBe.tick(level);
         SelfTest.verdict("not_enough_fluid_no_pour", pourBe.state().amount() == 50 && east.state().canAccept() && west.state().canAccept(),
                 "50 mB is below the 100 mB of a cast");
+        pourBe.state().fill("primamateria:molten_iron", 100);
+        put(level, pourPos.south(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        pourBe.tick(level);
+        SelfTest.verdict("redstone_signal_pours_crucible", pourBe.state().amount() == 50
+                && (!east.state().canAccept() || !north.state().canAccept() || !west.state().canAccept()),
+                "redstone block triggers pour");
+        put(level, pourPos.south(), Blocks.AIR.defaultBlockState());
 
         // ---- a hot bucket on a tray casts a bucket's worth ----
         BlockPos trayPos = base.offset(24, 0, 0);
         CastingTrayBlockEntity bucketTray = tray(level, trayPos);
+        bucketTray.state().setPattern("primamateria:ingot_pattern");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
         CrucibleLogic.useTray(level, trayPos, player, InteractionHand.MAIN_HAND, player.getMainHandItem());
         SelfTest.verdict("lava_does_not_cast", bucketTray.state().canAccept() && player.getMainHandItem().is(Items.LAVA_BUCKET), "no recipe for lava");
@@ -226,6 +245,44 @@ final class CrucibleSelfTest {
         ItemStack one = bucketTray.removeItem(0, 1);
         SelfTest.verdict("hopper_takes_one_at_a_time", one.getCount() == 1 && bucketTray.state().count() == 9 && bucketTray.state().done(),
                 "9 left");
+
+        CastingTrayBlockEntity nuggetTray = tray(level, trayPos.offset(2, 0, 0));
+        nuggetTray.state().setPattern("primamateria:nugget_pattern");
+        CrucibleRecipes.Cast nuggetCast = CrucibleRecipes.castFor(recipes, "primamateria:molten_iron", "primamateria:nugget_pattern");
+        boolean nuggetStarted = nuggetCast != null && nuggetTray.pour("primamateria:molten_iron", nuggetCast, 1);
+        cool(level, nuggetTray, 40);
+        SelfTest.verdict("nugget_pattern_casts_iron_nugget", nuggetStarted && nuggetTray.state().done()
+                && nuggetTray.getItem(0).is(Items.IRON_NUGGET), String.valueOf(nuggetTray.getItem(0)));
+
+        // ---- real hopper below a tray pulls ONLY the finished item, never the pattern or molten fluid ----
+        BlockPos hopperTrayPos = base.offset(28, 1, 0);
+        put(level, hopperTrayPos.below(), Blocks.HOPPER.defaultBlockState());
+        CastingTrayBlockEntity hopperTray = tray(level, hopperTrayPos);
+        hopperTray.state().setPattern("primamateria:ingot_pattern");
+        HopperBlockEntity belowHopper = (HopperBlockEntity) level.getBlockEntity(hopperTrayPos.below());
+        boolean pullEmpty = HopperBlockEntity.suckInItems(level, belowHopper);
+        SelfTest.verdict("hopper_leaves_pattern_in_empty_tray", !pullEmpty && hopperTray.state().pattern().equals("primamateria:ingot_pattern"),
+                "pattern stayed");
+        CrucibleRecipes.Cast ironCast = CrucibleRecipes.castFor(recipes, "primamateria:molten_iron", "primamateria:ingot_pattern");
+        hopperTray.pour("primamateria:molten_iron", ironCast, 1);
+        boolean pullFilling = HopperBlockEntity.suckInItems(level, belowHopper);
+        cool(level, hopperTray, com.itmecasey.primamateria.crucible.TrayState.FILL_TICKS);
+        boolean pullCooling = HopperBlockEntity.suckInItems(level, belowHopper);
+        SelfTest.verdict("hopper_does_not_pull_fluid_while_filling_or_cooling", !pullFilling && !pullCooling
+                && hopperTray.state().stage() == TrayView.Stage.COOLING && hopperTray.state().hasPattern(), "stage " + hopperTray.state().stage());
+        cool(level, hopperTray, 70);
+        for (int i = 0; i < belowHopper.getContainerSize(); i++) {
+            belowHopper.setItem(i, new ItemStack(Items.DIRT, 64));
+        }
+        boolean pullFull = HopperBlockEntity.suckInItems(level, belowHopper);
+        SelfTest.verdict("full_hopper_rollback_keeps_cast_item", !pullFull && hopperTray.state().done()
+                && hopperTray.getItem(0).is(Items.IRON_INGOT), "ingot preserved");
+        belowHopper.clearContent();
+        boolean pullDone = HopperBlockEntity.suckInItems(level, belowHopper);
+        SelfTest.verdict("hopper_pulls_finished_product_and_keeps_pattern", pullDone && belowHopper.getItem(0).is(Items.IRON_INGOT)
+                && hopperTray.state().stage() == TrayView.Stage.EMPTY && hopperTray.state().pattern().equals("primamateria:ingot_pattern"),
+                "ingot pulled, pattern kept");
+
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         GameEvents.MELTED.clear();
         GameEvents.CAST.clear();

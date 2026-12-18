@@ -7,6 +7,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+// core-bypass: normalizes any mod's flowing fluid to its source registry id
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -24,6 +25,7 @@ public final class FluidIds {
         if (fluid == null || fluid == Fluids.EMPTY) {
             return "";
         }
+        // core-bypass: normalizes any mod's flowing fluid to its source registry id
         Fluid source = fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
         Identifier key = BuiltInRegistries.FLUID.getKey(source);
         return key == null || source == Fluids.EMPTY ? "" : key.toString();

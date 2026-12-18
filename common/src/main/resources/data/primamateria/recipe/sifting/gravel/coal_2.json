@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "minecraft:coal",
+  "chance": 0.125,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

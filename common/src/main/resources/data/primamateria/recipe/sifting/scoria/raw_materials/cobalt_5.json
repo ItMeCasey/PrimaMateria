@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:scoria",
+  "result": "#c:raw_materials/cobalt",
+  "chance": 0.11,
+  "mesh_min": 5
+}

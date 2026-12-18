@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:red_sand",
+  "result": "minecraft:raw_gold",
+  "chance": 0.04,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

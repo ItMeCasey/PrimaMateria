@@ -238,7 +238,7 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return stack.getCount() == 1 && level instanceof ServerLevel serverLevel && state.canAccept()
-                && SieveLogic.siftable(serverLevel, stack);
+                && SieveLogic.siftable(serverLevel, stack, state.meshTier());
     }
 
     @Override

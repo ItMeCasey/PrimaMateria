@@ -1,0 +1,9 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:stone_bricks",
+  "results": [
+    {
+      "item": "minecraft:cracked_stone_bricks"
+    }
+  ]
+}

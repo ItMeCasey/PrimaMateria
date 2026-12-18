@@ -109,7 +109,9 @@ public final class BarrelLogic {
             }
         };
         if (ok) {
-            level.playSound(null, be.getBlockPos(), SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.3F, 1.4F);
+            if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
+                level.playSound(null, be.getBlockPos(), SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.3F, 1.4F);
+            }
             be.changed();
         }
         return ok;
@@ -129,7 +131,9 @@ public final class BarrelLogic {
             BarrelState.Finished done = state.mix(rules, fluid, FluidBuckets.BUCKET_AMOUNT);
             if (done != null) {
                 be.fire(level, java.util.List.of(done));
-                level.playSound(null, be.getBlockPos(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.0F);
+                if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
+                    level.playSound(null, be.getBlockPos(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.0F);
+                }
                 be.changed();
                 return true;
             }
@@ -139,8 +143,10 @@ public final class BarrelLogic {
             return false;
         }
         state.fill(fluid, FluidBuckets.BUCKET_AMOUNT);
-        level.playSound(null, be.getBlockPos(), BarrelState.isHot(fluid) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY,
-                SoundSource.BLOCKS, 0.8F, 1.0F);
+        if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
+            level.playSound(null, be.getBlockPos(), BarrelState.isHot(fluid) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY,
+                    SoundSource.BLOCKS, 0.8F, 1.0F);
+        }
         be.changed();
         return true;
     }
@@ -160,8 +166,10 @@ public final class BarrelLogic {
             state.fill(fluid, FluidBuckets.BUCKET_AMOUNT);
             return false;
         }
-        level.playSound(null, be.getBlockPos(), BarrelState.isHot(fluid) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL,
-                SoundSource.BLOCKS, 0.8F, 1.0F);
+        if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
+            level.playSound(null, be.getBlockPos(), BarrelState.isHot(fluid) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL,
+                    SoundSource.BLOCKS, 0.8F, 1.0F);
+        }
         be.changed();
         return true;
     }

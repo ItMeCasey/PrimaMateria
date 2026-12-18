@@ -90,7 +90,13 @@ public final class InfoLines {
         List<Line> out = new ArrayList<>();
         if (v.stage() == TrayView.Stage.EMPTY) {
             out.add(Line.text("contents", "-"));
+            if (!v.pattern().isEmpty()) {
+                out.add(Line.text("pattern", name.apply(v.pattern())));
+            }
             return out;
+        }
+        if (!v.pattern().isEmpty()) {
+            out.add(Line.text("pattern", name.apply(v.pattern())));
         }
         out.add(Line.text("contents", name.apply(v.fluidId())));
         out.add(Line.bar("stage", v.stage().name().toLowerCase(java.util.Locale.ROOT) + " " + pct(v.progress()), v.progress()));

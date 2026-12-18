@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "primamateria:ingot_pattern",
+    "primamateria:nugget_pattern"
+  ]
+}

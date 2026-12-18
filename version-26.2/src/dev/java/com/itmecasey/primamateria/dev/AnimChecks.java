@@ -86,16 +86,30 @@ final class AnimChecks {
     }
 
     private static void animFile(Verdict v) {
-        try (InputStream in = AnimChecks.class.getResourceAsStream(ASSETS + "primamateria_anim/sieve.json")) {
+        checkAnim(v, "anim_sieve_file_loads", "primamateria_anim/sieve.json",
+                List.of("frame", "tray", "strap_nw", "strap_ne", "strap_sw", "strap_se", "mesh", "layer", "finds", "chute"),
+                List.of("idle", "load", "shake_hand", "shake_windup", "shake_furnace", "finish", "mesh_swap", "blocked"));
+        checkAnim(v, "anim_auto_hammer_file_loads", "primamateria_anim/auto_hammer.json",
+                List.of("frame", "arm"), List.of("idle", "strike"));
+        checkAnim(v, "anim_windup_drive_file_loads", "primamateria_anim/windup_drive.json",
+                List.of("frame", "gear", "crank", "cam"), List.of("idle", "wind"));
+        checkAnim(v, "anim_furnace_drive_file_loads", "primamateria_anim/furnace_drive.json",
+                List.of("frame", "ember", "cam", "damper"), List.of("idle", "burn"));
+        checkAnim(v, "anim_powered_drive_file_loads", "primamateria_anim/powered_drive.json",
+                List.of("frame", "crystal", "rotor"), List.of("idle", "hum"));
+    }
+
+    private static void checkAnim(Verdict v, String verdictName, String path, List<String> bones, List<String> requiredClips) {
+        try (InputStream in = AnimChecks.class.getResourceAsStream(ASSETS + path)) {
             AnimModel m = AnimJson.parse(new InputStreamReader(in, StandardCharsets.UTF_8));
-            m.requireBones("frame", "tray", "strap_nw", "strap_ne", "strap_sw", "strap_se", "mesh", "layer", "finds", "chute");
+            m.requireBones(bones.toArray(String[]::new));
             boolean clips = true;
-            for (String c : List.of("idle", "load", "shake_hand", "shake_windup", "shake_furnace", "finish", "mesh_swap", "blocked")) {
+            for (String c : requiredClips) {
                 clips &= m.clip(c) != null;
             }
-            v.check("anim_sieve_file_loads", clips, m.boneCount() + " bones, " + m.clips().size() + " clips");
+            v.check(verdictName, clips, m.boneCount() + " bones, " + m.clips().size() + " clips");
         } catch (Exception e) {
-            v.check("anim_sieve_file_loads", false, e.toString());
+            v.check(verdictName, false, e.toString());
         }
     }
 
@@ -120,7 +134,8 @@ final class AnimChecks {
             }
         }
         for (String part : List.of("sieve_frame", "sieve_tray", "sieve_mesh_1", "sieve_mesh_5", "sieve_fill_1", "sieve_fill_4",
-                "powered_drive_charge_1", "powered_drive_charge_5")) {
+                "auto_hammer_frame", "auto_hammer_arm", "windup_drive_frame", "furnace_drive_frame", "furnace_drive_lit_frame",
+                "powered_drive_frame", "powered_drive_charge_1", "powered_drive_charge_5")) {
             try {
                 v.check("anim_model_" + part, checkElements(json("models/block/" + part + ".json")) > 0, part);
             } catch (Exception e) {
@@ -164,8 +179,9 @@ final class AnimChecks {
     private static void sounds(Verdict v) {
         try {
             JsonObject sounds = json("sounds.json");
-            for (String name : List.of("sieve.load", "sieve.shake.coarse", "sieve.shake.fine", "sieve.shake.soil", "sieve.reveal",
-                    "sieve.finish", "sieve.mesh", "drive.crank", "drive.tick", "auto_hammer.strike", "crucible.pour", "casting_tray.cool", "barrel.finish")) {
+            for (String name : List.of("sieve.load", "sieve.shake.coarse", "sieve.shake.fine", "sieve.shake.soil",
+                    "sieve.shake.crushed", "sieve.reveal", "sieve.finish", "sieve.mesh", "drive.crank", "drive.tick",
+                    "auto_hammer.strike", "crucible.pour", "casting_tray.cool", "barrel.finish")) {
                 boolean ok = sounds.has(name);
                 int files = 0;
                 if (ok) {

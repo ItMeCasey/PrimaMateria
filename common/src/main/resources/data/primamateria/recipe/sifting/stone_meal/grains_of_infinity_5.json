@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "enderio:grains_of_infinity",
+  "chance": 0.135,
+  "mesh_min": 5
+}

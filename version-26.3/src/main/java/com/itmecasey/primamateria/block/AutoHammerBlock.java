@@ -67,6 +67,24 @@ public class AutoHammerBlock extends BaseEntityBlock {
                 : createTickerHelper(type, ModContent.AUTO_HAMMER_BE, AutoHammerBlockEntity::serverTick);
     }
 
+    private static boolean extractAll(AutoHammerBlockEntity be, Player player) {
+        boolean extracted = false;
+        java.util.List<String> contents = be.state().contents();
+        if (!contents.isEmpty()) {
+            be.state().clear();
+            for (String id : contents) {
+                Transfer.giveBack(player, Transfer.stackOf(id, 1));
+            }
+            be.changed();
+            extracted = true;
+        }
+        if (!be.hammer().isEmpty()) {
+            Transfer.giveBack(player, be.swapHammer(ItemStack.EMPTY));
+            extracted = true;
+        }
+        return extracted;
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
@@ -79,20 +97,24 @@ public class AutoHammerBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof AutoHammerBlockEntity be)) {
             return InteractionResult.PASS;
         }
+        if (player.isShiftKeyDown()) {
+            return extractAll(be, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
         if (HammerItem.tierOf(stack) > 0) {
             ItemStack one = stack.copyWithCount(1);
             Transfer.consume(player, stack);
             Transfer.giveBack(player, be.swapHammer(one));
             return InteractionResult.SUCCESS;
         }
-        if (be.state().canAccept() && PrimaRecipes.crushFor(serverLevel.recipeAccess(), stack) != null) {
-            if (be.state().offer(Transfer.itemId(stack))) {
-                Transfer.consume(player, stack);
-                be.changed();
-                return InteractionResult.SUCCESS;
-            }
+        if (PrimaRecipes.crushFor(serverLevel.recipeAccess(), stack) == null) {
+            return InteractionResult.FAIL;
         }
-        return InteractionResult.PASS;
+        if (be.state().canAccept() && be.state().offer(Transfer.itemId(stack))) {
+            Transfer.consume(player, stack);
+            be.changed();
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.FAIL;
     }
 
     @Override
@@ -100,8 +122,7 @@ public class AutoHammerBlock extends BaseEntityBlock {
         if (!(level instanceof ServerLevel)) {
             return player.isShiftKeyDown() ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
-        if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof AutoHammerBlockEntity be && !be.hammer().isEmpty()) {
-            Transfer.giveBack(player, be.swapHammer(ItemStack.EMPTY));
+        if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof AutoHammerBlockEntity be && extractAll(be, player)) {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;

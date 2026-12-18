@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "minecraft:emerald",
+  "chance": 0.01,
+  "mesh_max": 1
+}

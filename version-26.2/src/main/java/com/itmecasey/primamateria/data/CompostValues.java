@@ -34,6 +34,8 @@ public final class CompostValues {
     private record TagEntry(TagKey<Item> tag, Value value) {
     }
 
+    private static volatile Map<String, Value> baseItems = Map.of();
+    private static volatile List<TagEntry> baseTags = List.of();
     private static volatile Map<String, Value> items = Map.of();
     private static volatile List<TagEntry> tags = List.of();
 
@@ -75,8 +77,10 @@ public final class CompostValues {
                     LOGGER.warn("Compost file {} skipped: {}", e.getKey(), ex.toString());
                 }
             }
-            items = Map.copyOf(byItem);
-            tags = List.copyOf(byTag);
+            baseItems = Map.copyOf(byItem);
+            baseTags = List.copyOf(byTag);
+            items = baseItems;
+            tags = baseTags;
             LOGGER.info("Loaded {} compost values", byItem.size() + byTag.size());
         }
     };
@@ -103,5 +107,33 @@ public final class CompostValues {
 
     public static int count() {
         return items.size() + tags.size();
+    }
+
+    public static void applyScriptSnapshot(List<RecipeLookup.Compost> list) {
+        if (!com.itmecasey.primamateria.script.ScriptContent.hasChanges("compost")) {
+            if (!baseItems.isEmpty() || !baseTags.isEmpty()) {
+                items = baseItems;
+                tags = baseTags;
+            }
+            return;
+        }
+        Map<String, Value> byItem = new HashMap<>();
+        List<TagEntry> byTag = new ArrayList<>();
+        for (RecipeLookup.Compost c : list) {
+            if (c.units() < 1 || c.matureBoost() < 0 || c.matureBoost() > 1 || c.item() == null || c.item().isEmpty()) {
+                continue;
+            }
+            Value value = new Value(c.units(), c.matureBoost());
+            if (c.item().startsWith("#")) {
+                Identifier id = Identifier.tryParse(c.item().substring(1));
+                if (id != null) {
+                    byTag.add(new TagEntry(TagKey.create(Registries.ITEM, id), value));
+                }
+            } else {
+                byItem.put(c.item(), value);
+            }
+        }
+        items = Map.copyOf(byItem);
+        tags = List.copyOf(byTag);
     }
 }

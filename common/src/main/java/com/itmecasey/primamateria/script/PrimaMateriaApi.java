@@ -53,6 +53,29 @@ public final class PrimaMateriaApi {
         public boolean replace(Map<String, Object> filter, Map<String, Object> data) {
             return guard(() -> ScriptContent.replace(family, filter, data));
         }
+
+        /** Removes every entry in this family (datapack and scripted). */
+        public boolean removeAll() {
+            return guard(() -> ScriptContent.removeAll(family));
+        }
+
+        /** Alias for {@link #removeAll()}. */
+        public boolean clear() {
+            return removeAll();
+        }
+
+        /** Removes the entry with the exact recipe/data id. */
+        public boolean removeById(String id) {
+            if (id == null || id.isBlank()) {
+                return false;
+            }
+            return remove(Map.of("id", id.trim()));
+        }
+
+        /** Number of live entries currently in this family. */
+        public int count() {
+            return ScriptContent.count(family);
+        }
     }
 
     /** Read-only access to the settings (the loader's config files). */
@@ -96,6 +119,8 @@ public final class PrimaMateriaApi {
     public final Content meshes = new Content("meshes");
     public final Content heat = new Content("heat");
     public final Content compost = new Content("compost");
+    public final Content patterns = new Content("patterns");
+    public final Content fluids = new Content("fluids");
     public final Config config = new Config();
 
     private final List<Runnable> removers = new ArrayList<>();

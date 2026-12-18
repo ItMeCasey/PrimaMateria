@@ -1,35 +1,35 @@
 package com.itmecasey.primamateria.forge;
 
+import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.primamateria.Ids;
 import com.itmecasey.primamateria.fluid.FluidLook;
 import com.itmecasey.primamateria.fluid.ModFluids;
 import com.itmecasey.primamateria.fluid.MoltenBehavior;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.LavaFluid;
-import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraftforge.common.SoundActions;
+// core-bypass: molten fluids need lava physics, temperature, lightLevel and custom brine FluidType properties
 import net.minecraftforge.fluids.FluidType;
+// core-bypass: FluidType registry key required to register custom FluidType instances via BarelyCoreRegistrations
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * The loader side of the four fluids on Forge: their fluid types and fluid classes. Brine is water's own fluid class and the molten
  * metals are lava's, each with its own fluid type, so they behave as water and lava do and everything else is shared in
- * {@link ModFluids}. The fluid type of each is created once and registered by {@link ForgePrimaMateria}.
+ * {@link ModFluids}. The fluid type of each is created once and registered through {@link BarelyCoreRegistrations}.
  */
 public final class ForgeFluids implements ModFluids.Factory {
+    // core-bypass: molten fluids need lava physics and custom FluidType properties
     private static final Map<String, FluidType> TYPES = new LinkedHashMap<>();
 
     @Override
@@ -47,18 +47,21 @@ public final class ForgeFluids implements ModFluids.Factory {
     }
 
     /** The fluid type of one of our fluids (made on first use). */
+    // core-bypass: molten fluids need lava physics and custom FluidType properties
     static synchronized FluidType type(String id) {
         return TYPES.computeIfAbsent(id, ForgeFluids::makeType);
     }
 
-    /** Registers the fluid types. */
-    static void registerTypes(BiConsumer<String, FluidType> out) {
+    /** Registers the fluid types via Barely Core. */
+    static void registerTypes() {
         for (String id : Ids.FLUIDS) {
-            out.accept(id, type(id));
+            BarelyCoreRegistrations.register(Ids.MODID, ForgeRegistries.Keys.FLUID_TYPES, id, key -> type(id));
         }
     }
 
+    // core-bypass: molten fluids need lava physics and custom FluidType properties
     private static FluidType makeType(String id) {
+        // core-bypass: FluidType.Properties required for temperature, density, viscosity, light, sounds
         FluidType.Properties p = FluidType.Properties.create().descriptionId("block.primamateria." + id);
         if (!ModFluids.isMolten(id)) {
             // brine acts as water: it swims, it puts fires out, it carries boats; it does not water crops
@@ -67,6 +70,7 @@ public final class ForgeFluids implements ModFluids.Factory {
                     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                     .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)
                     .density(1100).viscosity(1000).temperature(295);
+            // core-bypass: custom canConvertToSource gamerule behavior for brine
             return new FluidType(p) {
                 @Override
                 public boolean canConvertToSource(FluidState state, LevelReader reader, BlockPos pos) {
@@ -85,6 +89,7 @@ public final class ForgeFluids implements ModFluids.Factory {
         int temperature = com.itmecasey.primamateria.fluid.Metals.ALL.stream().filter(m -> m.fluid().equals(id))
                 .map(com.itmecasey.primamateria.fluid.Metals.Metal::temperature).findFirst().orElse(1337);
         p.temperature(temperature).density(3400).viscosity(6500);
+        // core-bypass: molten FluidType requires lava temperature, density, viscosity, light, and sounds
         return new FluidType(p);
     }
 

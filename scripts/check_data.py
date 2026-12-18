@@ -130,11 +130,14 @@ def check_assets_per_id():
         if not any((base / f"data/primamateria/loot_table/blocks/{b}.json").exists() for base in (V263,)):
             fail(f"block {b}: no loot table (26.3)")
     for i in ITEMS:
-        if not (ASSETS / f"items/{i}.json").exists():
+        item_def_path = ASSETS / f"items/{i}.json"
+        if not item_def_path.exists():
             fail(f"item {i}: missing item definition")
         if f"item.primamateria.{i}" not in lang:
             fail(f"item {i}: no lang name")
-        if not (ASSETS / f"models/item/{i}.json").exists():
+        item_def = load(item_def_path) or {}
+        model_id = (item_def.get("model") or {}).get("model", "")
+        if not model_id.startswith("barelycore:") and not (ASSETS / f"models/item/{i}.json").exists():
             fail(f"item {i}: missing model")
     for f in LISTS["FLUIDS"]:
         if f"fluid.primamateria.{f}" not in lang:
@@ -193,6 +196,13 @@ def check_lang():
         if key.startswith("viewer."):
             if len(value) > 40 or value.endswith("."):
                 fail(f"lang {key}: not a plain label: {value!r}")
+            continue
+        if key.startswith("primamateria.configuration."):
+            if key.endswith(".tooltip"):
+                if not value or INSTRUCTION.search(value):
+                    fail(f"lang {key}: bad config tooltip: {value!r}")
+            elif len(value.split()) > 5 or "." in value or INSTRUCTION.search(value):
+                fail(f"lang {key}: not a plain config label: {value!r}")
             continue
         if len(value.split()) > 5 or "." in value or INSTRUCTION.search(value):
             fail(f"lang {key}: not a plain name: {value!r}")

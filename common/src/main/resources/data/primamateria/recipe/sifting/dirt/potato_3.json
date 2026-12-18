@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:dirt",
+  "result": "minecraft:potato",
+  "chance": 0.175,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

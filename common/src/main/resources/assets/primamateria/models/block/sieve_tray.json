@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "oak_planks": "minecraft:block/oak_planks",
-    "gold_block": "minecraft:block/gold_block",
-    "particle": "minecraft:block/gold_block"
+    "workshop_oak": "primamateria:block/workshop_oak",
+    "workshop_brass": "primamateria:block/workshop_brass",
+    "particle": "primamateria:block/workshop_oak"
   },
   "elements": [
     {
@@ -25,7 +25,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "east": {
           "uv": [
@@ -34,7 +34,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "south": {
           "uv": [
@@ -43,7 +43,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "west": {
           "uv": [
@@ -52,7 +52,7 @@
             4.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "up": {
           "uv": [
@@ -61,7 +61,7 @@
             12.5,
             4.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "down": {
           "uv": [
@@ -70,7 +70,7 @@
             12.5,
             12.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         }
       }
     },
@@ -93,7 +93,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "east": {
           "uv": [
@@ -102,7 +102,7 @@
             4.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "south": {
           "uv": [
@@ -111,7 +111,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "west": {
           "uv": [
@@ -120,7 +120,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "up": {
           "uv": [
@@ -129,7 +129,7 @@
             12.5,
             12.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "down": {
           "uv": [
@@ -138,7 +138,7 @@
             12.5,
             4.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         }
       }
     },
@@ -161,7 +161,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "east": {
           "uv": [
@@ -170,7 +170,7 @@
             11.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "south": {
           "uv": [
@@ -179,7 +179,7 @@
             4.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "west": {
           "uv": [
@@ -188,7 +188,7 @@
             11.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "up": {
           "uv": [
@@ -197,7 +197,7 @@
             4.5,
             11.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "down": {
           "uv": [
@@ -206,7 +206,7 @@
             4.5,
             11.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         }
       }
     },
@@ -229,7 +229,7 @@
             4.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "east": {
           "uv": [
@@ -238,7 +238,7 @@
             11.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "south": {
           "uv": [
@@ -247,7 +247,7 @@
             12.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "west": {
           "uv": [
@@ -256,7 +256,7 @@
             11.5,
             6
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "up": {
           "uv": [
@@ -265,7 +265,7 @@
             12.5,
             11.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         },
         "down": {
           "uv": [
@@ -274,7 +274,7 @@
             12.5,
             11.5
           ],
-          "texture": "#oak_planks"
+          "texture": "#workshop_oak"
         }
       }
     },
@@ -297,7 +297,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -306,7 +306,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -315,7 +315,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -324,7 +324,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -333,7 +333,7 @@
             4,
             4
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -342,7 +342,7 @@
             4,
             12.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -365,7 +365,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -374,7 +374,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -383,7 +383,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -392,7 +392,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -401,7 +401,7 @@
             12.5,
             4
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -410,7 +410,7 @@
             12.5,
             12.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -433,7 +433,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -442,7 +442,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -451,7 +451,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -460,7 +460,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -469,7 +469,7 @@
             4,
             12.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -478,7 +478,7 @@
             4,
             4
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -501,7 +501,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -510,7 +510,7 @@
             4,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -519,7 +519,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -528,7 +528,7 @@
             12.5,
             1
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -537,7 +537,7 @@
             12.5,
             12.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -546,7 +546,7 @@
             12.5,
             4
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -569,7 +569,7 @@
             12.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -578,7 +578,7 @@
             13,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -587,7 +587,7 @@
             4.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -596,7 +596,7 @@
             3.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -605,7 +605,7 @@
             4.5,
             3.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -614,7 +614,7 @@
             4.5,
             13
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -637,7 +637,7 @@
             4.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -646,7 +646,7 @@
             13,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -655,7 +655,7 @@
             12.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -664,7 +664,7 @@
             3.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -673,7 +673,7 @@
             12.5,
             3.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -682,7 +682,7 @@
             12.5,
             13
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -705,7 +705,7 @@
             12.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -714,7 +714,7 @@
             3.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -723,7 +723,7 @@
             4.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -732,7 +732,7 @@
             13,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -741,7 +741,7 @@
             4.5,
             13
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -750,7 +750,7 @@
             4.5,
             3.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     },
@@ -773,7 +773,7 @@
             4.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "east": {
           "uv": [
@@ -782,7 +782,7 @@
             3.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "south": {
           "uv": [
@@ -791,7 +791,7 @@
             12.5,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "west": {
           "uv": [
@@ -800,7 +800,7 @@
             13,
             5.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "up": {
           "uv": [
@@ -809,7 +809,7 @@
             12.5,
             13
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         },
         "down": {
           "uv": [
@@ -818,7 +818,7 @@
             12.5,
             3.5
           ],
-          "texture": "#gold_block"
+          "texture": "#workshop_brass"
         }
       }
     }

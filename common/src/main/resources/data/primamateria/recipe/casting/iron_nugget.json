@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:casting",
+  "fluid": "primamateria:molten_iron",
+  "amount": 11,
+  "result": "minecraft:iron_nugget",
+  "time": 20,
+  "pattern": "primamateria:nugget_pattern"
+}

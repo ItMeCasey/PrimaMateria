@@ -55,6 +55,10 @@ public final class SieveLogic {
         return PrimaRecipes.siftsFor(level.recipeAccess(), stack).siftable();
     }
 
+    public static boolean siftable(ServerLevel level, ItemStack stack, int meshTier) {
+        return PrimaRecipes.siftsFor(level.recipeAccess(), stack).siftableForTier(meshTier);
+    }
+
     /** The sieves linked to the one at {@code pos}: same height, within the link radius, nearest first. Empty when linking is off. */
     public static List<SieveBlockEntity> linked(ServerLevel level, BlockPos pos) {
         List<SieveBlockEntity> out = new ArrayList<>();
@@ -83,9 +87,12 @@ public final class SieveLogic {
                 fitMesh(level, pos, be, player, stack, mesh);
                 return InteractionResult.SUCCESS;
             }
-            if (state.canAccept() && siftable(level, stack)) {
-                putIn(level, pos, be, player, stack);
-                return InteractionResult.SUCCESS;
+            if (state.canAccept()) {
+                if (siftable(level, stack, state.meshTier())) {
+                    putIn(level, pos, be, player, stack);
+                    return InteractionResult.SUCCESS;
+                }
+                return InteractionResult.FAIL;
             }
         }
         if (state.filled()) {
@@ -144,7 +151,7 @@ public final class SieveLogic {
             return false;
         }
         PrimaRecipes.Sifts sifts = PrimaRecipes.siftsFor(level.recipeAccess(), source);
-        if (!sifts.siftable()) {
+        if (!sifts.siftableForTier(state.meshTier())) {
             return false;
         }
         long seed = level.getRandom().nextLong();

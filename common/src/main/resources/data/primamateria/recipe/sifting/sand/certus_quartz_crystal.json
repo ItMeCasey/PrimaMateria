@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:sand",
+  "result": "ae2:certus_quartz_crystal",
+  "chance": 0.03,
+  "mesh_max": 1
+}

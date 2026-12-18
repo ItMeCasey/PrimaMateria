@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "minecraft:bone_meal",
+  "chance": 0.1,
+  "mesh_min": 4,
+  "mesh_max": 4
+}

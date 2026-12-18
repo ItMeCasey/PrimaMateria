@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "minecraft:flowering_azalea",
+  "chance": 0.03,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

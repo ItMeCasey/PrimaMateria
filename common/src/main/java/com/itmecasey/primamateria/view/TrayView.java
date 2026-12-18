@@ -8,10 +8,15 @@ package com.itmecasey.primamateria.view;
  * @param stage    what the tray is doing
  * @param progress 0 to 1 within the stage
  * @param result   the cast item (shown while cooling and when done), or empty
+ * @param pattern  the fitted pattern item id, or empty
  */
-public record TrayView(String fluidId, int color, Stage stage, float progress, String result) {
+public record TrayView(String fluidId, int color, Stage stage, float progress, String result, String pattern) {
     public static final int AMOUNT = 100;
-    public static final TrayView EMPTY = new TrayView("", 0xFFFFFF, Stage.EMPTY, 0F, "");
+    public static final TrayView EMPTY = new TrayView("", 0xFFFFFF, Stage.EMPTY, 0F, "", "");
+
+    public TrayView(String fluidId, int color, Stage stage, float progress, String result) {
+        this(fluidId, color, stage, progress, result, "");
+    }
 
     public enum Stage {
         EMPTY, FILLING, COOLING, DONE

@@ -3275,10 +3275,10 @@
  ],
  "textures": [
   {
-   "name": "stripped_oak_log",
+   "name": "workshop_timber",
    "path": "",
    "folder": "block",
-   "namespace": "minecraft",
+   "namespace": "primamateria",
    "id": "0",
    "group": "",
    "scope": 0,
@@ -3307,10 +3307,10 @@
    "uuid": "df48e04a-23f1-5e11-b13b-303b4228c183"
   },
   {
-   "name": "stripped_oak_log_top",
+   "name": "workshop_timber",
    "path": "",
    "folder": "block",
-   "namespace": "minecraft",
+   "namespace": "primamateria",
    "id": "1",
    "group": "",
    "scope": 0,
@@ -3339,10 +3339,10 @@
    "uuid": "56c82833-d710-5636-b62f-b83e2363db87"
   },
   {
-   "name": "oak_planks",
+   "name": "workshop_oak",
    "path": "",
    "folder": "block",
-   "namespace": "minecraft",
+   "namespace": "primamateria",
    "id": "2",
    "group": "",
    "scope": 0,
@@ -3371,10 +3371,10 @@
    "uuid": "e04f5473-f2b2-5d54-bada-16719527a7d7"
   },
   {
-   "name": "gold_block",
+   "name": "workshop_brass",
    "path": "",
    "folder": "block",
-   "namespace": "minecraft",
+   "namespace": "primamateria",
    "id": "3",
    "group": "",
    "scope": 0,

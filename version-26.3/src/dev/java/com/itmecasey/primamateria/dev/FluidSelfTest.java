@@ -378,6 +378,7 @@ public final class FluidSelfTest {
         SelfTest.verdict("pipe_drains_the_crucible", out == 4000 && crucible.state().amount() == 0 && tank.fluid().isEmpty(), out + " mB out");
         SelfTest.verdict("simulate_changes_nothing", tank.insert(copper, 1000, true) == 1000 && crucible.state().amount() == 0, "still empty");
 
+        tray.state().setPattern("primamateria:ingot_pattern");
         MachineTank trayTank = FluidTanks.of(tray);
         int cast = trayTank.insert(copper, 1000, false);
         SelfTest.verdict("pipe_starts_a_cast_in_the_tray", cast == 100 && tray.state().stage() == TrayView.Stage.FILLING

@@ -21,6 +21,8 @@ public final class SieveModels {
     private static AnimModel sieve;
     private static boolean failed;
     private static int generation;
+    private static final Map<String, AnimModel> MACHINES = new HashMap<>();
+    private static final java.util.Set<String> FAILED_MACHINES = new java.util.HashSet<>();
     private static final Map<String, Identifier> BLOCK_TEXTURES = new HashMap<>();
     private static final Map<String, Identifier> TEXTURE_IDS = new HashMap<>();
     private static final Map<Identifier, Integer> AVERAGES = new HashMap<>();
@@ -33,6 +35,8 @@ public final class SieveModels {
     public static synchronized void invalidate() {
         sieve = null;
         failed = false;
+        MACHINES.clear();
+        FAILED_MACHINES.clear();
         generation++;
         BLOCK_TEXTURES.clear();
         TINTED.clear();
@@ -59,6 +63,26 @@ public final class SieveModels {
             }
         }
         return sieve;
+    }
+
+    /** Animated bone model for a machine ({@code primamateria_anim/<name>.json}), or null if missing/broken. */
+    static synchronized AnimModel machine(String name) {
+        AnimModel cached = MACHINES.get(name);
+        if (cached != null || FAILED_MACHINES.contains(name)) {
+            return cached;
+        }
+        try {
+            Identifier loc = Identifier.fromNamespaceAndPath("primamateria", "primamateria_anim/" + name + ".json");
+            Resource res = Minecraft.getInstance().getResourceManager().getResourceOrThrow(loc);
+            try (BufferedReader reader = res.openAsReader()) {
+                cached = AnimJson.parse(reader);
+            }
+            MACHINES.put(name, cached);
+        } catch (Exception e) {
+            FAILED_MACHINES.add(name);
+            LOGGER.error("Could not load the machine animation {}", name, e);
+        }
+        return cached;
     }
 
     /** {@code minecraft:block/oak_planks} to {@code minecraft:textures/block/oak_planks.png}. */

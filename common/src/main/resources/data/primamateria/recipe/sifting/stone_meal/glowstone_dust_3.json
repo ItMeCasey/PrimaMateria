@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "minecraft:glowstone_dust",
+  "chance": 0.09,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

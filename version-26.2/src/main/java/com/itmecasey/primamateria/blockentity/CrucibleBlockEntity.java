@@ -18,8 +18,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
@@ -56,16 +54,21 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
     /** The picture the renderer and the viewers need. */
     public CrucibleView view() {
         int pour = 0;
+        String pourFluid = "";
         if (level != null) {
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 if (level.getBlockEntity(worldPosition.relative(d)) instanceof CastingTrayBlockEntity tray
                         && tray.state().stage() == TrayView.Stage.FILLING) {
                     pour |= 1 << d.get2DDataValue();
+                    if (pourFluid.isEmpty()) {
+                        pourFluid = tray.state().fluid();
+                    }
                 }
             }
         }
+        String visualFluid = state.fluid().isEmpty() ? pourFluid : state.fluid();
         String first = state.solids().isEmpty() ? "" : state.solids().get(0);
-        return new CrucibleView(state.fluid(), state.amount(), FluidLook.color(state.fluid()), FluidLook.glow(state.fluid()),
+        return new CrucibleView(state.fluid(), state.amount(), FluidLook.color(visualFluid), FluidLook.glow(visualFluid),
                 state.solidCount(), first, heat, pour);
     }
 
@@ -98,14 +101,15 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
                 GameEvents.MELTED.fire(new GameEvents.Melted(
                         new GameEvents.Where(serverLevel, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), null),
                         done.input(), done.fluid(), done.amount()));
-                serverLevel.playSound(null, worldPosition, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.5F, 1.0F);
                 changed();
             }
             if (state.amount() != before) {
                 dirty = true;
             }
         }
-        pourIntoTrays(serverLevel);
+        if (serverLevel.hasNeighborSignal(worldPosition)) {
+            pourIntoTrays(serverLevel);
+        }
         if (dirty && serverLevel.getGameTime() % 5L == 0L) {
             changed();
         }
@@ -116,27 +120,29 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
         return stack.isEmpty() ? null : CrucibleRecipes.meltFor(serverLevel.recipeAccess(), stack);
     }
 
-    /** Pours into every empty tray against a side while the crucible holds enough of a fluid that has a casting recipe. */
-    private void pourIntoTrays(ServerLevel serverLevel) {
+    /** Pours into every patterned empty tray against a side while the crucible holds enough fluid for that pattern's recipe. */
+    public boolean pourIntoTrays(ServerLevel serverLevel) {
         if (state.amount() <= 0) {
-            return;
+            return false;
         }
-        CrucibleRecipes.Cast cast = CrucibleRecipes.castFor(serverLevel.recipeAccess(), state.fluid());
-        if (cast == null) {
-            return;
-        }
+        boolean poured = false;
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            if (state.amount() < cast.amount()) {
-                return;
+            if (state.amount() <= 0) {
+                break;
             }
             if (serverLevel.getBlockEntity(worldPosition.relative(d)) instanceof CastingTrayBlockEntity tray && tray.state().canAccept()) {
+                CrucibleRecipes.Cast cast = CrucibleRecipes.castFor(serverLevel.recipeAccess(), state.fluid(), tray.state().pattern());
+                if (cast == null || state.amount() < cast.amount()) {
+                    continue;
+                }
                 String fluid = state.fluid();
                 if (state.drain(cast.amount()) && tray.pour(fluid, cast, 1)) {
-                    com.itmecasey.primamateria.ModSounds.play(serverLevel, worldPosition, "crucible.pour", 0.6F, 1.0F);
                     changed();
+                    poured = true;
                 }
             }
         }
+        return poured;
     }
 
     /** What breaking the crucible drops besides itself: the solids inside (the fluid is lost). */
@@ -276,5 +282,15 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
 
     public void renderCache(Object cache) {
         this.renderCacheField = cache;
+    }
+
+    public static volatile java.util.function.BiConsumer<Level, BlockPos> onClientRemove;
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && level.isClientSide() && onClientRemove != null) {
+            onClientRemove.accept(level, worldPosition);
+        }
     }
 }

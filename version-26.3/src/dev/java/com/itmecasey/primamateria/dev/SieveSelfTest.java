@@ -68,8 +68,8 @@ final class SieveSelfTest {
         PrimaRecipes.Sifts gravel = PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(Items.GRAVEL));
         PrimaRecipes.Sifts dirt = PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(Items.DIRT));
         PrimaRecipes.Sifts stone = PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(ModContent.item(Ids.STONE_MEAL)));
-        SelfTest.verdict("sifting_recipes_loaded", gravel.drops().size() == 6 && gravel.residue().size() == 1 && dirt.drops().size() == 15
-                && stone.drops().size() == 11, gravel.drops().size() + " gravel, " + dirt.drops().size() + " dirt, " + stone.drops().size() + " stone meal");
+        SelfTest.verdict("sifting_recipes_loaded", gravel.drops().size() == 49 && gravel.residue().size() == 1 && dirt.drops().size() == 46
+                && stone.drops().size() == 40, gravel.drops().size() + " gravel, " + dirt.drops().size() + " dirt, " + stone.drops().size() + " dust");
         SelfTest.verdict("not_siftable", !PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(Items.STONE)).siftable(), "stone");
 
         ServerPlayer player = SelfTest.testPlayer(server, level, "sievetest");
@@ -87,6 +87,10 @@ final class SieveSelfTest {
         InteractionResult fitted = SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, mesh);
         SelfTest.verdict("mesh_fitted", fitted.consumesAction() && mesh.isEmpty() && be.state().meshId().equals("primamateria:cloth_mesh")
                 && level.getBlockState(pos).getValue(StateProps.MESH) == 1, be.state().meshId());
+        ItemStack invalid = new ItemStack(Items.STONE, 2);
+        SelfTest.verdict("invalid_sieve_input_blocked",
+                SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, invalid) == InteractionResult.FAIL
+                        && invalid.getCount() == 2 && !be.state().filled(), "stone blocked");
         SelfTest.verdict("block_goes_in_one_at_a_time", SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, gravelStack).consumesAction()
                 && gravelStack.getCount() == 4 && be.state().filled() && be.state().block().equals("minecraft:gravel")
                 && level.getBlockState(pos).getValue(StateProps.FILL) == 4, "stack 5 to " + gravelStack.getCount());

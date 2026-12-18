@@ -1,0 +1,13 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:chiseled_stone_bricks",
+  "results": [
+    {
+      "item": "primamateria:rock_chip",
+      "count": [
+        1,
+        6
+      ]
+    }
+  ]
+}

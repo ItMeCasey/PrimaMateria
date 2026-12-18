@@ -1,0 +1,6 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "primamateria:copper_dust",
+  "chance": 0.1
+}

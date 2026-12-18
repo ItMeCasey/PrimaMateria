@@ -56,6 +56,10 @@ HAMMER_TIER = {COMMON: 2, UNCOMMON: 3, RARE: 4, EXOTIC: 4, NETHER: 3}
 GEM_RARE = {"ruby", "sapphire", "topaz", "tanzanite", "alexandrite", "peridot", "aquamarine", "ametrine", "citrine", "kyanite", "iolite",
             "tanzanite", "heliodor", "moldavite", "chaos", "ammolite", "cindrite", "glacite", "jade"}
 EXISTING = {"copper", "iron", "gold"}  # their own recipes already exist; compat adds the tag forms only
+SIFTED_EXDEORUM = {
+    "aluminum", "silver", "lead", "osmium", "nickel", "tin", "zinc", "iridium",
+    "magnesium", "thorium", "boron", "platinum", "uranium", "lithium", "cobalt",
+}
 
 # items of mods that fill no convention tag: optional tag entries (a missing mod leaves the tag as it was)
 GAP_TAGS = {
@@ -101,7 +105,10 @@ def recipes():
                 count += 1
             write_json(DATA / f"recipe/casting/compat_{name}_ingot.json",
                        {"type": "primamateria:casting", "fluid": f"primamateria:molten_{name}", "amount": 100, "result": f"#c:ingots/{name}", "time": 60})
-            count += 1
+            write_json(DATA / f"recipe/casting/compat_{name}_nugget.json",
+                       {"type": "primamateria:casting", "fluid": f"primamateria:molten_{name}", "pattern": "primamateria:nugget_pattern",
+                        "amount": 11, "result": f"#c:nuggets/{name}", "time": 20})
+            count += 2
         # crushing: the ore block (any mod's, by tag) gives its product, twice
         if ptag and ("ore" in forms or name in EXISTING):
             tier = METAL_TIER.get(name, EXOTIC if (metal and name not in EXISTING) else (RARE if name in GEM_RARE else UNCOMMON))
@@ -110,7 +117,7 @@ def recipes():
                         "results": [{"item": ptag, "count": 2}]})
             count += 1
         # sifting: the metal's raw material or dust, or the gem, from a source block by rarity
-        if ptag and name not in EXISTING and ("ore" in forms or product[1] in ("gem",)) and not (metal and "ore" not in forms and "raw" not in forms and "dust" not in forms):
+        if ptag and name not in EXISTING and name not in SIFTED_EXDEORUM and ("ore" in forms or product[1] in ("gem",)) and not (metal and "ore" not in forms and "raw" not in forms and "dust" not in forms):
             if metal:
                 tier = METAL_TIER.get(name, EXOTIC)
             else:
@@ -168,17 +175,19 @@ def fluids():
         colors = [shade(0.45), shade(0.7), shade(1.0), shade(1.25), shade(1.55)]
         ft.save(ft.molten_still(colors, seed), fid + "_still", 4, 16)
         ft.save(ft.molten_flow(colors, seed + 1), fid + "_flow", 3, 32)
-        # bucket icon: the shared bucket drawn with the metal's ember ramp as the fill
-        fill = [tuple(round(c * f) if f <= 1 else round(c + (255 - c) * (f - 1))
-                      for c in base) + (255,) for f in (0.4, 0.62, 0.85, 1.05, 1.3, 1.55)]
-        img = mt.sprite(mt.BUCKET, mt.R["bucket"], fill)
-        path = ASSETS / f"textures/item/{fid}_bucket.png"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        img.save(path)
+        # bucket item definition points at Barely Core's shared tinted bucket model (#35)
         write_json(ASSETS / f"blockstates/{fid}.json", {"variants": {"": {"model": f"primamateria:block/{fid}"}}})
-        write_json(ASSETS / f"items/{fid}_bucket.json", {"model": {"type": "minecraft:model", "model": f"primamateria:item/{fid}_bucket"}})
+        write_json(ASSETS / f"items/{fid}_bucket.json", {
+            "model": {
+                "type": "minecraft:model",
+                "model": "barelycore:item/tinted_bucket",
+                "tints": [
+                    {"type": "minecraft:constant", "value": -1},
+                    {"type": "minecraft:constant", "value": color},
+                ],
+            }
+        })
         write_json(ASSETS / f"models/block/{fid}.json", {"textures": {"particle": f"primamateria:block/{fid}_still"}})
-        write_json(ASSETS / f"models/item/{fid}_bucket.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"primamateria:item/{fid}_bucket"}})
     lava = [f"primamateria:molten_{m}" for m in METALS] + [f"primamateria:flowing_molten_{m}" for m in METALS]
     write_json(RES / "data/minecraft/tags/fluid/lava.json", {"replace": False, "values": lava})
     java.append(",\n".join(entries))

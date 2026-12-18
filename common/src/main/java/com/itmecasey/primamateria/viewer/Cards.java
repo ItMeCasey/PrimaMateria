@@ -334,12 +334,13 @@ public final class Cards {
         return cards;
     }
 
-    /** One card per casting recipe: the melt and its amount, the tray, the result and the time. */
+    /** One card per casting recipe: the melt and its amount, the required pattern catalyst, the result and the time. */
     public static List<Card> casting(Snapshot s) {
         List<Card> cards = new ArrayList<>();
         for (RecipeLookup.Casting r : s.casting()) {
+            String pat = r.pattern() == null || r.pattern().isEmpty() ? Ids.full(Ids.INGOT_PATTERN) : r.pattern();
             cards.add(new Card(Category.CASTING, r.id(), List.of(Entry.fluid(r.fluid(), r.amount())),
-                    List.of(Entry.item(Ids.full(Ids.CASTING_TRAY), 1)), List.of(new Output(Entry.item(r.result(), 1), "", "")),
+                    List.of(Entry.item(pat, 1)), List.of(new Output(Entry.item(r.result(), 1), "", "")),
                     List.of(Fmt.mb(r.amount())), List.of(Fmt.seconds(r.time()))));
         }
         return cards;
@@ -384,11 +385,11 @@ public final class Cards {
         Spot catalyst;
         switch (card.category()) {
             case SIFTING, CRUSHING -> {
-                inputs.add(new Spot(5, 6));
-                catalyst = new Spot(5, 40);
-                int y = 56;
+                inputs.add(new Spot(6, 6));
+                catalyst = new Spot(6, 32);
+                int y = 53;
                 for (int i = 0; i < card.values().size(); i++) {
-                    texts.add(new Text(5, y + i * 9, card.values().get(i), false));
+                    texts.add(new Text(6 + SLOT / 2, y + i * 10, card.values().get(i), true));
                 }
                 for (int i = 0; i < card.outputs().size(); i++) {
                     int col = i % OUTPUT_COLUMNS;

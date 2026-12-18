@@ -1,0 +1,12 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "minecraft:gold_nugget",
+  "chance": 0.15,
+  "count": [
+    1,
+    3
+  ],
+  "mesh_min": 4,
+  "mesh_max": 4
+}

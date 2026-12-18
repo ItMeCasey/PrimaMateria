@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "primamateria:block/crucible",
   "textures": {
-    "layer0": "primamateria:item/raw_crucible"
+    "workshop_iron": "primamateria:block/workshop_iron_raw",
+    "workshop_clay": "primamateria:block/workshop_clay_raw",
+    "particle": "primamateria:block/workshop_clay_raw"
   }
 }

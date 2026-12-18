@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:gravel",
+  "result": "#c:raw_materials/zinc",
+  "chance": 0.035,
+  "mesh_max": 1
+}

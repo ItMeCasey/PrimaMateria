@@ -130,7 +130,9 @@ public class DriveBlockEntity extends BlockEntity implements com.itmecasey.prima
         }
         if (state.tick(work)) {
             lastShakeTick = level.getGameTime();
-            com.itmecasey.primamateria.ModSounds.play(level, worldPosition, "drive.tick", 0.35F, 1.0F);
+            if (!(machine instanceof SieveBlockEntity)) {
+                com.itmecasey.primamateria.ModSounds.play(level, worldPosition, "drive.tick", 0.35F, 1.0F);
+            }
             machine.drive(level, 0);
             setChanged();
             refreshBlockState(level);
@@ -156,7 +158,9 @@ public class DriveBlockEntity extends BlockEntity implements com.itmecasey.prima
         if (ticks > 0 && state.ignite(ticks)) {
             fuel.shrink(1);
             setChanged();
-            level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.2F);
+            if (com.itmecasey.primamateria.Settings.soundEnabled("drive")) {
+                level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.2F);
+            }
         }
     }
 
@@ -229,7 +233,7 @@ public class DriveBlockEntity extends BlockEntity implements com.itmecasey.prima
     }
 
     /** True when the stack can be burned here: it has a burn time and leaves nothing behind (a lava bucket would). */
-    private boolean isFuel(ItemStack stack) {
+    public boolean isFuel(ItemStack stack) {
         return level != null && !stack.isEmpty() && !stack.is(Items.LAVA_BUCKET) && burnTime(level, stack) > 0;
     }
 
@@ -254,6 +258,20 @@ public class DriveBlockEntity extends BlockEntity implements com.itmecasey.prima
             setChanged();
         }
         return Math.max(0, n);
+    }
+
+    /** Removes and returns the fuel stack from a furnace drive, or empty if none. */
+    public ItemStack takeFuel() {
+        if (kind != DriveKind.FURNACE || slots[FUEL_SLOT].isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack out = slots[FUEL_SLOT];
+        slots[FUEL_SLOT] = ItemStack.EMPTY;
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            syncToClients(serverLevel);
+        }
+        return out;
     }
 
     /** What a player takes out of the output buffer: every stack in it. */

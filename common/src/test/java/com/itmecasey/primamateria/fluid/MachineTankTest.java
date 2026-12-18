@@ -201,6 +201,9 @@ class MachineTankTest {
     void trayTakesExactlyOneCastAndStartsIt() {
         TrayState state = new TrayState();
         TrayTank tank = tray(state);
+        assertFalse(tank.accepts(COPPER));
+        assertEquals(0, tank.insert(COPPER, 1000, false), "no pattern fitted");
+        state.setPattern("primamateria:ingot_pattern");
         assertEquals(100, tank.capacity(COPPER));
         assertEquals(100, tank.capacity(LAVA));
         assertEquals(0, tank.insert(COPPER, 99, true));
@@ -217,6 +220,7 @@ class MachineTankTest {
     @Test
     void aBusyTrayAndAnUncastableFluidAreRefused() {
         TrayState state = new TrayState();
+        state.setPattern("primamateria:ingot_pattern");
         TrayTank tank = tray(state);
         assertEquals(0, tank.insert(LAVA, 1000, false), "no casting recipe");
         assertFalse(tank.accepts(WATER));
@@ -229,6 +233,7 @@ class MachineTankTest {
     @Test
     void trayGivesNoFluidBackAndHoldsNone() {
         TrayState state = new TrayState();
+        state.setPattern("primamateria:ingot_pattern");
         TrayTank tank = tray(state);
         tank.insert(COPPER, 100, false);
         assertEquals("", tank.fluid());
@@ -240,6 +245,7 @@ class MachineTankTest {
     @Test
     void aRolledBackTrayIsEmptyAgain() {
         TrayState state = new TrayState();
+        state.setPattern("primamateria:ingot_pattern");
         TrayTank tank = tray(state);
         Object snap = tank.snapshot();
         tank.insert(COPPER, 100, false);

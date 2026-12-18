@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "ae2:certus_quartz_dust",
+  "chance": 0.075,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

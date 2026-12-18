@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class HeatSources {
     private static final Logger LOGGER = LoggerFactory.getLogger("PrimaMateria");
+    private static volatile List<HeatRule> baseRules = List.of();
     private static volatile List<HeatRule> rules = List.of();
 
     /** The data folder {@code primamateria/heat}. */
@@ -47,7 +48,8 @@ public final class HeatSources {
                     LOGGER.warn("Heat file {} skipped: {}", e.getKey(), ex.getMessage());
                 }
             }
-            rules = List.copyOf(loaded);
+            baseRules = List.copyOf(loaded);
+            rules = baseRules;
             LOGGER.info("Loaded {} heat sources", loaded.size());
         }
     };
@@ -57,6 +59,35 @@ public final class HeatSources {
 
     public static List<HeatRule> all() {
         return rules;
+    }
+
+    public static void applyScriptSnapshot(List<RecipeLookup.Heat> list) {
+        if (!com.itmecasey.primamateria.script.ScriptContent.hasChanges("heat")) {
+            if (!baseRules.isEmpty()) {
+                rules = baseRules;
+            }
+            return;
+        }
+        List<HeatRule> loaded = new ArrayList<>();
+        for (RecipeLookup.Heat h : list) {
+            String block = h.block() == null ? "" : h.block();
+            String tag = "";
+            if (block.startsWith("#")) {
+                tag = block.substring(1);
+                block = "";
+            }
+            Map<String, String> state = new LinkedHashMap<>();
+            if (h.state() != null && !h.state().isEmpty()) {
+                for (String pair : h.state().split(",")) {
+                    int eq = pair.indexOf('=');
+                    if (eq > 0 && eq < pair.length() - 1) {
+                        state.put(pair.substring(0, eq).trim(), pair.substring(eq + 1).trim());
+                    }
+                }
+            }
+            loaded.add(new HeatRule(block, tag, state, h.heat()));
+        }
+        rules = List.copyOf(loaded);
     }
 
     /** Parses one heat file; throws with a short reason when it is unusable. */

@@ -1,7 +1,17 @@
 {
-  "variants": {
-    "": {
-      "model": "primamateria:block/auto_hammer"
+  "multipart": [
+    {
+      "apply": {
+        "model": "primamateria:block/auto_hammer_frame"
+      }
+    },
+    {
+      "when": {
+        "moving": "false"
+      },
+      "apply": {
+        "model": "primamateria:block/auto_hammer_arm"
+      }
     }
-  }
+  ]
 }

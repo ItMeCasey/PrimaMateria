@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "primamateria:iron_dust",
+  "chance": 0.2,
+  "mesh_min": 5
+}

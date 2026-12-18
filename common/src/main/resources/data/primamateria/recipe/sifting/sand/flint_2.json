@@ -1,0 +1,12 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:sand",
+  "result": "minecraft:flint",
+  "chance": 0.26,
+  "count": [
+    1,
+    2
+  ],
+  "mesh_min": 2,
+  "mesh_max": 2
+}

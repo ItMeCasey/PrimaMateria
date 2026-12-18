@@ -15,7 +15,7 @@ public final class TrayTank implements MachineTank {
     public record Plan(int cost, String result, int count, int coolTicks) {
     }
 
-    private record Snap(int stage, String fluid, String result, int count, int cool, int ticks) {
+    private record Snap(int stage, String fluid, String result, int count, int cool, int ticks, String pattern) {
     }
 
     private final TrayState state;
@@ -69,12 +69,12 @@ public final class TrayTank implements MachineTank {
 
     @Override
     public Object snapshot() {
-        return new Snap(state.stage().ordinal(), state.fluid(), state.result(), state.count(), state.cool(), state.ticks());
+        return new Snap(state.stage().ordinal(), state.fluid(), state.result(), state.count(), state.cool(), state.ticks(), state.pattern());
     }
 
     @Override
     public void restore(Object snapshot) {
         Snap s = (Snap) snapshot;
-        state.restore(s.stage(), s.fluid(), s.result(), s.count(), s.cool(), s.ticks());
+        state.restore(s.stage(), s.fluid(), s.result(), s.count(), s.cool(), s.ticks(), s.pattern());
     }
 }

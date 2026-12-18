@@ -76,7 +76,8 @@ class LegacyImportTest {
         assertEquals(0.5, toml.written.get("barrel.time_multiplier"));
         assertEquals("reduced", toml.written.get("client.animations"));
         assertEquals(false, toml.written.get("sieve.link"));
-        assertEquals(Settings.keys().size(), toml.written.size());
+        long legacyCount = Settings.keys().stream().filter(k -> !k.startsWith("sound.")).count();
+        assertEquals(legacyCount, toml.written.size());
         // the original is gone, the backup is the header line plus the exact original bytes
         assertFalse(Files.exists(legacy));
         Path back = dir.resolve("primamateria.properties.back");
@@ -98,6 +99,9 @@ class LegacyImportTest {
         assertTrue(parsed.readable() && !parsed.corrupt());
         assertTrue(parsed.invalid().isEmpty() && parsed.unknown().isEmpty());
         for (Settings.Def d : Settings.definitions()) {
+            if (d.key().startsWith("sound.")) {
+                continue;
+            }
             Object v = parsed.values().get(d.key());
             assertTrue(v instanceof Number n && d.fallback() instanceof Number f ? n.doubleValue() == f.doubleValue() : d.fallback().equals(v), d.key());
         }

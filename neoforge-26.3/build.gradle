@@ -84,7 +84,30 @@ if (project.hasProperty('windowSize')) {
 }
 
 // Unit tests for the shared logic; they need no running game.
+repositories {
+    def localBarelyCore = [
+        file('../../../BarelyCore/prima-apis/local-maven'),
+        new File(System.getProperty('user.home'), '.claude/worktrees/BarelyCore/prima-apis/local-maven'),
+    ].find { it.exists() }
+    if (localBarelyCore) {
+        maven {
+            url = localBarelyCore
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+}
+
 dependencies {
+    implementation "com.itmecasey:barelycore:26.3-neoforge-2026.12.8"
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.mozilla:rhino:1.7.15"

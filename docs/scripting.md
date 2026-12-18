@@ -113,13 +113,46 @@ All return `null` when the block there is something else. They read a snapshot a
 
 Each also accepts a block position instead of `x, y, z`.
 
-### Changing recipes and data
+### Changing recipes, data, patterns and fluids
 
-`PrimaMateria.<family>.add(object)`, `.remove(filter)` and `.replace(filter, object)`. The fields are the ones of the JSON on `docs/ARCHITECTURE.md` section 2 and the wiki page "Recipes and data files", and a filter matches every entry whose fields equal the filter's. A call that is not valid is refused with one log line and the rest of the script goes on. The changes are applied in script order after each datapack reload.
+Every family supports:
 
-Families: `crushing`, `sifting`, `residue`, `composting`, `soaking`, `mixing`, `steeping`, `growing`, `melting`, `casting`, `meshes`, `heat`, `melts`, `compost`.
+- `.add(object)` — adds an entry using the same field names as the JSON format
+- `.remove(filter)` — removes every entry whose fields equal the filter's
+- `.removeById(id)` — removes the entry with that exact recipe/data id
+- `.replace(filter, object)` — removes matches and adds the new entry
+- `.removeAll()` / `.clear()` — wipes every entry in the family (datapack and scripted)
+- `.count()` — returns the number of live entries in the family
 
-For `heat` and `compost` give a `tag` instead of `block` or `item` to match a tag. A melting result is `{ melt: 'id' }` or `{ fluid: 'id' }`.
+A call that is not valid is refused with one log line and the rest of the script goes on. Changes apply immediately in runtime gameplay and recipe viewers, and are re-applied in script order after each datapack reload.
+
+Families (15): `crushing`, `sifting`, `residue`, `composting`, `soaking`, `mixing`, `steeping`, `growing`, `melting`, `casting`, `meshes`, `heat`, `compost`, `patterns`, `fluids`.
+
+- For `heat`, `compost`, and `patterns`, give a `tag` instead of `block` or `item` to match a tag.
+- A melting result is `{ melt: 'id' }` or `{ fluid: 'id' }`.
+- `patterns` accepts `{ item: 'mod:pattern_item' }` (or `pattern` / `tag`) so custom casting patterns are accepted by the Casting Tray even before casting recipes reference them.
+- `fluids` accepts `{ id: 'mod:fluid_id', color: '#RRGGBB', glow: 0..15, hot: true/false, molten: true/false }` (`molten` defaults to `hot`). Hot fluids are accepted by the Crucible; molten fluids render with the molten metal shader/overlay tinted by `color`.
+
+```js
+// ModJS (server script) or KubeJS (via global.PrimaMateria)
+PrimaMateria.reset()
+
+// Custom molten fluid + custom pattern + melting + casting chain
+PrimaMateria.fluids.add({ id: 'mypack:molten_steel', color: '#6B7280', glow: 12, hot: true })
+PrimaMateria.patterns.add({ item: 'mypack:axe_head_pattern' })
+PrimaMateria.melting.add({ input: 'minecraft:anvil', result: { fluid: 'mypack:molten_steel' }, amount: 500 })
+PrimaMateria.casting.add({
+  fluid: 'mypack:molten_steel',
+  pattern: 'mypack:axe_head_pattern',
+  amount: 288,
+  result: 'minecraft:iron_axe',
+  time: 80
+})
+
+// Wipe and rebuild a machine family
+PrimaMateria.sifting.removeAll()
+PrimaMateria.sifting.add({ input: 'minecraft:gravel', result: 'minecraft:flint', chance: 0.5, mesh_min: 1 })
+```
 
 ### Config
 

@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "#c:raw_materials/magnesium",
+  "chance": 0.1,
+  "mesh_min": 2,
+  "mesh_max": 2
+}

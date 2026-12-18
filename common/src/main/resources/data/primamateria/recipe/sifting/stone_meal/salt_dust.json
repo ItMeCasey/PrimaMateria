@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:stone_meal",
+  "result": "primamateria:salt_dust",
+  "chance": 0.14,
+  "mesh_min": 2
+}

@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:cobbled_deepslate",
+  "result": "minecraft:emerald",
+  "chance": 0.05,
+  "mesh_min": 3,
+  "mesh_max": 3
+}

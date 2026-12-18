@@ -67,6 +67,13 @@ public final class Settings {
         flag("client.particles", true, "Show sifting dust and falling fines. Client side.");
         whole("client.animation_distance", 48, 8, 256, "Blocks within which moving sieves are animated; half of it is the full detail range. Client side.");
         whole("client.sounds_per_tick", 4, 0, 64, "Most sieve shake sounds played in one tick. Client side.");
+        flag("sound.enabled", true, "Play Prima Materia machine sounds. Turning this off mutes all machines.");
+        flag("sound.sieve", true, "Play sieve sifting and mesh sounds.");
+        flag("sound.drive", true, "Play drive crank, tick, and furnace ignition sounds.");
+        flag("sound.auto_hammer", true, "Play auto hammer strike sounds.");
+        flag("sound.barrel", true, "Play barrel fluid and recipe sounds.");
+        flag("sound.casting_tray", true, "Play casting tray cooling and pouring sounds.");
+        flag("sound.crucible", true, "Play crucible sounds.");
     }
 
     private Settings() {
@@ -128,5 +135,10 @@ public final class Settings {
 
     public static boolean getBool(String key) {
         return Boolean.parseBoolean(raw(key).trim());
+    }
+
+    /** True when both global sounds and the given machine category's sound toggle are enabled. */
+    public static boolean soundEnabled(String machine) {
+        return getBool("sound.enabled") && (!DEFS.containsKey("sound." + machine) || getBool("sound." + machine));
     }
 }

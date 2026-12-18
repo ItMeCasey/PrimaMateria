@@ -73,8 +73,15 @@ public class PrimaJeiPlugin implements IModPlugin {
         return Identifier.fromNamespaceAndPath(Ids.MODID, "jei");
     }
 
+    private static boolean beiLoaded() {
+        return net.neoforged.fml.ModList.get().isLoaded("bei");
+    }
+
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        if (beiLoaded()) {
+            return;
+        }
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         for (Cards.Category c : Cards.Category.values()) {
             registration.addRecipeCategories(new CardCategory(c, gui, registration.getJeiHelpers().getPlatformFluidHelper()));
@@ -83,8 +90,11 @@ public class PrimaJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        if (beiLoaded()) {
+            return;
+        }
         Map<Cards.Category, java.util.List<Cards.Card>> byCategory = new EnumMap<>(Cards.Category.class);
-        for (Cards.Card card : Cards.all(RecipeLookup.get())) {
+        for (Cards.Card card : Cards.all(com.itmecasey.primamateria.data.LookupBuilder.filterAvailable(RecipeLookup.get()))) {
             byCategory.computeIfAbsent(card.category(), k -> new java.util.ArrayList<>()).add(card);
         }
         byCategory.forEach((c, cards) -> registration.addRecipes(type(c), cards));
@@ -92,6 +102,9 @@ public class PrimaJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        if (beiLoaded()) {
+            return;
+        }
         for (Cards.Category c : Cards.Category.values()) {
             ItemStack station = Stacks.stack(Ids.full(c.station()), 1);
             if (!station.isEmpty()) {
@@ -188,7 +201,7 @@ public class PrimaJeiPlugin implements IModPlugin {
             }
             for (Cards.Text t : layout.texts()) {
                 int x = t.centered() ? t.x() - font.width(t.text()) / 2 : t.x();
-                g.text(font, t.text(), x, t.y(), 0xFF404040, false);
+                g.text(font, t.text(), x, t.y(), 0xFFE6EAF2, true);
             }
         }
 

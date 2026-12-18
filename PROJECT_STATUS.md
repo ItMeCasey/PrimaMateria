@@ -1,8 +1,8 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-13
-Summary: Prima Materia 2026.12.1 is released as beta on GitHub and CurseForge (two combined jars, 26.2 and 26.3), fixing the Forge startup crash of the 2026.11.2 jars; real fluids, ore compat for 95 materials and recipe sync to dedicated-server clients shipped in 2026.11.2; Casey plays it next.
-Spend: none
+Updated: 2026-12-18
+Summary: Prima Materia migrated onto Barely Core, updated with simplified animated rustic-industrial workshop models, tight bounding boxes, Barely Core fluid level overlays, zero-warning mod icons, localized configs, ElevenLabs sifting SFX, Dust/Crushed Netherrack/Crushed End Stone rename & textures, Ex Deorum recipe & compat parity, extensible Casting Tray patterns (Ingot & Nugget), and full 15-family ModJS/KubeJS runtime scripting support.
+Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banana 3 image generation (sprites & block textures)
 
 ## Design
 - [x] Game design: loop, progression, blocks, items, recipe families, drop tables, originality note (docs/DESIGN.md) (w:3)
@@ -40,16 +40,16 @@ Spend: none
 
 ## Blocks, Models and Textures
 - [x] Sieve model in Blockbench (35 elements, 8 clips) built and exported; treated as approved (docs/DECISIONS_OVERNIGHT.md) (w:4)
-- [x] Wooden barrel and clay barrel models (w:3)
-- [x] Crucible and casting tray models (w:3)
-- [x] Windup drive and furnace drive models (w:4)
-- [x] Auto hammer and powered drive models (static; stamp and cam animations not authored) (w:4)
+- [x] Wooden barrel and clay barrel models (matching blocky silhouette, no hoops) (w:3)
+- [x] Crucible and casting tray models (no brick rim, 4-sided U-channel spouts, unbroken tray rim) (w:3)
+- [x] Windup drive and furnace drive models (chimney dropped on furnace drive) (w:4)
+- [x] Auto hammer and powered drive models (redesigned rustic-industrial silhouette with animations) (w:4)
 - [~] Crystal model done; the five crystal textures are not drawn (placeholder: the vanilla amethyst cluster texture) (w:2)
 - [x] Stand-in block models built from vanilla textures by reference (w:2)
 - [~] Block textures, 16x16: meshes, stone meal, scoria and pale sand drawn (first pass, waiting for review); brine, molten metals and crystals not drawn (w:3)
 - [~] Item textures (26), 16x16: first pass drawn, waiting for Casey's review next to vanilla (w:3)
 - [x] Particle textures (w:1)
-- [x] Selection shapes for every model block (boxes that follow the models) (w:2)
+- [x] Selection shapes for every model block (tightly matched to redesigned models in ModShapes) (w:2)
 
 ## Animation Renderer
 - [x] Animation loader and sampler in common/ (keyframes, four easing modes, blending) with unit tests (w:4)
@@ -72,7 +72,7 @@ Spend: none
 - [x] Drop table information pages per siftable block (drops category in BEI, JEI, REI; seen in JEI and BEI frames) (w:2)
 - [~] SMWTI lines written and compiled on all four builds; every block entity now offers its view; no client check (w:2)
 - [~] Jade lines written and compiled on both NeoForge builds; every block entity now offers its view; no client check (w:2)
-- [x] ModJS bridge: PrimaMateria global (events, state, content, data, config) with tests; self test with the ModJS jar passes on all four layers (w:3)
+- [x] ModJS/KubeJS full runtime support: all 15 families (including custom patterns and custom molten/hot fluids) with add/remove/removeById/replace/removeAll/count wired into live gameplay, overlays, and viewers; verified with runtime server self-tests (w:3)
 - [x] KubeJS: every recipe, drop table, mesh tier and heat source is datapack JSON that can be added, replaced or removed; proven by the pack-added sifting material test (w:2)
 - [x] KubeJS helper bridge for events and reads, unit tested with Rhino, used where a KubeJS build exists (w:2)
 - [x] Run with no optional mod installed passes the self test (all four layers) (w:1)
@@ -87,7 +87,7 @@ Spend: none
 
 ## Testing
 - [x] Unit tests of the pure logic in all four modules (141 tests per module, all pass) (w:3)
-- [ ] scripts/check_data.py (recipes parse, ids exist, lang holds names only) (w:2)
+- [x] scripts/check_data.py (1612 JSON files parse, 1004 recipes checked) (w:2)
 - [x] Headless server self test on all four builds (327 to 379 checks each, one module at a time) (w:4)
 - [~] Real-client frames: the animation and integration sessions took frames on NeoForge 26.2 and Forge 26.2 (docs/testing, docs/frames); the machines were not played by hand (w:4)
 - [ ] 200-sieve performance scene measured in full, reduced and off (w:2)
@@ -124,3 +124,7 @@ Spend: none
 - [~] Loads before ModJS so startup scripts see the global; released in 2026.12.1, not tried in a game (w:1)
 - [x] Forge startup crash with the combined jar fixed; server check passed on both Forge dev builds with both loaders' fluid classes present, fix confirmed in the released jars (w:2)
 - [x] Release 2026.12.1 on GitHub (tag v2026.12.1) and CurseForge as beta (file ids 10281962 and 10281964) (w:2)
+
+## Listing gallery
+- [x] CurseForge gallery: 8 new Diorama pictures uploaded, titled and seen on the Media tab (w:2)
+- [x] CurseForge gallery: the four old pm_new sheets removed (w:1)

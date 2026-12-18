@@ -25,10 +25,11 @@ final class LookupSelfTest {
                 s.melting().size() + " melting, " + s.casting().size() + " casting");
         SelfTest.verdict("lookup_has_meshes_heat_and_compost", s.meshes().size() == 5 && s.heat().size() >= 8 && s.compost().size() >= 15,
                 s.meshes().size() + " meshes, " + s.heat().size() + " heat, " + s.compost().size() + " compost");
-        RecipeLookup.Sifting iron = s.sifting().stream().filter(r -> r.result().equals("primamateria:iron_dust") && r.meshMin() == 3)
+        RecipeLookup.Sifting iron = s.sifting().stream()
+                .filter(r -> r.input().equals("minecraft:gravel") && r.result().equals("primamateria:iron_dust") && r.meshMin() == 3)
                 .findFirst().orElse(null);
         SelfTest.verdict("lookup_sifting_fields_survive_the_round_trip", iron != null && iron.input().equals("minecraft:gravel")
-                && iron.min() == 1 && iron.max() == 2 && Math.abs(iron.chance() - 0.16) < 1e-9,
+                && iron.min() == 1 && iron.max() == 1 && Math.abs(iron.chance() - 0.14) < 1e-9,
                 String.valueOf(iron));
         RecipeLookup.Heat campfire = s.heat().stream().filter(h -> h.block().equals("minecraft:campfire")).findFirst().orElse(null);
         SelfTest.verdict("lookup_heat_state_is_text", campfire != null && campfire.state().equals("lit=true") && campfire.heat() == 2,

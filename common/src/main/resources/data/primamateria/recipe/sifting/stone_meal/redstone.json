@@ -2,10 +2,6 @@
   "type": "primamateria:sifting",
   "input": "primamateria:stone_meal",
   "result": "minecraft:redstone",
-  "chance": 0.1,
-  "count": [
-    1,
-    2
-  ],
-  "mesh_min": 2
+  "chance": 0.06,
+  "mesh_max": 1
 }

@@ -2,6 +2,8 @@ package com.itmecasey.primamateria.recipe;
 
 import com.itmecasey.primamateria.ModContent;
 import com.itmecasey.primamateria.crush.CrushMath;
+import com.itmecasey.primamateria.data.RecipeLookup;
+import com.itmecasey.primamateria.script.ScriptContent;
 import com.itmecasey.primamateria.sift.DropEntry;
 import com.itmecasey.primamateria.sift.ResidueEntry;
 import java.util.ArrayList;
@@ -10,7 +12,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -23,6 +27,18 @@ public final class PrimaRecipes {
     public record Sifts(List<DropEntry> drops, List<ResidueEntry> residue) {
         public boolean siftable() {
             return !drops.isEmpty();
+        }
+
+        public boolean siftableForTier(int meshTier) {
+            if (meshTier <= 0) {
+                return false;
+            }
+            for (DropEntry d : drops) {
+                if (d.meshMin() <= meshTier && (d.meshMax() == 0 || meshTier <= d.meshMax())) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -92,6 +108,30 @@ public final class PrimaRecipes {
     }
 
     private static Crush buildCrush(RecipeManager recipes, ItemStack stack) {
+        if (ScriptContent.hasChanges("crushing")) {
+            RecipeLookup.Crushing best = null;
+            boolean bestExact = false;
+            for (RecipeLookup.Crushing r : RecipeLookup.get().crushing()) {
+                if (matchesItem(r.input(), stack)) {
+                    boolean exact = !r.input().startsWith("#");
+                    if (best == null || (exact && !bestExact)) {
+                        best = r;
+                        bestExact = exact;
+                    }
+                }
+            }
+            if (best == null) {
+                return null;
+            }
+            List<CrushMath.Result> results = new ArrayList<>();
+            for (RecipeLookup.Chance c : best.results()) {
+                Identifier id = Identifier.tryParse(c.item());
+                if (id != null && itemExists(id)) {
+                    results.add(new CrushMath.Result(c.item(), c.min(), c.max(), c.chance()));
+                }
+            }
+            return results.isEmpty() ? null : new Crush(best.hammerTier(), List.copyOf(results));
+        }
         CrushingRecipe best = null;
         long bestSize = Long.MAX_VALUE;
         for (RecipeHolder<?> holder : recipes.getRecipes()) {
@@ -118,19 +158,50 @@ public final class PrimaRecipes {
     private static Sifts build(RecipeManager recipes, ItemStack stack) {
         List<DropEntry> drops = new ArrayList<>();
         List<ResidueEntry> residue = new ArrayList<>();
-        for (RecipeHolder<?> holder : recipes.getRecipes()) {
-            Object value = holder.value();
-            if (value instanceof SiftingRecipe r && r.input().test(stack) && itemExists(r.result())) {
-                drops.add(r.toEntry());
-            } else if (value instanceof SiftingResidueRecipe r && r.input().test(stack) && itemExists(r.result())) {
-                residue.add(r.toEntry());
+        boolean scriptSifting = ScriptContent.hasChanges("sifting");
+        boolean scriptResidue = ScriptContent.hasChanges("residue");
+        if (scriptSifting) {
+            for (RecipeLookup.Sifting r : RecipeLookup.get().sifting()) {
+                Identifier id = Identifier.tryParse(r.result());
+                if (matchesItem(r.input(), stack) && id != null && itemExists(id)) {
+                    drops.add(new DropEntry(r.result(), r.min(), r.max(), r.chance(), r.meshMin(), r.meshMax()));
+                }
+            }
+        }
+        if (scriptResidue) {
+            for (RecipeLookup.Residue r : RecipeLookup.get().residue()) {
+                Identifier id = Identifier.tryParse(r.result());
+                if (matchesItem(r.input(), stack) && id != null && itemExists(id)) {
+                    residue.add(new ResidueEntry(r.result(), r.chance()));
+                }
+            }
+        }
+        if (!scriptSifting || !scriptResidue) {
+            for (RecipeHolder<?> holder : recipes.getRecipes()) {
+                Object value = holder.value();
+                if (!scriptSifting && value instanceof SiftingRecipe r && r.input().test(stack) && itemExists(r.result())) {
+                    drops.add(r.toEntry());
+                } else if (!scriptResidue && value instanceof SiftingResidueRecipe r && r.input().test(stack) && itemExists(r.result())) {
+                    residue.add(r.toEntry());
+                }
             }
         }
         return new Sifts(List.copyOf(drops), List.copyOf(residue));
     }
 
+    static boolean matchesItem(String spec, ItemStack stack) {
+        if (spec == null || spec.isEmpty() || stack.isEmpty()) {
+            return false;
+        }
+        if (spec.startsWith("#")) {
+            Identifier tagId = Identifier.tryParse(spec.substring(1));
+            return tagId != null && stack.is(TagKey.create(Registries.ITEM, tagId));
+        }
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(spec);
+    }
+
     private static boolean itemExists(Identifier id) {
-        return ItemRef.resolve(id) != null;
+        return id != null && ItemRef.resolve(id) != null;
     }
 
     /** Used by registration code that needs the mod's namespace. */

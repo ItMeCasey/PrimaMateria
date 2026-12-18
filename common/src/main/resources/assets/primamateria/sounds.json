@@ -27,6 +27,13 @@
       "primamateria:sieve/shake_soil_3"
     ]
   },
+  "sieve.shake.crushed": {
+    "sounds": [
+      "primamateria:sieve/shake_crushed_1",
+      "primamateria:sieve/shake_crushed_2",
+      "primamateria:sieve/shake_crushed_3"
+    ]
+  },
   "sieve.reveal": {
     "sounds": [
       "primamateria:sieve/reveal_1",

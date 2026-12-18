@@ -34,6 +34,33 @@ public class PrimaBeiPlugin implements IBeiPlugin {
     }
 
 
+    private static volatile java.lang.reflect.Method themesCurrent;
+    private static volatile java.lang.reflect.Method themeText;
+    private static volatile boolean themeLookupFailed;
+
+    /** Theme text color from BEI's active theme (handles dark, light, and custom datapack themes). */
+    private static int textColor() {
+        if (!themeLookupFailed) {
+            try {
+                if (themesCurrent == null) {
+                    Class<?> themes = Class.forName("com.itmecasey.bei.client.Themes");
+                    themesCurrent = themes.getMethod("current");
+                }
+                Object theme = themesCurrent.invoke(null);
+                if (theme != null) {
+                    if (themeText == null) {
+                        themeText = theme.getClass().getMethod("text");
+                    }
+                    int rgb = (Integer) themeText.invoke(theme);
+                    return 0xFF000000 | (rgb & 0xFFFFFF);
+                }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                themeLookupFailed = true;
+            }
+        }
+        return 0xFFE6EAF2;
+    }
+
     /** The card painter: values under the slots, and a tinted square where a melt sits. */
     private static final CardPainter PAINTER = new CardPainter() {
         @Override
@@ -41,9 +68,10 @@ public class PrimaBeiPlugin implements IBeiPlugin {
             Cards.Card card = card(recipe);
             Cards.Layout layout = Cards.layout(card);
             Font font = Minecraft.getInstance().font;
+            int color = textColor();
             for (Cards.Text t : layout.texts()) {
                 int x = t.centered() ? t.x() - font.width(t.text()) / 2 : t.x();
-                g.text(font, t.text(), x, t.y(), 0xFFE0E0E0, false);
+                g.text(font, t.text(), x, t.y(), color, false);
             }
             for (int i = 0; i < card.inputs().size(); i++) {
                 swatch(g, card.inputs().get(i), layout.inputs().get(i));
@@ -99,7 +127,7 @@ public class PrimaBeiPlugin implements IBeiPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        for (Cards.Card card : Cards.all(RecipeLookup.get())) {
+        for (Cards.Card card : Cards.all(com.itmecasey.primamateria.data.LookupBuilder.filterAvailable(RecipeLookup.get()))) {
             RecipeCategory category = category(card.category());
             CustomRecipe.Builder b = CustomRecipe.builder().id(card.id()).data(card);
             for (Cards.Entry in : card.inputs()) {

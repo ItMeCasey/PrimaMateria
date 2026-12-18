@@ -2,6 +2,6 @@
   "type": "primamateria:sifting",
   "input": "minecraft:dirt",
   "result": "minecraft:sugar_cane",
-  "chance": 0.04,
-  "mesh_min": 2
+  "chance": 0.1,
+  "mesh_max": 1
 }

@@ -1,0 +1,11 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:blackstone",
+  "result": "minecraft:gold_nugget",
+  "chance": 0.5,
+  "count": [
+    1,
+    2
+  ],
+  "mesh_max": 1
+}

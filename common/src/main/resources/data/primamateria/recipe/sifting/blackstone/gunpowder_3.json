@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:blackstone",
+  "result": "minecraft:gunpowder",
+  "chance": 0.11,
+  "mesh_min": 4
+}

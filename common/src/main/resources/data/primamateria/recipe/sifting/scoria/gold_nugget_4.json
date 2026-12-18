@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:scoria",
+  "result": "minecraft:gold_nugget",
+  "chance": 0.12,
+  "mesh_min": 4
+}

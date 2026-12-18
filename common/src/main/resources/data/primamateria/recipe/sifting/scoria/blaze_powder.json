@@ -2,6 +2,6 @@
   "type": "primamateria:sifting",
   "input": "primamateria:scoria",
   "result": "minecraft:blaze_powder",
-  "chance": 0.06,
-  "mesh_min": 3
+  "chance": 0.08,
+  "mesh_max": 1
 }

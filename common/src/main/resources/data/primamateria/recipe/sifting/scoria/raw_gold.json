@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:sifting",
+  "input": "primamateria:scoria",
+  "result": "minecraft:raw_gold",
+  "chance": 0.03,
+  "mesh_min": 4,
+  "mesh_max": 4
+}

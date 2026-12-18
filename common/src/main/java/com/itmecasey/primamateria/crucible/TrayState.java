@@ -14,6 +14,7 @@ public final class TrayState {
     }
 
     private TrayView.Stage stage = TrayView.Stage.EMPTY;
+    private String pattern = "";
     private String fluid = "";
     private String result = "";
     private int count;
@@ -22,6 +23,25 @@ public final class TrayState {
 
     public TrayView.Stage stage() {
         return stage;
+    }
+
+    public String pattern() {
+        return pattern;
+    }
+
+    public boolean hasPattern() {
+        return !pattern.isEmpty();
+    }
+
+    public void setPattern(String patternId) {
+        this.pattern = patternId == null ? "" : patternId;
+    }
+
+    /** Removes the fitted pattern and returns its item id, or empty if none. */
+    public String clearPattern() {
+        String old = this.pattern;
+        this.pattern = "";
+        return old;
     }
 
     public String fluid() {
@@ -37,7 +57,7 @@ public final class TrayState {
     }
 
     public boolean canAccept() {
-        return stage == TrayView.Stage.EMPTY;
+        return stage == TrayView.Stage.EMPTY && !pattern.isEmpty();
     }
 
     /** Starts a cast: the tray is poured into and then cools for {@code coolTicks}. */
@@ -129,9 +149,16 @@ public final class TrayState {
         return ticks;
     }
 
-    /** Restores a saved state; damaged values give an empty tray. */
+    /** Restores a saved state; damaged values give an empty tray while keeping any fitted pattern. */
     public void restore(int stageOrdinal, String fluidId, String resultItem, int resultCount, int coolTicks, int tickCount) {
+        restore(stageOrdinal, fluidId, resultItem, resultCount, coolTicks, tickCount, this.pattern);
+    }
+
+    /** Restores a saved state and fitted pattern; damaged cast values give an empty tray with that pattern. */
+    public void restore(int stageOrdinal, String fluidId, String resultItem, int resultCount, int coolTicks, int tickCount,
+            String patternId) {
         reset();
+        this.pattern = patternId == null ? "" : patternId;
         TrayView.Stage[] all = TrayView.Stage.values();
         if (stageOrdinal <= 0 || stageOrdinal >= all.length || resultItem == null || resultItem.isEmpty() || resultCount < 1) {
             return;

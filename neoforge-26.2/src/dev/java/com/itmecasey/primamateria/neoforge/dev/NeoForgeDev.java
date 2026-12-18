@@ -227,13 +227,15 @@ public final class NeoForgeDev {
         // the tray takes one cast
         ResourceHandler<FluidResource> tray = level.getCapability(Capabilities.Fluid.BLOCK, m.tray(), Direction.NORTH);
         CastingTrayBlockEntity trayBe = (CastingTrayBlockEntity) level.getBlockEntity(m.tray());
+        trayBe.state().setPattern("primamateria:ingot_pattern");
+        int trayCap = tray.getCapacityAsInt(0, copper);
         int cast;
         try (Transaction tx = Transaction.openRoot()) {
             cast = tray.insert(copper, 1000, tx);
             tx.commit();
         }
         SelfTest.verdict("neoforge_tray_takes_one_cast_of_100", cast == 100 && trayBe.state().stage() == TrayView.Stage.FILLING
-                && tray.getCapacityAsInt(0, copper) == 100, cast + " mB");
+                && trayCap == 100, cast + " mB (cap=" + trayCap + ")");
         int again;
         int back;
         try (Transaction tx = Transaction.openRoot()) {

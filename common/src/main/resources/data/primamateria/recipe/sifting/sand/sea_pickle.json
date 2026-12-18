@@ -1,0 +1,7 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:sand",
+  "result": "minecraft:sea_pickle",
+  "chance": 0.05,
+  "mesh_max": 1
+}

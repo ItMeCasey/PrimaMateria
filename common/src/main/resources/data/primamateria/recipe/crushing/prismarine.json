@@ -1,0 +1,13 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:prismarine",
+  "results": [
+    {
+      "item": "minecraft:prismarine_shard",
+      "count": [
+        1,
+        4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:dirt",
+  "result": "primamateria:rock_chip",
+  "chance": 0.65,
+  "count": [
+    2,
+    5
+  ],
+  "mesh_min": 5
+}

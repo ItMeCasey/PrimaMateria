@@ -1,0 +1,9 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:tube_coral",
+  "results": [
+    {
+      "item": "minecraft:tube_coral_fan"
+    }
+  ]
+}

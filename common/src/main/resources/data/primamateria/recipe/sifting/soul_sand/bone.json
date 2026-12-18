@@ -2,6 +2,6 @@
   "type": "primamateria:sifting",
   "input": "minecraft:soul_sand",
   "result": "minecraft:bone",
-  "chance": 0.15,
-  "mesh_min": 2
+  "chance": 0.08,
+  "mesh_max": 1
 }

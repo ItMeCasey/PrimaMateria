@@ -1,0 +1,6 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:moss_block",
+  "result": "biomesoplenty:flowering_oak_sapling",
+  "chance": 0.04
+}

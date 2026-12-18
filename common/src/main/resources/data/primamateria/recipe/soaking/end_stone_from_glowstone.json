@@ -1,0 +1,8 @@
+{
+  "type": "primamateria:soaking",
+  "fluid": "minecraft:lava",
+  "amount": 1000,
+  "input": "minecraft:glowstone_dust",
+  "result": "minecraft:end_stone",
+  "time": 100
+}

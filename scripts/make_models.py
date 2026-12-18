@@ -19,20 +19,22 @@ OUT = ROOT / "branding" / "models"
 NS = uuid.UUID("6f1c2f5e-3b8e-4c47-9a53-5b0a9a7c1d11")
 
 TEX = {  # key -> (namespace, folder, name)
-    "wood": ("minecraft", "block", "oak_planks"),
-    "dark": ("minecraft", "block", "spruce_planks"),
-    "log": ("minecraft", "block", "stripped_oak_log"),
-    "log_top": ("minecraft", "block", "stripped_oak_log_top"),
-    "brass": ("minecraft", "block", "gold_block"),
-    "iron": ("minecraft", "block", "iron_block"),
-    "stone": ("minecraft", "block", "smooth_stone"),
-    "clay": ("minecraft", "block", "terracotta"),
-    "brick": ("minecraft", "block", "bricks"),
-    "copper": ("minecraft", "block", "copper_block"),
-    "amethyst": ("minecraft", "block", "amethyst_block"),
+    "wood": ("primamateria", "block", "workshop_oak"),
+    "dark": ("primamateria", "block", "workshop_dark_wood"),
+    "log": ("primamateria", "block", "workshop_timber"),
+    "log_top": ("primamateria", "block", "workshop_timber"),
+    "brass": ("primamateria", "block", "workshop_brass"),
+    "iron": ("primamateria", "block", "workshop_iron"),
+    "deepslate": ("primamateria", "block", "workshop_iron"),
+    "stone": ("primamateria", "block", "workshop_stone"),
+    "clay": ("primamateria", "block", "workshop_clay"),
+    "brick": ("primamateria", "block", "workshop_brick"),
+    "copper": ("primamateria", "block", "workshop_copper"),
+    "amethyst": ("primamateria", "block", "workshop_amethyst"),
+    "ember": ("primamateria", "block", "workshop_ember"),
     "sift": ("minecraft", "block", "white_concrete_powder"),
     "mesh": ("primamateria", "block", "mesh_cloth"),
-    "crystal": ("minecraft", "block", "amethyst_cluster"),
+    "crystal": ("primamateria", "block", "crystal_amethyst"),
 }
 MESH_TIERS = ["cloth", "copper", "iron", "diamond", "netherite"]
 
@@ -198,117 +200,339 @@ def sieve_animations():
 
 # ---------------------------------------------------------------- the other blocks
 
+def blocky_barrel(body_tex, foot_tex, rib_tex, top_tex):
+    """Shared chunky staved barrel silhouette with recessed panels, corner ribs, top collar, and corner feet."""
+    frame = []
+    for n, (x, z, fx, fz) in {
+        "nw": (1.5, 1.5, 1, 1), "ne": (13, 1.5, 12.5, 1),
+        "sw": (1.5, 13, 1, 12.5), "se": (13, 13, 12.5, 12.5),
+    }.items():
+        frame.append(box("foot_" + n, fx, 0, fz, fx + 2.5, 1, fz + 2.5, foot_tex))
+        frame.append(box("post_" + n, x, 1, z, x + 1.5, 15, z + 1.5, rib_tex, top=top_tex))
+    frame += [
+        box("floor", 3, 1, 3, 13, 2, 13, foot_tex),
+        box("wall_n", 3, 1, 2, 13, 15, 3, body_tex, top=top_tex),
+        box("wall_s", 3, 1, 13, 13, 15, 14, body_tex, top=top_tex),
+        box("wall_w", 2, 1, 3, 3, 15, 13, body_tex, top=top_tex),
+        box("wall_e", 13, 1, 3, 14, 15, 13, body_tex, top=top_tex),
+        box("rim_n", 1.5, 15, 1.5, 14.5, 16, 3, body_tex, top=top_tex),
+        box("rim_s", 1.5, 15, 13, 14.5, 16, 14.5, body_tex, top=top_tex),
+        box("rim_w", 1.5, 15, 3, 3, 16, 13, body_tex, top=top_tex),
+        box("rim_e", 13, 15, 3, 14.5, 16, 13, body_tex, top=top_tex),
+    ]
+    return Group("frame", (8, 0, 8), frame, static=True)
+
+
 def barrel_model():
-    c = [box("skid_w", 2, 0, 1, 4, 1, 15, "dark"), box("skid_e", 12, 0, 1, 14, 1, 15, "dark"), box("floor", 1.5, 1, 1.5, 14.5, 2, 14.5, "dark")]
-    for i, (a, b) in enumerate([(2, 6), (6, 10), (10, 14)]):
-        d = 1
-        c += [box(f"stave_n{i}", a, 1, d, b, 15, 2.5, "wood", top="log_top"), box(f"stave_s{i}", a, 1, 13.5, b, 15, 16 - d, "wood", top="log_top"),
-              box(f"stave_w{i}", d, 1, a, 2.5, 15, b, "wood", top="log_top"), box(f"stave_e{i}", 13.5, 1, a, 16 - d, 15, b, "wood", top="log_top")]
-    c += [box("rim_n", 1, 15, 1, 15, 16, 2.5, "log", top="log_top"), box("rim_s", 1, 15, 13.5, 15, 16, 15, "log", top="log_top"),
-          box("rim_w", 1, 15, 2.5, 2.5, 16, 13.5, "log", top="log_top"), box("rim_e", 13.5, 15, 2.5, 15, 16, 13.5, "log", top="log_top")]
-    for tag, y0, y1 in (("low", 4, 5.5), ("high", 10.5, 12)):
-        c += [box(f"band_{tag}_n", 2, y0, 0.5, 14, y1, 1.0, "brass"), box(f"band_{tag}_s", 2, y0, 15.0, 14, y1, 15.5, "brass"),
-              box(f"band_{tag}_w", 0.5, y0, 2, 1.0, y1, 14, "brass"), box(f"band_{tag}_e", 15.0, y0, 2, 15.5, y1, 14, "brass")]
-    c += [box("rivet_a", 7.5, 4.5, 0, 8, 5, 0.5, "brass"), box("rivet_b", 7.5, 11, 0, 8, 11.5, 0.5, "brass")]
-    return Group("body", (8, 0, 8), c, [Group("inner", (8, 14, 8))], static=True)
+    """Chunky coopered oak barrel with corner ribs, recessed staves, and corner feet (no metal bands)."""
+    return blocky_barrel("wood", "dark", "log", "log_top")
 
 
 def clay_barrel_model():
-    c = [box("foot", 1.5, 0, 1.5, 14.5, 1, 14.5, "brick"), box("floor", 2, 1, 2, 14, 2, 14, "clay")]
-    c += [box("wall_n", 2.5, 1, 1.5, 13.5, 14, 3.5, "clay"), box("wall_s", 2.5, 1, 12.5, 13.5, 14, 14.5, "clay"),
-          box("wall_w", 1.5, 1, 3.5, 3.5, 14, 12.5, "clay"), box("wall_e", 12.5, 1, 3.5, 14.5, 14, 12.5, "clay")]
-    for n, (x, z) in {"nw": (2, 2), "ne": (12, 2), "sw": (2, 12), "se": (12, 12)}.items():
-        c.append(box("corner_" + n, x, 1, z, x + 2, 14, z + 2, "clay"))
-    c += [box("lip_n", 1, 14, 1, 15, 16, 2.5, "brick"), box("lip_s", 1, 14, 13.5, 15, 16, 15, "brick"),
-          box("lip_w", 1, 14, 2.5, 2.5, 16, 13.5, "brick"), box("lip_e", 13.5, 14, 2.5, 15, 16, 13.5, "brick")]
-    c += [box("hoop_n", 1.5, 6, 1.0, 14.5, 8, 1.5, "iron"), box("hoop_s", 1.5, 6, 14.5, 14.5, 8, 15.0, "iron"),
-          box("hoop_w", 1.0, 6, 1.5, 1.5, 8, 14.5, "iron"), box("hoop_e", 14.5, 6, 1.5, 15.0, 8, 14.5, "iron")]
-    return Group("body", (8, 0, 8), c, [Group("inner", (8, 14, 8))], static=True)
+    """Fired terracotta barrel matching the wooden barrel silhouette in kiln-fired clay."""
+    return blocky_barrel("clay", "clay", "clay", "clay")
 
 
 def crucible_model():
-    c = [box("foot_a", 3.5, 0, 3.5, 5.5, 2, 5.5, "brick"), box("foot_b", 10.5, 0, 3.5, 12.5, 2, 5.5, "brick"), box("foot_c", 7, 0, 10.5, 9, 2, 12.5, "brick"),
-         box("belly", 3, 2, 3, 13, 8, 13, "clay")]
-    c += [box("band_n", 2.5, 6.5, 2.5, 13.5, 8, 3, "iron"), box("band_s", 2.5, 6.5, 13, 13.5, 8, 13.5, "iron"),
-          box("band_w", 2.5, 6.5, 3, 3, 8, 13, "iron"), box("band_e", 13, 6.5, 3, 13.5, 8, 13, "iron")]
-    c += [box("wall_n", 2, 8, 2, 14, 14, 3.5, "clay"), box("wall_s", 2, 8, 12.5, 14, 14, 14, "clay"),
-          box("wall_w", 2, 8, 3.5, 3.5, 14, 12.5, "clay"), box("wall_e", 12.5, 8, 3.5, 14, 14, 12.5, "clay")]
-    c += [box("rim_n", 1.5, 14, 1.5, 14.5, 15.5, 3, "brick"), box("rim_s", 1.5, 14, 13, 14.5, 15.5, 14.5, "brick"),
-          box("rim_w", 1.5, 14, 3, 3, 15.5, 13, "brick"), box("rim_e", 13, 14, 3, 14.5, 15.5, 13, "brick")]
-    c += [box("lip_n", 6, 14, 0.5, 10, 15.5, 1.5, "brick"), box("lip_s", 6, 14, 14.5, 10, 15.5, 15.5, "brick"),
-          box("lip_w", 0.5, 14, 6, 1.5, 15.5, 10, "brick"), box("lip_e", 14.5, 14, 6, 15.5, 15.5, 10, "brick")]
-    return Group("body", (8, 0, 8), c, [Group("inner", (8, 11, 8))], static=True)
+    """Solid terracotta melting pot in a bolted wrought-iron cradle with 4 U-channel pouring spouts."""
+    frame = []
+    for n, (x, z, fx, fz) in {
+        "nw": (1.5, 1.5, 1, 1), "ne": (13, 1.5, 12.5, 1),
+        "sw": (1.5, 13, 1, 12.5), "se": (13, 13, 12.5, 12.5),
+    }.items():
+        frame.append(box("foot_" + n, fx, 0, fz, fx + 2.5, 1, fz + 2.5, "iron"))
+        frame.append(box("post_" + n, x, 1, z, x + 1.5, 11, z + 1.5, "iron"))
+        frame.append(box("cap_" + n, x, 11, z, x + 1.5, 11.5, z + 1.5, "brass"))
+    frame += [
+        box("bar_n", 3, 2, 1.5, 13, 3, 2.5, "iron"),
+        box("bar_s", 3, 2, 13.5, 13, 3, 14.5, "iron"),
+        box("bar_w", 1.5, 2, 3, 2.5, 3, 13, "iron"),
+        box("bar_e", 13.5, 2, 3, 14.5, 3, 13, "iron"),
+        box("rail_n", 3, 8, 1.5, 13, 9, 2.5, "iron"),
+        box("rail_s", 3, 8, 13.5, 13, 9, 14.5, "iron"),
+        box("rail_w", 1.5, 8, 3, 2.5, 9, 13, "iron"),
+        box("rail_e", 13.5, 8, 3, 14.5, 9, 13, "iron"),
+        box("belly", 3.5, 2, 3.5, 12.5, 8, 12.5, "clay"),
+        box("wall_n", 2.5, 8, 2.5, 13.5, 13.5, 3.5, "clay"),
+        box("wall_s", 2.5, 8, 12.5, 13.5, 13.5, 13.5, "clay"),
+        box("wall_w", 2.5, 8, 3.5, 3.5, 13.5, 12.5, "clay"),
+        box("wall_e", 12.5, 8, 3.5, 13.5, 13.5, 12.5, "clay"),
+        box("lip_n", 2, 13.5, 2, 14, 14.5, 3.5, "clay"),
+        box("lip_s", 2, 13.5, 12.5, 14, 14.5, 14, "clay"),
+        box("lip_w", 2, 13.5, 3.5, 3.5, 14.5, 12.5, "clay"),
+        box("lip_e", 12.5, 13.5, 3.5, 14, 14.5, 12.5, "clay"),
+        # Four U-channel iron pouring troughs
+        box("spout_n_b", 6.5, 9.5, 0.5, 9.5, 10, 2.5, "iron"),
+        box("spout_n_w", 6.5, 10, 0.5, 7, 11, 2.5, "iron"),
+        box("spout_n_e", 9, 10, 0.5, 9.5, 11, 2.5, "iron"),
+        box("spout_s_b", 6.5, 9.5, 13.5, 9.5, 10, 15.5, "iron"),
+        box("spout_s_w", 6.5, 10, 13.5, 7, 11, 15.5, "iron"),
+        box("spout_s_e", 9, 10, 13.5, 9.5, 11, 15.5, "iron"),
+        box("spout_w_b", 0.5, 9.5, 6.5, 2.5, 10, 9.5, "iron"),
+        box("spout_w_n", 0.5, 10, 6.5, 2.5, 11, 7, "iron"),
+        box("spout_w_s", 0.5, 10, 9, 2.5, 11, 9.5, "iron"),
+        box("spout_e_b", 13.5, 9.5, 6.5, 15.5, 10, 9.5, "iron"),
+        box("spout_e_n", 13.5, 10, 6.5, 15.5, 11, 7, "iron"),
+        box("spout_e_s", 13.5, 10, 9, 15.5, 11, 9.5, "iron"),
+    ]
+    return Group("frame", (8, 0, 8), frame, static=True)
 
 
 def auto_hammer_model():
-    c = [box("base", 0.5, 0, 0.5, 15.5, 3, 15.5, "stone"),
-         box("trough_floor", 3, 3, 3, 13, 3.5, 13, "dark"),
-         box("trough_n", 3, 3.5, 2.5, 13, 5, 3.5, "stone"), box("trough_s", 3, 3.5, 12.5, 13, 5, 13.5, "stone"),
-         box("trough_w", 2.5, 3.5, 3.5, 3.5, 5, 12.5, "stone"), box("trough_e", 12.5, 3.5, 3.5, 13.5, 5, 12.5, "stone")]
-    for n, (x, z) in {"nw": (1.5, 1.5), "ne": (12.5, 1.5), "sw": (1.5, 12.5), "se": (12.5, 12.5)}.items():
-        c.append(box("post_" + n, x, 3, z, x + 2, 15, z + 2, "log", top="log_top"))
-    c += [box("beam_n", 3.5, 12, 1.5, 12.5, 15, 3.5, "wood"), box("beam_s", 3.5, 12, 12.5, 12.5, 15, 14.5, "wood"),
-          box("brace_w", 1.5, 8, 3.5, 3.5, 9.5, 12.5, "wood"), box("brace_e", 12.5, 8, 3.5, 14.5, 9.5, 12.5, "wood"),
-          box("guide_a", 4, 12, 3.5, 7, 15, 12.5, "dark"), box("guide_b", 9, 12, 3.5, 12, 15, 12.5, "dark")]
-    c += [box("clamp", 7, 9, 5, 9, 11, 11, "iron"), box("clamp_bolt_a", 7.5, 11, 5.5, 8.5, 11.5, 6.5, "brass"),
-          box("clamp_bolt_b", 7.5, 11, 9.5, 8.5, 11.5, 10.5, "brass"),
-          box("cam_a", 5, 0, 1, 7, 1, 2.5, "brass"), box("cam_b", 9, 0, 1, 11, 1, 2.5, "brass"),
-          box("hinge_n", 7, 13, 0.5, 9, 15, 1.5, "brass"), box("hinge_s", 7, 13, 14.5, 9, 15, 15.5, "brass")]
-    return Group("body", (8, 0, 8), c, static=True)
+    """Sieve-matched oak & brass-bracketed frame over stone bed, horned iron anvil, and pivoted sledgehammer."""
+    frame = []
+    for n, (fx, fz) in {"nw": (1, 1), "ne": (12.5, 1), "sw": (1, 12.5), "se": (12.5, 12.5)}.items():
+        frame.append(box("foot_" + n, fx, 0, fz, fx + 2.5, 1, fz + 2.5, "wood"))
+    frame += [
+        box("base", 1.5, 1, 1.5, 14.5, 2, 14.5, "stone"),
+        box("anvil_base", 5.5, 2, 4.5, 10.5, 3, 8.5, "iron"),
+        box("anvil_waist", 6, 3, 5, 10, 4.5, 8, "iron"),
+        box("anvil_top", 4.5, 4.5, 4, 11.5, 6, 9, "iron"),
+        box("anvil_horn", 3, 4.5, 5.5, 4.5, 5.5, 7.5, "iron"),
+    ]
+    for n, (x, z) in {"nw": (2, 2), "ne": (12.5, 2)}.items():
+        frame.append(box("bracket_b_" + n, x, 2, z, x + 1.5, 3.5, z + 1.5, "brass"))
+        frame.append(box("post_" + n, x, 3.5, z, x + 1.5, 7, z + 1.5, "log", top="log_top"))
+        frame.append(box("cap_" + n, x, 7, z, x + 1.5, 7.5, z + 1.5, "brass"))
+    for n, (x, z) in {"sw": (2, 12.5), "se": (12.5, 12.5)}.items():
+        frame.append(box("bracket_b_" + n, x, 2, z, x + 1.5, 3.5, z + 1.5, "brass"))
+        frame.append(box("post_" + n, x, 3.5, z, x + 1.5, 13, z + 1.5, "log", top="log_top"))
+        frame.append(box("bracket_t_" + n, x, 13, z, x + 1.5, 14.5, z + 1.5, "brass"))
+    frame += [
+        box("beam_s", 3.5, 13, 12.5, 12.5, 14.5, 14, "wood"),
+        box("stretcher_s", 3.5, 5.5, 13, 12.5, 7, 14, "wood"),
+        box("rail_w", 2, 2, 3.5, 3.5, 3.5, 12.5, "iron"),
+        box("rail_e", 12.5, 2, 3.5, 14, 3.5, 12.5, "iron"),
+        box("rail_n", 3.5, 2, 2, 12.5, 3.5, 3.5, "iron"),
+        box("axle", 3.5, 10.5, 12.5, 12.5, 11.5, 13.5, "iron"),
+    ]
+    arm = Group("arm", (8, 11, 13), [
+        box("handle", 7.5, 10.5, 9, 8.5, 11.5, 13.5, "wood"),
+        box("collar", 7, 10.5, 8, 9, 11.5, 9, "brass"),
+        box("counterweight", 7, 10, 13.5, 9, 12, 15, "brass"),
+        box("head", 6, 8.5, 4.5, 10, 13, 8, "iron"),
+        box("face_cap", 6.5, 8, 5, 9.5, 8.5, 7.5, "brass"),
+    ])
+    return Group("frame", (8, 0, 8), frame, [arm], static=True)
+
+
+def auto_hammer_animations():
+    A = {}
+    A["idle"] = {"length": 0, "loop": "hold", "bones": {"arm": [kf(0, rot=[12, 0, 0], mode="step")]}}
+    A["strike"] = {"length": 0.4, "loop": "once", "bones": {"arm": [
+        kf(0.0, rot=[12, 0, 0], mode="catmullrom"),
+        kf(0.10, rot=[20, 0, 0], mode="catmullrom"),
+        kf(0.18, rot=[-20, 0, 0], mode="linear"),
+        kf(0.26, rot=[6, 0, 0], mode="catmullrom"),
+        kf(0.40, rot=[12, 0, 0]),
+    ]}}
+    return A
 
 
 def powered_drive_model():
-    c = [box("base", 0, 0, 0, 16, 3, 16, "stone"), box("case", 1.5, 3, 1.5, 14.5, 11, 14.5, "iron"),
-         box("band_a", 1, 4, 1, 15, 5, 15, "brass"), box("band_b", 1, 9, 1, 15, 10, 15, "brass"),
-         box("top", 2.5, 11, 2.5, 13.5, 12, 13.5, "iron"),
-         box("strip_frame", 3, 5.5, 1, 13, 8.5, 1.5, "dark"),
-         box("coil_a", 4, 4, 14.5, 12, 6, 16, "copper"), box("coil_b", 4, 6.5, 14.5, 12, 8.5, 16, "copper"), box("coil_c", 4, 9, 14.5, 12, 11, 16, "copper"),
-         box("cam_a", 4, 12, 5, 6, 14, 11, "brass"), box("cam_b", 10, 12, 5, 12, 14, 11, "brass"),
-         box("cam_post_a", 4.5, 12, 7.5, 5.5, 14.5, 8.5, "iron"), box("cam_post_b", 10.5, 12, 7.5, 11.5, 14.5, 8.5, "iron"),
-         box("rivet_a", 1.5, 6, 0.5, 2, 6.5, 1, "brass"), box("rivet_b", 14, 6, 0.5, 14.5, 6.5, 1, "brass"),
-         box("rivet_c", 1.5, 7.5, 0.5, 2, 8, 1, "brass"), box("rivet_d", 14, 7.5, 0.5, 14.5, 8, 1, "brass")]
-    return Group("body", (8, 0, 8), c, static=True)
+    """Wrought-iron & brass motor frame with ribbed copper coils, faceted amethyst core, and charge bezel."""
+    frame = []
+    for n, (x, z, fx, fz) in {
+        "nw": (1.5, 1.5, 1, 1), "ne": (12.5, 1.5, 12.5, 1),
+        "sw": (1.5, 12.5, 1, 12.5), "se": (12.5, 12.5, 12.5, 12.5),
+    }.items():
+        frame.append(box("foot_" + n, fx, 0, fz, fx + 2.5, 1, fz + 2.5, "iron"))
+        frame.append(box("bracket_b_" + n, x, 1, z, x + 2, 2.5, z + 2, "brass"))
+        frame.append(box("pillar_" + n, x + 0.5, 2.5, z + 0.5, x + 1.5, 10.5, z + 1.5, "iron"))
+        frame.append(box("bracket_t_" + n, x, 10.5, z, x + 2, 12.5, z + 2, "brass"))
+    frame += [
+        box("base_c", 3.5, 0.5, 1.5, 12.5, 2, 14.5, "iron"),
+        box("base_w", 1.5, 0.5, 3.5, 3.5, 2, 12.5, "iron"),
+        box("base_e", 12.5, 0.5, 3.5, 14.5, 2, 12.5, "iron"),
+        box("top_n", 3.5, 10.5, 1.5, 12.5, 12, 3.5, "iron"),
+        box("top_s", 3.5, 10.5, 12.5, 12.5, 12, 14.5, "iron"),
+        box("top_w", 1.5, 10.5, 3.5, 3.5, 12, 12.5, "iron"),
+        box("top_e", 12.5, 10.5, 3.5, 14.5, 12, 12.5, "iron"),
+        box("bridge", 3.5, 10.5, 7, 12.5, 12, 9, "iron"),
+        box("core_w", 2, 2.5, 7.5, 3, 10.5, 8.5, "iron"),
+        box("core_e", 13, 2.5, 7.5, 14, 10.5, 8.5, "iron"),
+        box("coil_w1", 1.5, 3, 6.5, 3.5, 4.5, 9.5, "copper"),
+        box("coil_w2", 1.5, 5.5, 6.5, 3.5, 7, 9.5, "copper"),
+        box("coil_w3", 1.5, 8, 6.5, 3.5, 9.5, 9.5, "copper"),
+        box("coil_e1", 12.5, 3, 6.5, 14.5, 4.5, 9.5, "copper"),
+        box("coil_e2", 12.5, 5.5, 6.5, 14.5, 7, 9.5, "copper"),
+        box("coil_e3", 12.5, 8, 6.5, 14.5, 9.5, 9.5, "copper"),
+        box("pedestal", 6.5, 1.5, 6.5, 9.5, 3, 9.5, "brass"),
+        box("collector", 6.5, 9.5, 6.5, 9.5, 10.5, 9.5, "brass"),
+    ]
+    crystal = Group("crystal", (8, 6.25, 8), [
+        box("spire", 7, 3.5, 7, 9, 9, 9, "amethyst"),
+        box("shard_w", 5.5, 4.5, 7.5, 7, 7.5, 8.5, "amethyst"),
+        box("shard_e", 9, 4.5, 7.5, 10.5, 7.5, 8.5, "amethyst"),
+    ])
+    rotor = Group("rotor", (8, 13, 8), [
+        box("collar", 6.5, 12.5, 6.5, 9.5, 14, 9.5, "brass"),
+        box("spindle", 7.5, 14, 7.5, 8.5, 16, 8.5, "brass"),
+    ])
+    return Group("frame", (8, 0, 8), frame, [crystal, rotor], static=True)
+
+
+def powered_drive_animations():
+    return {
+        "idle": {"length": 0, "loop": "hold", "bones": {}},
+        "hum": {"length": 2.0, "loop": "loop", "bones": {
+            "crystal": [kf(0, pos=[0, -0.25, 0], rot=[0, 0, 0], mode="linear"),
+                        kf(1.0, pos=[0, 0.35, 0], rot=[0, 180, 0], mode="linear"),
+                        kf(2.0, pos=[0, -0.25, 0], rot=[0, 360, 0])],
+            "rotor": [kf(0, pos=[0, 0, 0], mode="catmullrom"),
+                      kf(0.5, pos=[0, 0.45, 0], mode="catmullrom"),
+                      kf(1.0, pos=[0, 0, 0], mode="catmullrom"),
+                      kf(1.5, pos=[0, 0.45, 0], mode="catmullrom"),
+                      kf(2.0, pos=[0, 0, 0])],
+        }},
+    }
 
 
 def strip_segments():
     """Five amethyst segments of the powered drive's charge strip, as separate parts so the blockstate can show 0 to 5."""
-    return [box(f"charge_{i + 1}", 3.5 + i * 2, 6, 0.5, 5 + i * 2, 8, 1, "amethyst") for i in range(5)]
+    return [box(f"charge_{i + 1}", 3.5 + i * 2, 1, 1, 5 + i * 2, 2, 1.5, "amethyst") for i in range(5)]
 
 
 def casting_tray_model():
-    c = [box("foot_nw", 1, 0, 1, 3, 1, 3, "brick"), box("foot_ne", 13, 0, 1, 15, 1, 3, "brick"),
-         box("foot_sw", 1, 0, 13, 3, 1, 15, "brick"), box("foot_se", 13, 0, 13, 15, 1, 15, "brick"),
-         box("floor", 1, 1, 1, 15, 2, 15, "clay"),
-         box("wall_n_a", 1, 2, 1, 6, 5, 2.5, "clay"), box("wall_n_b", 10, 2, 1, 15, 5, 2.5, "clay"),
-         box("wall_s", 1, 2, 13.5, 15, 5, 15, "clay"), box("wall_w", 1, 2, 2.5, 2.5, 5, 13.5, "clay"),
-         box("wall_e", 13.5, 2, 2.5, 15, 5, 13.5, "clay"),
-         box("lip_n_a", 1, 5, 1, 6, 6, 2.5, "brick"), box("lip_n_b", 10, 5, 1, 15, 6, 2.5, "brick"),
-         box("lip_s", 1, 5, 13.5, 15, 6, 15, "brick"), box("lip_w", 1, 5, 2.5, 2.5, 6, 13.5, "brick"), box("lip_e", 13.5, 5, 2.5, 15, 6, 13.5, "brick"),
-         box("ingot_a", 4, 2, 5, 12, 2.5, 11, "dark"), box("fed_notch", 6, 2, 0.5, 10, 3, 1, "iron")]
-    return Group("body", (8, 0, 8), c, [Group("inner", (8, 2.5, 8))], static=True)
+    """Sculpted smooth stone casting basin on iron corner feet with brass corner clips and unbroken rim."""
+    frame = [
+        box("subfloor", 2, 0.5, 2, 14, 1.5, 14, "stone"),
+        box("floor", 1.5, 1.5, 1.5, 14.5, 2, 14.5, "stone"),
+        box("wall_n", 1.5, 2, 1.5, 14.5, 4.5, 3, "stone"),
+        box("wall_s", 1.5, 2, 13, 14.5, 4.5, 14.5, "stone"),
+        box("wall_w", 1.5, 2, 3, 3, 4.5, 13, "stone"),
+        box("wall_e", 13, 2, 3, 14.5, 4.5, 13, "stone"),
+    ]
+    for n, (x, z, cx, cz) in {
+        "nw": (1.5, 1.5, 1, 1), "ne": (13, 1.5, 14.5, 1),
+        "sw": (1.5, 13, 1, 14.5), "se": (13, 13, 14.5, 14.5),
+    }.items():
+        frame.append(box("foot_" + n, x, 0, z, x + 1.5, 0.5, z + 1.5, "iron"))
+        frame.append(box("clip_" + n + "_a", cx, 2, z, cx + 0.5, 3.5, z + 1.5, "brass"))
+        frame.append(box("clip_" + n + "_b", x, 2, cz, x + 1.5, 3.5, cz + 0.5, "brass"))
+    return Group("frame", (8, 0, 8), frame, static=True)
 
 
 def windup_drive_model():
-    c = [box("base", 0, 0, 0, 16, 3, 16, "stone"), box("case", 1.5, 3, 1.5, 14.5, 11, 14.5, "wood"),
-         box("band_a", 1, 4, 1, 15, 5, 15, "brass"), box("band_b", 1, 9, 1, 15, 10, 15, "brass"),
-         box("top", 2.5, 11, 2.5, 13.5, 12, 13.5, "wood"),
-         box("plate", 4, 5.5, 0.5, 12, 9.5, 1.5, "brass"), box("dial", 6.5, 6.5, 0, 9.5, 8.5, 0.5, "dark"),
-         box("cam_a", 4, 12, 5, 6, 14, 11, "brass"), box("cam_b", 10, 12, 5, 12, 14, 11, "brass"),
-         box("cam_post_a", 4.5, 12, 7.5, 5.5, 14.5, 8.5, "iron"), box("cam_post_b", 10.5, 12, 7.5, 11.5, 14.5, 8.5, "iron"),
-         box("rivet_a", 4.5, 6, 0, 5, 6.5, 0.5, "brass"), box("rivet_b", 11, 6, 0, 11.5, 6.5, 0.5, "brass")]
-    return Group("body", (8, 0, 8), c, static=True)
+    """Sieve-matched oak & brass clockwork stand with toothed brass gear, butterfly windup key, and spindle."""
+    frame = []
+    for n, (x, z, fx, fz) in {
+        "nw": (1.5, 1.5, 1, 1), "ne": (12.5, 1.5, 12.5, 1),
+        "sw": (1.5, 12.5, 1, 12.5), "se": (12.5, 12.5, 12.5, 12.5),
+    }.items():
+        frame.append(box("foot_" + n, fx, 0, fz, fx + 2.5, 1, fz + 2.5, "wood"))
+        frame.append(box("bracket_b_" + n, x, 1, z, x + 2, 2.5, z + 2, "brass"))
+        frame.append(box("post_" + n, x + 0.5, 2.5, z + 0.5, x + 1.5, 10.5, z + 1.5, "log", top="log_top"))
+        frame.append(box("bracket_t_" + n, x, 10.5, z, x + 2, 12.5, z + 2, "brass"))
+    frame += [
+        box("bot_n", 3.5, 1, 1.5, 12.5, 2.5, 3, "wood"),
+        box("bot_s", 3.5, 1, 13, 12.5, 2.5, 14.5, "wood"),
+        box("bot_w", 1.5, 1, 3.5, 3, 2.5, 12.5, "wood"),
+        box("bot_e", 13, 1, 3.5, 14.5, 2.5, 12.5, "wood"),
+        box("top_n", 3.5, 10.5, 1.5, 12.5, 12, 3, "wood"),
+        box("top_s", 3.5, 10.5, 13, 12.5, 12, 14.5, "wood"),
+        box("top_w", 1.5, 10.5, 3.5, 3, 12, 12.5, "wood"),
+        box("top_e", 13, 10.5, 3.5, 14.5, 12, 12.5, "wood"),
+        box("bridge", 3.5, 10.5, 7, 12.5, 12, 9, "wood"),
+    ]
+    gear = Group("gear", (8, 6.5, 8), [
+        box("axle", 3, 6, 7.5, 13.5, 7, 8.5, "iron"),
+        box("boss", 6.5, 5.5, 7, 9.5, 7.5, 9, "brass"),
+        box("spoke_v", 7.5, 3.5, 7.5, 8.5, 9.5, 8.5, "brass"),
+        box("spoke_h", 7.5, 6, 5, 8.5, 7, 11, "brass"),
+        box("rim_top", 7, 9, 5.5, 9, 10, 10.5, "brass"),
+        box("rim_bot", 7, 3, 5.5, 9, 4, 10.5, "brass"),
+        box("rim_f", 7, 4, 4.5, 9, 9, 5.5, "brass"),
+        box("rim_b", 7, 4, 10.5, 9, 9, 11.5, "brass"),
+        box("tooth_n", 7.5, 6, 4, 8.5, 7, 4.5, "brass"),
+        box("tooth_s", 7.5, 6, 11.5, 8.5, 7, 12, "brass"),
+        box("tooth_t", 7.5, 10, 7.5, 8.5, 10.5, 8.5, "brass"),
+        box("tooth_b", 7.5, 2.5, 7.5, 8.5, 3, 8.5, "brass"),
+    ])
+    crank = Group("crank", (14, 6.5, 8), [
+        box("crank_hub", 13.5, 6, 7.5, 15, 7, 8.5, "iron"),
+        box("bow_top", 15, 8, 6, 16, 9, 10, "brass"),
+        box("bow_bot", 15, 4, 6, 16, 5, 10, "brass"),
+        box("bow_n", 15, 5, 6, 16, 8, 7, "brass"),
+        box("bow_s", 15, 5, 9, 16, 8, 10, "brass"),
+    ])
+    cam = Group("cam", (8, 13, 8), [
+        box("collar", 6.5, 12.5, 6.5, 9.5, 14, 9.5, "brass"),
+        box("spindle", 7.5, 14, 7.5, 8.5, 16, 8.5, "brass"),
+    ])
+    return Group("frame", (8, 0, 8), frame, [gear, crank, cam], static=True)
+
+
+def windup_drive_animations():
+    return {
+        "idle": {"length": 0, "loop": "hold", "bones": {}},
+        "wind": {"length": 1.0, "loop": "loop", "bones": {
+            "gear": [kf(0, rot=[0, 0, 0], mode="linear"), kf(1.0, rot=[360, 0, 0])],
+            "crank": [kf(0, rot=[0, 0, 0], mode="linear"), kf(1.0, rot=[360, 0, 0])],
+            "cam": [kf(0, pos=[0, 0, 0], mode="catmullrom"), kf(0.25, pos=[0, 0.45, 0], mode="catmullrom"),
+                    kf(0.5, pos=[0, 0, 0], mode="catmullrom"), kf(0.75, pos=[0, 0.45, 0], mode="catmullrom"), kf(1.0, pos=[0, 0, 0])],
+        }},
+    }
 
 
 def furnace_drive_model():
-    c = [box("base", 0, 0, 0, 16, 3, 16, "stone"), box("firebox", 1.5, 3, 1.5, 14.5, 11, 14.5, "iron"),
-         box("band_a", 1, 4, 1, 15, 5, 15, "brass"), box("band_b", 1, 9, 1, 15, 10, 15, "brass"),
-         box("door_frame", 4, 4.5, 0.5, 12, 9.5, 1.5, "dark"), box("grate_a", 5, 5, 0, 6, 9, 0.5, "iron"), box("grate_b", 7.5, 5, 0, 8.5, 9, 0.5, "iron"),
-         box("grate_c", 10, 5, 0, 11, 9, 0.5, "iron"), box("hinge_a", 3.5, 5, 0, 4, 6, 0.5, "brass"), box("hinge_b", 3.5, 8, 0, 4, 9, 0.5, "brass"),
-         box("top", 2.5, 11, 2.5, 13.5, 12, 13.5, "iron"),
-         box("chimney", 11, 12, 11, 14, 16, 14, "brick"), box("chimney_rim", 10.5, 15, 10.5, 14.5, 16, 14.5, "iron"),
-         box("cam_a", 3, 12, 4, 5, 14, 10, "brass"), box("cam_b", 7, 12, 4, 9, 14, 10, "brass"),
-         box("cam_post_a", 3.5, 12, 6.5, 4.5, 14.5, 7.5, "iron"), box("cam_post_b", 7.5, 12, 6.5, 8.5, 14.5, 7.5, "iron")]
-    return Group("body", (8, 0, 8), c, static=True)
+    """Carved stone & oak-bracketed firebox drive with iron grate, glowing embers, and flat top spindle."""
+    frame = []
+    for n, (x, z, fx, fz) in {
+        "nw": (1.5, 1.5, 1, 1), "ne": (13, 1.5, 12.5, 1),
+        "sw": (1.5, 13, 1, 12.5), "se": (13, 13, 12.5, 12.5),
+    }.items():
+        frame.append(box("foot_" + n, fx, 0, fz, fx + 2.5, 1, fz + 2.5, "wood"))
+        frame.append(box("bracket_b_" + n, x, 1, z, x + 1.5, 2.5, z + 1.5, "brass"))
+        frame.append(box("post_" + n, x, 2.5, z, x + 1.5, 10, z + 1.5, "log", top="log_top"))
+        frame.append(box("bracket_t_" + n, x, 10, z, x + 1.5, 12, z + 1.5, "brass"))
+    frame += [
+        box("base_c", 3, 1, 1.5, 13, 2, 14.5, "stone"),
+        box("base_w", 1.5, 1, 3, 3, 2, 13, "stone"),
+        box("base_e", 13, 1, 3, 14.5, 2, 13, "stone"),
+        box("wall_w", 1.5, 2, 3, 3, 10, 13, "stone"),
+        box("wall_e", 13, 2, 3, 14.5, 10, 13, "stone"),
+        box("wall_b", 3, 2, 12, 13, 10, 14.5, "stone"),
+        box("lintel_f", 3, 8.5, 1.5, 13, 10, 3, "stone"),
+        box("top_c", 3, 10, 1.5, 13, 12, 14.5, "stone"),
+        box("top_w", 1.5, 10, 3, 3, 12, 13, "stone"),
+        box("top_e", 13, 10, 3, 14.5, 12, 13, "stone"),
+        box("band_w", 1, 5.5, 4, 1.5, 7, 12, "iron"),
+        box("band_e", 14.5, 5.5, 4, 15, 7, 12, "iron"),
+        box("sill_f", 3.5, 1.5, 1, 12.5, 2.5, 2, "iron"),
+        box("arch_f", 3.5, 8, 1, 12.5, 9, 2, "iron"),
+        box("jamb_w", 3.5, 2.5, 1.5, 4.5, 8, 2.5, "iron"),
+        box("jamb_e", 11.5, 2.5, 1.5, 12.5, 8, 2.5, "iron"),
+        box("wall_in", 4, 2, 3.5, 12, 8, 4.5, "iron"),
+        box("grate_a", 5.5, 2.5, 1.5, 6.5, 8, 2, "iron"),
+        box("grate_b", 7.5, 2.5, 1.5, 8.5, 8, 2, "iron"),
+        box("grate_c", 9.5, 2.5, 1.5, 10.5, 8, 2, "iron"),
+        box("housing", 6.5, 12, 6.5, 9.5, 12.5, 9.5, "iron"),
+    ]
+    ember = Group("ember", (8, 5, 2.75), [
+        box("ember_bed", 4.5, 2.5, 2, 11.5, 8, 3.5, "ember"),
+    ])
+    cam = Group("cam", (8, 13, 8), [
+        box("collar", 6.5, 12.5, 6.5, 9.5, 14, 9.5, "brass"),
+        box("neck", 7, 14, 7, 9, 14.5, 9, "iron"),
+        box("spindle", 7.5, 14.5, 7.5, 8.5, 16, 8.5, "brass"),
+    ])
+    damper = Group("damper", (8, 12, 8))
+    return Group("frame", (8, 0, 8), frame, [ember, cam, damper], static=True)
+
+
+def furnace_drive_animations():
+    return {
+        "idle": {"length": 0, "loop": "hold", "bones": {}},
+        "burn": {"length": 0.6, "loop": "loop", "bones": {
+            "ember": [kf(0, scale=[1, 0.9, 1], mode="catmullrom"),
+                      kf(0.3, scale=[1.04, 1.05, 1.04], mode="catmullrom"),
+                      kf(0.6, scale=[1, 0.9, 1])],
+            "cam": [kf(0, pos=[0, 0, 0], mode="catmullrom"), kf(0.15, pos=[0, 0.5, 0], mode="catmullrom"),
+                    kf(0.3, pos=[0, 0, 0], mode="catmullrom"), kf(0.45, pos=[0, 0.5, 0], mode="catmullrom"),
+                    kf(0.6, pos=[0, 0, 0])],
+        }},
+    }
 
 
 def crystal_model():
@@ -455,11 +679,11 @@ def main():
         "wooden_barrel": (barrel_model(), (), None),
         "clay_barrel": (clay_barrel_model(), (), None),
         "crucible": (crucible_model(), (), None),
-        "auto_hammer": (auto_hammer_model(), (), None),
-        "powered_drive": (powered_drive_model(), strip_segments(), None),
+        "auto_hammer": (auto_hammer_model(), (), auto_hammer_animations()),
+        "powered_drive": (powered_drive_model(), strip_segments(), powered_drive_animations()),
         "casting_tray": (casting_tray_model(), (), None),
-        "windup_drive": (windup_drive_model(), (), None),
-        "furnace_drive": (furnace_drive_model(), (), None),
+        "windup_drive": (windup_drive_model(), (), windup_drive_animations()),
+        "furnace_drive": (furnace_drive_model(), (), furnace_drive_animations()),
         "crystal": (crystal_model(), (), None),
     }
     for name, (root, extra, anims) in models.items():

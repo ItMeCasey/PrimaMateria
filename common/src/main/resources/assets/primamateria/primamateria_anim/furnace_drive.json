@@ -1,0 +1,410 @@
+{
+  "format": 1,
+  "name": "furnace_drive",
+  "textures": {
+    "workshop_ember": "primamateria:block/workshop_ember",
+    "workshop_brass": "primamateria:block/workshop_brass",
+    "workshop_iron": "primamateria:block/workshop_iron"
+  },
+  "bones": [
+    {
+      "name": "frame",
+      "parent": "",
+      "pivot": [
+        8,
+        0,
+        8
+      ],
+      "cubes": []
+    },
+    {
+      "name": "ember",
+      "parent": "frame",
+      "pivot": [
+        8,
+        5,
+        2.75
+      ],
+      "cubes": [
+        {
+          "from": [
+            4.5,
+            2.5,
+            2
+          ],
+          "to": [
+            11.5,
+            8,
+            3.5
+          ],
+          "texture": "workshop_ember",
+          "uv": {
+            "north": [
+              4.5,
+              8,
+              11.5,
+              13.5
+            ],
+            "east": [
+              12.5,
+              8,
+              14,
+              13.5
+            ],
+            "south": [
+              4.5,
+              8,
+              11.5,
+              13.5
+            ],
+            "west": [
+              2,
+              8,
+              3.5,
+              13.5
+            ],
+            "up": [
+              4.5,
+              2,
+              11.5,
+              3.5
+            ],
+            "down": [
+              4.5,
+              12.5,
+              11.5,
+              14
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cam",
+      "parent": "frame",
+      "pivot": [
+        8,
+        13,
+        8
+      ],
+      "cubes": [
+        {
+          "from": [
+            6.5,
+            12.5,
+            6.5
+          ],
+          "to": [
+            9.5,
+            14,
+            9.5
+          ],
+          "texture": "workshop_brass",
+          "uv": {
+            "north": [
+              6.5,
+              2,
+              9.5,
+              3.5
+            ],
+            "east": [
+              6.5,
+              2,
+              9.5,
+              3.5
+            ],
+            "south": [
+              6.5,
+              2,
+              9.5,
+              3.5
+            ],
+            "west": [
+              6.5,
+              2,
+              9.5,
+              3.5
+            ],
+            "up": [
+              6.5,
+              6.5,
+              9.5,
+              9.5
+            ],
+            "down": [
+              6.5,
+              6.5,
+              9.5,
+              9.5
+            ]
+          }
+        },
+        {
+          "from": [
+            7,
+            14,
+            7
+          ],
+          "to": [
+            9,
+            14.5,
+            9
+          ],
+          "texture": "workshop_iron",
+          "uv": {
+            "north": [
+              7,
+              1.5,
+              9,
+              2
+            ],
+            "east": [
+              7,
+              1.5,
+              9,
+              2
+            ],
+            "south": [
+              7,
+              1.5,
+              9,
+              2
+            ],
+            "west": [
+              7,
+              1.5,
+              9,
+              2
+            ],
+            "up": [
+              7,
+              7,
+              9,
+              9
+            ],
+            "down": [
+              7,
+              7,
+              9,
+              9
+            ]
+          }
+        },
+        {
+          "from": [
+            7.5,
+            14.5,
+            7.5
+          ],
+          "to": [
+            8.5,
+            16,
+            8.5
+          ],
+          "texture": "workshop_brass",
+          "uv": {
+            "north": [
+              7.5,
+              0,
+              8.5,
+              1.5
+            ],
+            "east": [
+              7.5,
+              0,
+              8.5,
+              1.5
+            ],
+            "south": [
+              7.5,
+              0,
+              8.5,
+              1.5
+            ],
+            "west": [
+              7.5,
+              0,
+              8.5,
+              1.5
+            ],
+            "up": [
+              7.5,
+              7.5,
+              8.5,
+              8.5
+            ],
+            "down": [
+              7.5,
+              7.5,
+              8.5,
+              8.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "damper",
+      "parent": "frame",
+      "pivot": [
+        8,
+        12,
+        8
+      ],
+      "cubes": []
+    }
+  ],
+  "clips": {
+    "idle": {
+      "length": 0,
+      "loop": "hold",
+      "bones": {}
+    },
+    "burn": {
+      "length": 0.6,
+      "loop": "loop",
+      "bones": {
+        "ember": {
+          "scale": [
+            [
+              {
+                "t": 0.0,
+                "v": 1.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.3,
+                "v": 1.04,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.6,
+                "v": 1.0,
+                "i": "linear"
+              }
+            ],
+            [
+              {
+                "t": 0.0,
+                "v": 0.9,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.3,
+                "v": 1.05,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.6,
+                "v": 0.9,
+                "i": "linear"
+              }
+            ],
+            [
+              {
+                "t": 0.0,
+                "v": 1.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.3,
+                "v": 1.04,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.6,
+                "v": 1.0,
+                "i": "linear"
+              }
+            ]
+          ]
+        },
+        "cam": {
+          "position": [
+            [
+              {
+                "t": 0.0,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.15,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.3,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.45,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.6,
+                "v": 0.0,
+                "i": "linear"
+              }
+            ],
+            [
+              {
+                "t": 0.0,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.15,
+                "v": 0.5,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.3,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.45,
+                "v": 0.5,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.6,
+                "v": 0.0,
+                "i": "linear"
+              }
+            ],
+            [
+              {
+                "t": 0.0,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.15,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.3,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.45,
+                "v": 0.0,
+                "i": "catmullrom"
+              },
+              {
+                "t": 0.6,
+                "v": 0.0,
+                "i": "linear"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

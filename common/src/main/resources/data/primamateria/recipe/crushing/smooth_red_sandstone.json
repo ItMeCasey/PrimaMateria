@@ -1,0 +1,10 @@
+{
+  "type": "primamateria:crushing",
+  "input": "minecraft:smooth_red_sandstone",
+  "results": [
+    {
+      "item": "minecraft:red_sand",
+      "count": 2
+    }
+  ]
+}

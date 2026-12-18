@@ -193,6 +193,9 @@ class CrucibleTest {
     @Test
     void aTrayFillsCoolsAndHoldsItsCastUntilTaken() {
         TrayState t = new TrayState();
+        assertFalse(t.canAccept(), "tray without pattern refuses pour");
+        assertFalse(t.fill("primamateria:molten_iron", "minecraft:iron_ingot", 1, 60));
+        t.setPattern("primamateria:ingot_pattern");
         assertTrue(t.canAccept());
         assertTrue(t.fill("primamateria:molten_iron", "minecraft:iron_ingot", 1, 60));
         assertFalse(t.canAccept());
@@ -212,21 +215,24 @@ class CrucibleTest {
         assertNull(t.tick());
         assertEquals(1, t.takeCount());
         assertEquals("minecraft:iron_ingot", t.takeResult());
-        assertTrue(t.canAccept());
+        assertTrue(t.canAccept(), "pattern remains fitted after taking result");
+        assertEquals("primamateria:ingot_pattern", t.pattern());
         assertNull(t.takeResult());
     }
 
     @Test
     void aTraySavesAndRestores() {
         TrayState a = new TrayState();
+        a.setPattern("primamateria:ingot_pattern");
         a.fill("primamateria:molten_gold", "minecraft:gold_ingot", 10, 60);
         for (int i = 0; i < 25; i++) {
             a.tick();
         }
         TrayState b = new TrayState();
-        b.restore(a.stage().ordinal(), a.fluid(), a.result(), a.count(), a.cool(), a.ticks());
+        b.restore(a.stage().ordinal(), a.fluid(), a.result(), a.count(), a.cool(), a.ticks(), a.pattern());
         assertEquals(a.stage(), b.stage());
         assertEquals(a.progress(), b.progress());
+        assertEquals(a.pattern(), b.pattern());
         for (int i = 0; i < 100; i++) {
             a.tick();
             b.tick();
@@ -234,8 +240,10 @@ class CrucibleTest {
         assertTrue(a.done() && b.done());
         assertEquals(10, b.takeCount());
         TrayState bad = new TrayState();
-        bad.restore(99, "", "", 0, 0, 0);
+        bad.restore(99, "", "", 0, 0, 0, "primamateria:ingot_pattern");
         assertTrue(bad.canAccept());
+        bad.restore(99, "", "", 0, 0, 0, "");
+        assertFalse(bad.canAccept());
     }
 
     @Test
