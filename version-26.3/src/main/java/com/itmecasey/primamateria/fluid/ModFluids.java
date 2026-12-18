@@ -42,6 +42,7 @@ public final class ModFluids {
     private static final String[] FACTORIES = {
             "com.itmecasey.primamateria.neoforge.NeoForgeFluids",
             "com.itmecasey.primamateria.forge.ForgeFluids",
+            "com.itmecasey.primamateria.fabric.FabricFluids",
     };
 
     private static final Map<String, Fluid> SOURCES = new LinkedHashMap<>();

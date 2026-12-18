@@ -30,7 +30,7 @@ public final class ModAnim {
     public static void registerAll() {
         for (String name : Ids.PARTICLES) {
             BarelyCoreRegistrations.register(Ids.MODID, Registries.PARTICLE_TYPE, name, key -> {
-                SimpleParticleType particle = new SimpleParticleType(false);
+                SimpleParticleType particle = new SimpleParticleType(false) {};
                 PARTICLES.put(name, particle);
                 return particle;
             });

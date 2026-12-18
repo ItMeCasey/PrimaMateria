@@ -26,6 +26,7 @@ LEVEL_TYPE = os.environ.get("PRIMA_LEVEL_TYPE", "minecraft:flat")
 VOID_MODE = LEVEL_TYPE != "minecraft:flat"
 PORTS = {
     "neoforge-26.2": PORT_BASE, "forge-26.2": PORT_BASE + 1, "neoforge-26.3": PORT_BASE + 2, "forge-26.3": PORT_BASE + 3,
+    "neoforge-26.1.2": 8680, "forge-26.1.2": 8681, "neoforge-26.4": 8682, "forge-26.4": 8683, "fabric-26.3": 8684,
 }
 TIMEOUT = 900
 SLOT = (__import__("os").path.expanduser("~").replace("\\", "/") + '/.claude/tools/gradle-slot.sh')
@@ -119,7 +120,7 @@ def check(layer):
     t.join(timeout=5)
     out = "\n".join(log)
     (run / "server_check.log").write_text(out, encoding="utf-8")
-    mod_seen = bool(re.search(r"mod:primamateria|\(primamateria\)|Loading mod primamateria|\[PrimaMateria/\]", out))
+    mod_seen = bool(re.search(r"mod:primamateria|\(primamateria\)|Loading mod primamateria|\[PrimaMateria/\]|-\s+primamateria\s|\(PrimaMateria\)", out))
     errors = [l for l in log if ERROR_WORDS.search(l) or OWN_ERROR.search(l)]
     if not done:
         return f"SERVER FAIL {layer}: server never reported Done (see {run / 'server_check.log'})"

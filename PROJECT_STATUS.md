@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-18
-Summary: Prima Materia migrated onto Barely Core, updated with simplified animated rustic-industrial workshop models, tight bounding boxes, Barely Core fluid level overlays, zero-warning mod icons, localized configs, ElevenLabs sifting SFX, Dust/Crushed Netherrack/Crushed End Stone rename & textures, Ex Deorum recipe & compat parity, extensible Casting Tray patterns (Ingot & Nugget), and full 15-family ModJS/KubeJS runtime scripting support.
+Summary: Prima Materia migrated onto Barely Core and ported across 7 verified builds (NeoForge/Forge 26.1.2, 26.2, 26.3 and Fabric 26.3), with redesigned workshop models, tight bounding boxes, Barely Core fluid level overlays, localized configs, ElevenLabs sifting SFX, Ex Deorum recipe & compat parity, extensible Casting Tray patterns, and full 15-family ModJS/KubeJS runtime support.
 Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banana 3 image generation (sprites & block textures)
 
 ## Design
@@ -13,7 +13,9 @@ Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banan
 - [x] Open design questions decided with the recommended defaults while Casey slept (docs/DESIGN.md section 16, docs/DECISIONS_OVERNIGHT.md); Casey can reverse any of them (w:1)
 
 ## Foundation
-- [x] Four Gradle modules (forge and neoforge for 26.2 and 26.3) with shared common/ and version-26.x folders (w:4)
+- [x] Seven verified Gradle modules (neoforge/forge 26.1.2, 26.2, 26.3 and fabric 26.3) with shared common/ and version-26.x folders (w:4)
+- [ ] Deferred ports: 26.4 (NeoForge 26.4.0.19-beta lacks FluidType/BaseFlowingFluid; MC 26.4 changed fluid/sound/BlockEntity APIs), 1.20.1 & 1.21.1 (awaiting Barely Core prima-apis backport); Fabric 26.3 has no BEI/SMWTI builds yet (w:2)
+- [ ] Release hold: requires merging & publishing Barely Core prima-apis worktree to itmecasey.com/maven before pushing/tagging Prima Materia v2026.12.2 (w:2)
 - [x] Ids and ModContent with every block, item and sound registered as placeholders; placeholder models, textures, loot tables; lang file (w:3)
 - [x] Frozen interface files (view records, StateProps, ModShapes, RecipeLookup, GameEvents) (w:2)
 - [x] scripts/sync_versions.py for 26.3 (w:2)

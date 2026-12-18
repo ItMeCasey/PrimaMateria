@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "primamateria",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "icon": "primamateria.png",
+  "contact": {
+    "homepage": "https://itmecasey.com/wiki/primamateria/",
+    "sources": "https://github.com/ItMeCasey/PrimaMateria"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.itmecasey.primamateria.fabric.FabricPrimaMateria"],
+    "client": ["com.itmecasey.primamateria.fabric.FabricClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "barelycore": ">=${barelycore}"
+  },
+  "suggests": {
+    "modjs": "*",
+    "bei": "*",
+    "smwti": "*"
+  }
+}

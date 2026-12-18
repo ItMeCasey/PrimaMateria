@@ -1,0 +1,157 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+base.archivesName = "${mod_id}-forge-mc${minecraft_version}"
+version = mod_version
+group = mod_group
+
+// Mojang ships Java 25 to end users in 26.1+, so the mod targets Java 25.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+// Shared code lives in ../common (Minecraft-free logic and the config) and ../version-26.2 (everything that touches the game).
+sourceSets {
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+    main {
+        java.srcDir '../version-26.1.2/src/main/java'
+        java.srcDir '../common/src/main/java'
+        resources.srcDir '../version-26.1.2/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
+    }
+}
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir(project.findProperty('runDir') ?: 'run')
+            if (project.hasProperty('devTools')) { systemProperty 'primamateria.dev', 'true' }
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+        }
+        register('client') {
+            // -PwindowSize=1904x1041 opens the dev client at that size (the screenshot checks need the same layout every run).
+            if (project.hasProperty('windowSize')) {
+                args '--width', project.property('windowSize').split('x')[0], '--height', project.property('windowSize').split('x')[1]
+            }
+        }
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    def localBarelyCore = [
+        file('../../../BarelyCore/prima-apis/local-maven'),
+        new File(System.getProperty('user.home'), '.claude/worktrees/BarelyCore/prima-apis/local-maven'),
+    ].find { it.exists() }
+    if (localBarelyCore) {
+        maven {
+            url = localBarelyCore
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation "com.itmecasey:barelycore:26.1.2-forge-2026.12.8"
+}
+
+// Fills in mods.toml from gradle.properties.
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version: minecraft_version, forge_version: forge_version,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// Unit tests for the shared logic; they need no running game.
+dependencies {
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testImplementation "org.mozilla:rhino:1.7.15"
+    testImplementation "com.google.code.gson:gson:2.11.0"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+// BEI (Barely Enough Items) is an optional recipe viewer of ours. Only its API is compiled against, from the jar in libs;
+// the plugin class is never loaded unless BEI is installed.
+dependencies {
+    compileOnly files('libs/bei-forge-26.2-2026.11.7-api.jar')
+}
+
+// Development tools (headless self test, screenshot tour) live in src/dev folders and only build with -PdevTools, so a normal
+// build and the release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir '../version-26.1.2/src/dev/java'
+    sourceSets.main.resources.srcDir '../version-26.1.2/src/dev/resources'
+    sourceSets.main.java.srcDir 'src/dev/java'
+}
+
+// -PbeiJar=<path> adds a BEI jar to the dev client (used for the recipe transfer check).
+if (project.hasProperty('beiJar')) {
+    dependencies {
+        runtimeOnly files(project.property('beiJar'))
+    }
+}
+
+// --- Optional integrations ---
+// Compile-only access to the optional mods and, with -Pviewers=<names>, dev-client runtime access. Nothing here ships: the
+// release jar holds only our classes, and every integration loads only when the other mod is installed. Names: smwti, bei, modjs.
+// -Pviewers=bei,smwti,modjs adds those mods to a dev run (modjs for the script bridge check).
+repositories {
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey mirror'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'curse.maven' }
+        }
+    }
+    maven {
+        name = 'Cursemaven (fallback)'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+def viewerFiles = [smwti: 'smwti-1781438:9602385', bei: 'bei-1783910:9602394', modjs: 'modjs-1783874:9599424']
+dependencies {
+    compileOnly "curse.maven:${viewerFiles.smwti}"
+}
+if (project.hasProperty('viewers')) {
+    dependencies {
+        project.property('viewers').split(',').each { name -> runtimeOnly "curse.maven:${viewerFiles[name.trim()]}" }
+    }
+}

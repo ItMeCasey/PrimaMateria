@@ -25,7 +25,8 @@ public final class LookupSync {
 
     /** Server side: whether this player's client runs in another JVM and so needs the lookup sent. */
     public static boolean needsSync(ServerPlayer player) {
-        return !player.connection.getConnection().isMemoryConnection();
+        net.minecraft.server.MinecraftServer server = player.level().getServer();
+        return server != null && !server.isSingleplayerOwner(player.nameAndId());
     }
 
     /** Server side: cuts the current lookup into frames and hands each to {@code send}. Returns the number of frames. */

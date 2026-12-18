@@ -1,0 +1,103 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+}
+
+base.archivesName = "${mod_id}-fabric-mc${minecraft_version}"
+version = mod_version
+group = mod_group
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26.3/src/main/java'
+        java.exclude 'com/itmecasey/primamateria/compat/PrimaBeiPlugin.java'
+        java.exclude 'com/itmecasey/primamateria/compat/PrimaSmwtiPlugin.java'
+        resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-26.3/src/main/resources'
+        if (project.hasProperty('devTools')) {
+            java.srcDir '../version-26.3/src/dev/java'
+            java.srcDir 'src/dev/java'
+            resources.srcDir '../version-26.3/src/dev/resources'
+        }
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+}
+
+loom {
+    runs {
+        client {
+            runDir 'run'
+            if (project.hasProperty('devTools')) {
+                vmArg '-Dprimamateria.dev=true'
+            }
+        }
+        server {
+            runDir 'run'
+            programArg '--nogui'
+            if (project.hasProperty('devTools')) {
+                vmArg '-Dprimamateria.dev=true'
+            }
+        }
+    }
+}
+
+repositories {
+    def localBarelyCore = [
+        file('../../../BarelyCore/prima-apis/local-maven'),
+        new File(System.getProperty('user.home'), '.claude/worktrees/BarelyCore/prima-apis/local-maven'),
+    ].find { it.exists() }
+    if (localBarelyCore) {
+        maven {
+            url = localBarelyCore
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+    maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey Maven'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation "teamreborn:energy:5.0.0"
+    implementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mozilla:rhino:1.7.15'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+processResources {
+    var values = [version: mod_version, minecraft: minecraft_version, mod_name: mod_name, mod_license: mod_license,
+                  mod_authors: mod_authors, mod_description: mod_description, barelycore: barelycore_version]
+    inputs.properties values
+    filesMatching('fabric.mod.json') {
+        expand values
+    }
+}

@@ -124,6 +124,57 @@ def copy_loader_entries():
                 shutil.copyfile(src, dst)
 
 
+def sync_26_1_2():
+    """Copies version-26.2/src to version-26.1.2/src and patches the few 26.1.2 dev-only Minecraft API renames."""
+    dst = ROOT / "version-26.1.2" / "src"
+    for part in ("main", "dev"):
+        s = SRC / part / "java"
+        d = dst / part / "java"
+        if d.exists():
+            shutil.rmtree(d)
+        if s.exists():
+            shutil.copytree(s, d)
+    rs = SRC / "dev" / "resources"
+    rd = dst / "dev" / "resources"
+    if rd.exists():
+        shutil.rmtree(rd)
+    if rs.exists():
+        shutil.copytree(rs, rd)
+    mrs = SRC / "main" / "resources"
+    mrd = dst / "main" / "resources"
+    if mrd.exists():
+        shutil.rmtree(mrd)
+    if mrs.exists():
+        shutil.copytree(mrs, mrd)
+
+    repls = [
+        ("dev/java/com/itmecasey/primamateria/dev/FluidSelfTest.java", [
+            ("net.minecraft.world.entity.EntityTypes.PIG", "net.minecraft.world.entity.EntityType.PIG"),
+        ]),
+        ("dev/java/com/itmecasey/primamateria/dev/IntegrationTour.java", [
+            ("minecraft.gui.overlay()", "minecraft.getOverlay()"),
+            ("minecraft.gui.screen()", "minecraft.screen"),
+            ("minecraft.gui.setScreen(", "minecraft.setScreen("),
+            ("Minecraft.getInstance().gui.setScreen(", "Minecraft.getInstance().setScreen("),
+            ("minecraft.gameRenderer.mainRenderTarget()", "minecraft.getMainRenderTarget()"),
+        ]),
+        ("dev/java/com/itmecasey/primamateria/dev/ShotTour.java", [
+            ("minecraft.gui.overlay()", "minecraft.getOverlay()"),
+            ("minecraft.gui.screen()", "minecraft.screen"),
+            ("minecraft.gui.hud.getChat()", "minecraft.gui.getChat()"),
+            ("minecraft.gui.toastManager()", "minecraft.getToastManager()"),
+            ("minecraft.gameRenderer.mainRenderTarget()", "minecraft.getMainRenderTarget()"),
+        ]),
+    ]
+    for rel, pairs in repls:
+        p = dst / rel
+        text = p.read_text(encoding="utf-8")
+        for old, new in pairs:
+            text = text.replace(old, new)
+        p.write_text(text, encoding="utf-8", newline=NL)
+    print("version-26.1.2 synced from version-26.2 (3 dev files patched)")
+
+
 def main():
     copy_tree("main")
     copy_tree("dev")
@@ -132,6 +183,7 @@ def main():
     for patch in PATCHES:
         patch()
     print(f"version-26.3 synced from version-26.2 ({len(PATCHES)} patches)")
+    sync_26_1_2()
 
 
 if __name__ == "__main__":
