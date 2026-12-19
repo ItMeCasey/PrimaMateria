@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.5
+
+- Barrels: the fill overlay (compost, water, results) now extends 2 texels further on each side to fill the whole inside.
+
 ## 2026.12.4
 
 - Barrels: finished results now show as a flat texture overlay at the top (like the compost level); right-clicking a finished barrel takes its output with any item in hand, popping it out above the barrel.

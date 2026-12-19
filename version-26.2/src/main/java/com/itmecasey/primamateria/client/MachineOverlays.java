@@ -27,7 +27,7 @@ final class MachineOverlays {
     static final Identifier LAVA_SURFACE = MachineAssets.file(Ids.MODID, "block/fluid_lava_surface");
 
     private static final double RANGE = 64.0;
-    private static final double BARREL_WIDTH = 10.2 / 16.0;
+    private static final double BARREL_WIDTH = 14.0 / 16.0;
     private static final double BARREL_FLOOR = 2.0;
     private static final double BARREL_TOP = 14.5;
     private static final double CRUCIBLE_WIDTH = 9.0 / 16.0;
