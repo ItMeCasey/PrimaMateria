@@ -73,9 +73,13 @@ final class MachineOverlays {
             if (id == null) {
                 return java.util.Optional.empty();
             }
-            Identifier f = MachineAssets.file(id.getNamespace(), "item/" + id.getPath());
-            return net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(f).isPresent() && MachineAssets.frame(f) == 1F
-                    ? java.util.Optional.of(f) : java.util.Optional.empty();
+            for (String dir : new String[] {"item/", "block/"}) {
+                Identifier f = MachineAssets.file(id.getNamespace(), dir + id.getPath());
+                if (net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(f).isPresent() && MachineAssets.frame(f) == 1F) {
+                    return java.util.Optional.of(f);
+                }
+            }
+            return java.util.Optional.empty();
         }).orElse(null);
     }
 

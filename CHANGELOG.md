@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.6
+
+- Barrels: finished block results (dirt, gravel, ...) now show as a top overlay using the block texture instead of a model on the bottom.
+
 ## 2026.12.5
 
 - Barrels: the fill overlay (compost, water, results) now extends 2 texels further on each side to fill the whole inside.
