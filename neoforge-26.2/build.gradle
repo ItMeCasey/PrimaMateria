@@ -112,7 +112,7 @@ tasks.withType(Test).configureEach {
 // BEI (Barely Enough Items) is an optional recipe viewer of ours. Only its API is compiled against, from the jar in libs;
 // the plugin class is never loaded unless BEI is installed.
 dependencies {
-    compileOnly files('libs/bei-neoforge-26.2-2026.11.7-api.jar')
+    compileOnly 'com.itmecasey:bei-api:26.2-neoforge-2026.11.7'
 }
 
 // Development tools (headless self test, screenshot tour) live in src/dev folders and only build with -PdevTools, so a normal
