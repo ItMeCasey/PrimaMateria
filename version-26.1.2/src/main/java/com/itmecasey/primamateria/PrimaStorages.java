@@ -39,6 +39,11 @@ public final class PrimaStorages {
         }
 
         @Override
+        public int capacity(int index) {
+            return index == 0 ? tank.capacity(tank.fluid()) : -1;
+        }
+
+        @Override
         public BarelyCoreFluidStack getStack(int index) {
             if (index != 0 || tank.amount() <= 0) {
                 return BarelyCoreFluidStack.EMPTY;

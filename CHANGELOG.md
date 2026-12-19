@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.7
+
+- Fluid tanks (barrel, crucible, casting tray) now report their real capacity, so SMWTI and pipes show `0 / 1000 mB` for an empty barrel instead of `2147483647` (#57). Finished-result overlays use the same size and top height as the compost layer. Requires Barely Core `2026.12.15`.
+
 ## 2026.12.6
 
 - Barrels: finished block results (dirt, gravel, ...) now show as a top overlay using the block texture instead of a model on the bottom.

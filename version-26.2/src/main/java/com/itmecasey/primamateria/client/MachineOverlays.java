@@ -117,7 +117,7 @@ final class MachineOverlays {
         }
         Identifier resultTex = v == null || v.result().isEmpty() ? null : resultTexture(v.result());
         if (resultTex != null) {
-            putIfChanged(clientLevel, pos, new Spec(resultTex, (int) Math.round((BARREL_TOP - 1.0) * 100.0), BARREL_WIDTH, 0xFFFFFFFF, false));
+            putIfChanged(clientLevel, pos, new Spec(resultTex, (int) Math.round(BARREL_TOP * 100.0), BARREL_WIDTH, 0xFFFFFFFF, false));
             return;
         }
         if (v == null || v.amount() <= 0 || (v.contents() != BarrelView.Contents.FLUID && v.contents() != BarrelView.Contents.COMPOST)) {

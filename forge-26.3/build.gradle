@@ -63,7 +63,7 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-    implementation "com.itmecasey:barelycore:26.3-forge-2026.12.11"
+    implementation "com.itmecasey:barelycore:26.3-forge-2026.12.15"
 }
 
 // Fills in mods.toml from gradle.properties.

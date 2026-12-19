@@ -97,7 +97,7 @@ repositories {
 }
 
 dependencies {
-    implementation "com.itmecasey:barelycore:26.3-neoforge-2026.12.11"
+    implementation "com.itmecasey:barelycore:26.3-neoforge-2026.12.15"
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.mozilla:rhino:1.7.15"
