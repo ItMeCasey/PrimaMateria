@@ -48,16 +48,6 @@ loom {
 }
 
 repositories {
-    def localBarelyCore = [
-        file('../../../BarelyCore/prima-apis/local-maven'),
-        new File(System.getProperty('user.home'), '.claude/worktrees/BarelyCore/prima-apis/local-maven'),
-    ].find { it.exists() }
-    if (localBarelyCore) {
-        maven {
-            url = localBarelyCore
-            content { includeGroup 'com.itmecasey' }
-        }
-    }
     maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
     mavenCentral()
     def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')

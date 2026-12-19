@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.2
+
+- Migrated onto Barely Core `2026.12.11`: shared configs, synced recipe lookups, fluid level overlays, storages, fluids, UI theme, and shared tinted bucket model.
+- Added Minecraft `26.1.2` (NeoForge and Forge) and Fabric `26.3` builds.
+- Redesigned workshop machine models with tightened bounding boxes and switched to Overlays + split-PNG rendering for high FPS.
+- Expanded recipe coverage to match Ex Deorum and its compat sets; added crushed netherrack, crushed end stone, and dust.
+- Added casting tray patterns (ingot and nugget, extensible for addons), redstone and right-click crucible pouring from any side, and hopper-safe finished-output extraction.
+- Added unique sifting sounds plus global and per-machine sound toggles.
+- Expanded ModJS/KubeJS runtime scripting to all 15 recipe/data families, including custom patterns and custom fluids.
+
 ## 2026.12.1
 
 - Fixed: the game crashed at startup on Forge (26.2 and 26.3) with the released jar, which holds both loaders' code.

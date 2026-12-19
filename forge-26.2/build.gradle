@@ -50,16 +50,6 @@ repositories {
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
     mavenCentral()
-    def localBarelyCore = [
-        file('../../../BarelyCore/prima-apis/local-maven'),
-        new File(System.getProperty('user.home'), '.claude/worktrees/BarelyCore/prima-apis/local-maven'),
-    ].find { it.exists() }
-    if (localBarelyCore) {
-        maven {
-            url = localBarelyCore
-            content { includeGroup 'com.itmecasey' }
-        }
-    }
     def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
     def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
     if (imcUser && imcPass) {
@@ -73,7 +63,7 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-    implementation "com.itmecasey:barelycore:26.2-forge-2026.12.8"
+    implementation "com.itmecasey:barelycore:26.2-forge-2026.12.11"
 }
 
 // Fills in mods.toml from gradle.properties.
