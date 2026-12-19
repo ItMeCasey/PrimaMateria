@@ -27,7 +27,7 @@ final class MachineOverlays {
     static final Identifier LAVA_SURFACE = MachineAssets.file(Ids.MODID, "block/fluid_lava_surface");
 
     private static final double RANGE = 64.0;
-    private static final double BARREL_WIDTH = 10.0 / 16.0;
+    private static final double BARREL_WIDTH = 10.2 / 16.0;
     private static final double BARREL_FLOOR = 2.0;
     private static final double BARREL_TOP = 14.5;
     private static final double CRUCIBLE_WIDTH = 9.0 / 16.0;
@@ -48,6 +48,9 @@ final class MachineOverlays {
 
     static void clearCache() {
         CACHE.clear();
+        synchronized (MachineOverlays.class) {
+            RESULT_TEX.clear();
+        }
     }
 
     private static Identifier fluidOverlayTexture(String contentId) {
@@ -59,6 +62,21 @@ final class MachineOverlays {
             return tex;
         }
         return WATER_SURFACE;
+    }
+
+    private static final Map<String, java.util.Optional<Identifier>> RESULT_TEX = new HashMap<>();
+
+    /** The flat item texture of a finished result, shown as a top overlay; null when the item has none (it is then drawn as a model). */
+    static synchronized Identifier resultTexture(String itemId) {
+        return RESULT_TEX.computeIfAbsent(itemId, k -> {
+            Identifier id = Identifier.tryParse(k);
+            if (id == null) {
+                return java.util.Optional.empty();
+            }
+            Identifier f = MachineAssets.file(id.getNamespace(), "item/" + id.getPath());
+            return net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(f).isPresent() && MachineAssets.frame(f) == 1F
+                    ? java.util.Optional.of(f) : java.util.Optional.empty();
+        }).orElse(null);
     }
 
     private static void putIfChanged(ClientLevel level, BlockPos pos, Spec spec) {
@@ -93,6 +111,11 @@ final class MachineOverlays {
         if (!(level instanceof ClientLevel clientLevel)) {
             return;
         }
+        Identifier resultTex = v == null || v.result().isEmpty() ? null : resultTexture(v.result());
+        if (resultTex != null) {
+            putIfChanged(clientLevel, pos, new Spec(resultTex, (int) Math.round((BARREL_TOP - 1.0) * 100.0), BARREL_WIDTH, 0xFFFFFFFF, false));
+            return;
+        }
         if (v == null || v.amount() <= 0 || (v.contents() != BarrelView.Contents.FLUID && v.contents() != BarrelView.Contents.COMPOST)) {
             remove(level, pos);
             return;
@@ -106,8 +129,8 @@ final class MachineOverlays {
             argb = 0xFF000000 | (v.color() & 0xFFFFFF);
         } else {
             tex = fluidOverlayTexture(v.contentId());
-            boolean ownColor = tex != WATER_SURFACE;
-            int alpha = tex == LAVA_SURFACE ? 255 : (v.crystals().isEmpty() ? 215 : 140);
+            boolean ownColor = !WATER_SURFACE.equals(tex);
+            int alpha = LAVA_SURFACE.equals(tex) ? 255 : (v.crystals().isEmpty() ? 215 : 140);
             int rgb = ownColor ? 0xFFFFFF : (v.color() & 0xFFFFFF);
             argb = (alpha << 24) | rgb;
         }
@@ -131,8 +154,8 @@ final class MachineOverlays {
             argb = 0xFF000000 | (v.color() & 0xFFFFFF);
         } else {
             tex = fluidOverlayTexture(v.contentId());
-            boolean ownColor = tex != WATER_SURFACE;
-            int alpha = tex == LAVA_SURFACE ? 255 : 215;
+            boolean ownColor = !WATER_SURFACE.equals(tex);
+            int alpha = LAVA_SURFACE.equals(tex) ? 255 : 215;
             int rgb = ownColor ? 0xFFFFFF : (v.color() & 0xFFFFFF);
             argb = (alpha << 24) | rgb;
         }

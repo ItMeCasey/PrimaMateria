@@ -1,0 +1,10 @@
+{
+  "values": [
+    "primamateria:wooden_hammer",
+    "primamateria:stone_hammer",
+    "primamateria:copper_hammer",
+    "primamateria:iron_hammer",
+    "primamateria:diamond_hammer",
+    "primamateria:netherite_hammer"
+  ]
+}

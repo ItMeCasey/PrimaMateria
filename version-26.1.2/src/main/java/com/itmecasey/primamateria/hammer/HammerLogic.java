@@ -75,7 +75,8 @@ public final class HammerLogic {
         if (drops == null) {
             return false;
         }
-        level.destroyBlock(pos, false, player, 512);
+        level.levelEvent(player, 2001, pos, net.minecraft.world.level.block.Block.getId(state));
+        level.removeBlock(pos, false);
         for (Drop d : drops) {
             for (ItemStack stack : Transfer.split(d)) {
                 Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);

@@ -110,7 +110,7 @@ public final class BarrelLogic {
         };
         if (ok) {
             if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
-                level.playSound(null, be.getBlockPos(), SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.3F, 1.4F);
+                level.playSound(null, be.getBlockPos(), SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
             be.changed();
         }
@@ -179,8 +179,11 @@ public final class BarrelLogic {
         if (!(level.getBlockEntity(pos) instanceof BarrelBlockEntity be)) {
             return InteractionResult.PASS;
         }
+        if (takeResult(level, be, player)) {
+            return InteractionResult.SUCCESS;
+        }
         if (stack.isEmpty()) {
-            return takeResult(level, be, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return InteractionResult.PASS;
         }
         String itemId = Transfer.itemId(stack);
         java.util.Optional<String> carried = ItemFluids.carriedBy(stack);
@@ -198,6 +201,9 @@ public final class BarrelLogic {
             Transfer.consume(player, stack);
             return InteractionResult.SUCCESS;
         }
+        if (CompostValues.of(stack) != null) {
+            return InteractionResult.SUCCESS;
+        }
         return InteractionResult.PASS;
     }
 
@@ -208,7 +214,7 @@ public final class BarrelLogic {
             return false;
         }
         for (ItemStack stack : Transfer.split(d)) {
-            Transfer.giveBack(player, stack);
+            Transfer.spawn(level, be.getBlockPos(), stack, player);
         }
         be.changed();
         return true;

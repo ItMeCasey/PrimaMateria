@@ -46,7 +46,7 @@ public final class NeoForgePrimaMateria {
         });
         // A hammer crushes the block it breaks: HammerLogic does the work and the original break is canceled.
         // core-bypass: BarelyCoreEvents does not wrap BreakBlockEvent
-        NeoForge.EVENT_BUS.addListener((BreakBlockEvent e) -> {
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, (BreakBlockEvent e) -> {
             if (e.getPlayer() instanceof ServerPlayer player && e.getLevel() instanceof ServerLevel level
                     && HammerLogic.onBreak(player, level, e.getPos(), e.getState())) {
                 e.setCanceled(true);

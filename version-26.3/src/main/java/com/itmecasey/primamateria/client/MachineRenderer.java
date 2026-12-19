@@ -238,7 +238,9 @@ public class MachineRenderer<T extends BlockEntity & MachineViewSource> implemen
         if (!v.result().isEmpty()) {
             float bob = animate ? 0.2F * (float) Math.sin(time * 0.15) : 0F;
             float spin = animate ? (float) ((time * 2.0) % 360.0) : 0F;
-            item(c, s, v.result(), 8F, Math.max(y, floor) + 1.2F + bob, 8F, 0.7F, spin, level);
+            if (MachineOverlays.resultTexture(v.result()) == null) {
+                item(c, s, v.result(), 8F, Math.max(y, floor) + 1.2F + bob, 8F, 0.7F, spin, level);
+            }
         } else if (!v.soakItem().isEmpty()) {
             float p = v.stageProgress();
             float bob = animate ? 0.15F * (float) Math.sin(time * 0.22) : 0F;

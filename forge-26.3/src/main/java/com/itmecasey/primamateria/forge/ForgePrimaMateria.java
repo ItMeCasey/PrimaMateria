@@ -44,7 +44,7 @@ public final class ForgePrimaMateria {
         });
         AddReloadListenerEvent.BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new PrimaReload()));
         // A hammer crushes the block it breaks: HammerLogic does the work and the original break is canceled (true cancels).
-        BlockEvent.BreakEvent.BUS.addListener((BlockEvent.BreakEvent e) ->
+        BlockEvent.BreakEvent.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.LOW, (BlockEvent.BreakEvent e) ->
                 e.getPlayer() instanceof ServerPlayer player && e.getLevel() instanceof ServerLevel level
                         && HammerLogic.onBreak(player, level, e.getPos(), e.getState()));
         Dev.call("com.itmecasey.primamateria.forge.dev.ForgeDev", "install", context);

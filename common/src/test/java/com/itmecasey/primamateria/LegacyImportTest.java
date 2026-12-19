@@ -99,7 +99,7 @@ class LegacyImportTest {
         assertTrue(parsed.readable() && !parsed.corrupt());
         assertTrue(parsed.invalid().isEmpty() && parsed.unknown().isEmpty());
         for (Settings.Def d : Settings.definitions()) {
-            if (d.key().startsWith("sound.")) {
+            if (d.key().startsWith("sound.") || d.key().equals("barrel.rain_multiplier")) { // the released file still says 8; the default is now 4
                 continue;
             }
             Object v = parsed.values().get(d.key());

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.4
+
+- Barrels: finished results now show as a flat texture overlay at the top (like the compost level); right-clicking a finished barrel takes its output with any item in hand, popping it out above the barrel.
+- Barrels: fill sound uses the gravel place sound (also for leaves), compost completion uses gravel break; right-clicking a full barrel with a compostable block no longer places it on top; the leaf overlay fills the whole inside; water keeps its biome tint.
+- Hammers: the break listener runs at low priority so ModJS vein miners see the break first; fixed the double break sound.
+- Hammers are tagged as pickaxes (minecraft:pickaxes, c:tools/pickaxe) so vein miner mods accept them.
+- Fixed magenta hues in the plant fiber and stone hammer textures.
+- Confirmed rain-only barrel filling (default rain multiplier 4).
+
 ## 2026.12.2
 
 - Migrated onto Barely Core `2026.12.11`: shared configs, synced recipe lookups, fluid level overlays, storages, fluids, UI theme, and shared tinted bucket model.

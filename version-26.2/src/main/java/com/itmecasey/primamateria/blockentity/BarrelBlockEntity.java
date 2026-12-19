@@ -76,6 +76,9 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
     public void fire(ServerLevel serverLevel, java.util.List<BarrelState.Finished> done) {
         for (BarrelState.Finished f : done) {
             BlockPos p = getBlockPos();
+            if ("composting".equals(f.family()) && com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
+                serverLevel.playSound(null, p, net.minecraft.sounds.SoundEvents.GRAVEL_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+            }
             GameEvents.BARREL_FINISHED.fire(new GameEvents.BarrelFinished(new GameEvents.Where(serverLevel, p.getX(), p.getY(), p.getZ(), null),
                     f.family(), f.recipeId(), f.result(), f.count()));
         }
