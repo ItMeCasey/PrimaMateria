@@ -255,15 +255,16 @@ class BarrelStateTest {
     }
 
     @Test
-    void dewFillsSlowlyAndRainFillsFaster() {
+    void onlyRainFillsABarrel() {
         BarrelState b = new BarrelState(false);
-        assertEquals(0, b.dew(3, 4, false, 8));
-        assertEquals(1, b.dew(1, 4, false, 8));
-        assertEquals(1, b.amount());
+        assertEquals(0, b.dew(1000, 4, false, 8));
+        assertEquals(0, b.amount());
         assertEquals(2, b.dew(1, 4, true, 8));
-        assertEquals(3, b.amount());
-        assertEquals(0, b.dew(1000, 0, false, 8));
-        assertEquals(3, b.amount());
+        assertEquals(2, b.amount());
+        assertEquals(0, b.dew(1000, 4, false, 8));
+        assertEquals(2, b.amount());
+        assertEquals(0, b.dew(1000, 0, true, 8));
+        assertEquals(2, b.amount());
         BarrelState full = new BarrelState(false);
         full.fill(WATER, 1000);
         assertEquals(0, full.dew(1000, 4, true, 8));
@@ -276,14 +277,14 @@ class BarrelStateTest {
     }
 
     @Test
-    void aFullBarrelFromDewTakesAboutThreeMinutes() {
+    void aFullBarrelFromRainTakesAboutHalfAMinute() {
         BarrelState b = new BarrelState(false);
         int ticks = 0;
         while (b.amount() < 1000 && ticks < 100000) {
-            b.dew(1, 4, false, 8);
+            b.dew(1, 4, true, 8);
             ticks++;
         }
-        assertEquals(4000, ticks);
+        assertEquals(500, ticks);
     }
 
     @Test

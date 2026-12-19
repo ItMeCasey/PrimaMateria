@@ -57,8 +57,8 @@ public final class Settings {
         whole("drive.powered_fe_per_shake", 40, 0, 1000000, "Energy (FE) a powered drive uses per shake.");
         whole("drive.powered_capacity", 10000, 1, 100000000, "Energy (FE) a powered drive stores.");
         whole("auto_hammer.strokes_per_block", 6, 1, 100, "Drive shakes an auto hammer needs to crush one block.");
-        whole("barrel.dew_ticks_per_mb", 4, 0, 1200, "Ticks for a barrel under open sky to gain 1 mB of water. 0 switches dew off.");
-        whole("barrel.rain_multiplier", 8, 1, 100, "How much faster a barrel fills in rain.");
+        whole("barrel.dew_ticks_per_mb", 4, 0, 1200, "Ticks for a barrel under open sky to gain 1 mB of water, before the rain multiplier. Water only comes in while it rains. 0 switches it off.");
+        whole("barrel.rain_multiplier", 4, 1, 100, "How many times faster than the base rate a barrel fills in rain.");
         real("barrel.time_multiplier", 1.0, 0.01, 100.0, "Multiplies compost, soak, steep and grow times.");
         whole("crucible.mb_per_tick_per_heat", 2, 1, 100, "mB a crucible melts per tick for each point of heat below it.");
         choice("start.island", "preset_only", List.of("preset_only", "always", "never"),

@@ -386,15 +386,15 @@ public final class BarrelState {
     }
 
     /**
-     * Rain and dew: with an open sky a barrel gains water. {@code dt} ticks passed; {@code ticksPerMb} of 0 switches it off.
-     * Returns the mB that came in.
+     * Rain: with an open sky a barrel gains water, and only while it rains. {@code dt} ticks passed; {@code ticksPerMb} of 0
+     * switches it off. Returns the mB that came in.
      */
     public int dew(int dt, int ticksPerMb, boolean raining, int rainMultiplier) {
-        if (ticksPerMb <= 0 || amount >= CAPACITY || !canFill(WATER)) {
+        if (!raining || ticksPerMb <= 0 || amount >= CAPACITY || !canFill(WATER)) {
             dewTicks = 0;
             return 0;
         }
-        dewTicks += dt * (raining ? Math.max(1, rainMultiplier) : 1);
+        dewTicks += dt * Math.max(1, rainMultiplier);
         int mb = dewTicks / ticksPerMb;
         dewTicks %= ticksPerMb;
         return mb > 0 ? fill(WATER, mb) : 0;
