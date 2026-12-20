@@ -19,7 +19,7 @@ public final class PrimaStorages {
     }
 
     public static void register() {
-        BarelyCoreStorages.exposeFluidStorage(() -> ModContent.BARREL_BE, (be, side) -> fluidOf(be));
+        // Item inventories: the machines are ordinary (Worldly)Containers; offering them as item storage lets SMWTI, pipes and\n        // other mods see the buffers, the fuel slot and the results the same way they see any inventory.\n        BarelyCoreStorages.exposeItems(() -> ModContent.BARREL_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.CRUCIBLE_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.TRAY_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.SIEVE_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.AUTO_HAMMER_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.WINDUP_DRIVE_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.FURNACE_DRIVE_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeItems(() -> ModContent.POWERED_DRIVE_BE, (be, side) -> be);\n        BarelyCoreStorages.exposeFluidStorage(() -> ModContent.BARREL_BE, (be, side) -> fluidOf(be));
         BarelyCoreStorages.exposeFluidStorage(() -> ModContent.CRUCIBLE_BE, (be, side) -> fluidOf(be));
         BarelyCoreStorages.exposeFluidStorage(() -> ModContent.TRAY_BE, (be, side) -> fluidOf(be));
         BarelyCoreStorages.exposeEnergyStorage(() -> ModContent.POWERED_DRIVE_BE,

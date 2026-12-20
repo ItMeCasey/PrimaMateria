@@ -422,6 +422,21 @@ public final class BarrelState {
         return new Drop(first.item(), n);
     }
 
+    /** Takes up to {@code max} of the result at {@code index}. Returns what was taken, or null when there is no such result. */
+    public Drop takeResultAt(int index, int max) {
+        if (index < 0 || index >= pending.size() || max < 1) {
+            return null;
+        }
+        Drop d = pending.get(index);
+        int n = Math.min(max, d.count());
+        if (n >= d.count()) {
+            pending.remove(index);
+        } else {
+            pending.set(index, new Drop(d.item(), d.count() - n));
+        }
+        return new Drop(d.item(), n);
+    }
+
     /** Takes the whole first result. */
     public Drop takeResult() {
         return takeResult(Integer.MAX_VALUE);

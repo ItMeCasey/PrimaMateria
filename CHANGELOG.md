@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.8
+
+- Fluid names in the look-at tooltip are localized (`Water`, `Lava`) instead of showing translation keys.
+- Barrel and crucible tooltips no longer repeat the fluid in a second `Contents` bar (SMWTI already draws the fluid bar); compost still shows its line.
+- Barrel tooltips list every finished item waiting (for example an amethyst shard and a diamond), not just the first. The barrel's inventory now has one slot per finished result, so SMWTI, hoppers and pipes see all of them.
+- The clay barrel's look-at tooltip no longer has a Type: clay line.
+- Molten buckets of metals the crucible cannot make (no ingot, nugget, dust or raw item in the metal's tags, e.g. mods that are not installed) are hidden from the creative tab.
+- The machines now offer their inventories as item storage, so SMWTI, pipes and other mods see the furnace drive's fuel and the output buffers like any other inventory.
+- Barrel fill overlays are 12 texels wide, so they fill the opening without showing through the barrel's side seams (wooden and clay).
+
 ## 2026.12.7
 
 - Fluid tanks (barrel, crucible, casting tray) now report their real capacity, so SMWTI and pipes show `0 / 1000 mB` for an empty barrel instead of `2147483647` (#57). Finished-result overlays use the same size and top height as the compost layer. Requires Barely Core `2026.12.15`.

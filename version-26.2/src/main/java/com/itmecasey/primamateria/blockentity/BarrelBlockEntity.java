@@ -52,7 +52,18 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
         boolean compost = state.contents() == BarrelView.Contents.COMPOST;
         return new BarrelView(state.heatproof(), state.contents(), state.fluid(), compost ? state.compost() : state.amount(),
                 state.color(), state.stage(), state.stageProgress(), state.soakItem(), result == null ? "" : result.item(),
-                state.crystalViews());
+                state.crystalViews(), pendingViews());
+    }
+
+    /** Every finished item waiting, with the same kinds added together. */
+    private java.util.List<BarrelView.Pending> pendingViews() {
+        java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        for (Drop d : state.pending()) {
+            counts.merge(d.item(), d.count(), Integer::sum);
+        }
+        java.util.List<BarrelView.Pending> out = new java.util.ArrayList<>();
+        counts.forEach((item, count) -> out.add(new BarrelView.Pending(item, count)));
+        return out;
     }
 
     /** Saves and sends the new data to nearby players. */
@@ -176,7 +187,8 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public int getContainerSize() {
-        return 2;
+        // slot 0 takes an item from a hopper; every finished result waits in its own slot after it, so inventory viewers list all of them
+        return 1 + Math.max(1, state.pending().size());
     }
 
     @Override
@@ -186,13 +198,11 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public ItemStack getItem(int slot) {
-        if (slot != 1) {
+        java.util.List<Drop> waiting = state.pending();
+        if (slot < 1 || slot > waiting.size()) {
             return ItemStack.EMPTY;
         }
-        Drop d = state.peekResult();
-        if (d == null) {
-            return ItemStack.EMPTY;
-        }
+        Drop d = waiting.get(slot - 1);
         ItemStack stack = Transfer.stackOf(d.item(), 1);
         if (stack.isEmpty()) {
             return stack;
@@ -203,10 +213,10 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        if (slot != 1) {
+        if (slot < 1) {
             return ItemStack.EMPTY;
         }
-        Drop d = state.takeResult(amount);
+        Drop d = state.takeResultAt(slot - 1, amount);
         if (d == null) {
             return ItemStack.EMPTY;
         }
@@ -248,7 +258,14 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public int[] getSlotsForFace(Direction face) {
-        return face == Direction.DOWN ? new int[] {1} : new int[] {0};
+        if (face != Direction.DOWN) {
+            return new int[] {0};
+        }
+        int[] slots = new int[Math.max(1, state.pending().size())];
+        for (int i = 0; i < slots.length; i++) {
+            slots[i] = i + 1;
+        }
+        return slots;
     }
 
     @Override
@@ -258,7 +275,7 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) {
-        return slot == 1 && face == Direction.DOWN;
+        return slot >= 1 && face == Direction.DOWN;
     }
 
     // ---- renderer access ----

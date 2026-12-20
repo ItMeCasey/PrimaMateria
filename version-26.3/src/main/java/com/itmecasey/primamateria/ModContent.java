@@ -252,7 +252,37 @@ public final class ModContent {
             }));
         }
         BarelyCoreTabs.register(MODID, Ids.CREATIVE_TAB, Component.translatable("itemGroup." + MODID),
-                () -> item(Ids.SIEVE), output -> ITEMS.values().forEach(output::accept));
+                () -> item(Ids.SIEVE), output -> ITEMS.forEach((name, item) -> {
+                    if (obtainable(name)) {
+                        output.accept(item);
+                    }
+                }));
+    }
+
+    /** The vanilla metals, which always have a source item. */
+    private static final java.util.Set<String> VANILLA_METALS = java.util.Set.of("copper", "iron", "gold", "netherite");
+
+    /**
+     * Whether an item belongs in the creative tab: a molten bucket only when the crucible can make that metal, which needs at least
+     * one item (ingot, nugget, dust or raw material) in the metal's convention tags. Metals of mods that are not installed have
+     * none, so their buckets are hidden instead of listed with no way to make them.
+     */
+    private static boolean obtainable(String itemName) {
+        for (com.itmecasey.primamateria.fluid.Metals.Metal metal : com.itmecasey.primamateria.fluid.Metals.ALL) {
+            if (itemName.equals(metal.fluid() + "_bucket")) {
+                if (VANILLA_METALS.contains(metal.id())) {
+                    return true;
+                }
+                for (String kind : new String[] {"ingots", "nuggets", "dusts", "raw_materials"}) {
+                    var tag = net.minecraft.tags.TagKey.create(Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("c", kind + "/" + metal.id()));
+                    if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(tag).iterator().hasNext()) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void registerBlocks(BiConsumer<String, Block> out) {

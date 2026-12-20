@@ -97,7 +97,13 @@ public final class Stacks {
         Identifier key = Identifier.tryParse(id);
         if (key != null) {
             if (BuiltInRegistries.FLUID.containsKey(key)) {
-                return Component.translatable("fluid." + key.getNamespace() + "." + key.getPath()).getString();
+                Fluid fluid = BuiltInRegistries.FLUID.getValue(key);
+                String fromBlock = fluid.defaultFluidState().createLegacyBlock().getBlock().getName().getString();
+                if (!fromBlock.startsWith("block.")) {
+                    return fromBlock;
+                }
+                String own = Component.translatable("fluid." + key.getNamespace() + "." + key.getPath()).getString();
+                return own.startsWith("fluid.") ? key.getPath().replace('_', ' ') : own;
             }
             Component melt = Component.translatable("melt." + key.getNamespace() + "." + key.getPath());
             String text = melt.getString();

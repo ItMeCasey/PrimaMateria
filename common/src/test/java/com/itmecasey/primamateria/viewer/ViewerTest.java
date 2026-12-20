@@ -194,11 +194,10 @@ class ViewerTest {
         BarrelView barrel = new BarrelView(true, BarrelView.Contents.FLUID, "minecraft:water", 500, 0x3F76E4, BarrelView.Stage.SOAKING,
                 0.25F, "", "", List.of(new BarrelView.Crystal("t", 0.4F, 1)));
         List<InfoLines.Line> b = InfoLines.barrel(barrel, id -> id);
-        assertEquals("minecraft:water 500 mB", b.get(0).value());
-        assertEquals("soaking 25%", b.get(1).value());
+        assertEquals("soaking 25%", b.get(0).value());
         assertTrue(b.stream().anyMatch(l -> l.label().equals("crystal") && l.value().equals("2 40%")));
 
-        assertEquals("-", InfoLines.crucible(CrucibleView.EMPTY, id -> id).get(0).value());
+        assertEquals("heat", InfoLines.crucible(CrucibleView.EMPTY, id -> id).get(0).label());
         assertEquals("-", InfoLines.tray(TrayView.EMPTY, id -> id).get(0).value());
         assertEquals("100%", InfoLines.drive(new DriveView(DriveKind.POWERED, 1F, false, false, 0)).get(0).value());
         assertTrue(InfoLines.of("not a view", id -> id).isEmpty());

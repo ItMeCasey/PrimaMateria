@@ -53,32 +53,28 @@ public final class InfoLines {
 
     public static List<Line> barrel(BarrelView v, Function<String, String> name) {
         List<Line> out = new ArrayList<>();
-        switch (v.contents()) {
-            case EMPTY -> out.add(Line.text("contents", "-"));
-            case FLUID -> out.add(Line.bar("contents", name.apply(v.contentId()) + " " + v.amount() + " mB",
-                    v.amount() / (double) BarrelView.CAPACITY));
-            case COMPOST -> out.add(Line.bar("contents", "compost " + v.amount() + " u", v.amount() / (double) BarrelView.CAPACITY));
+        // Fluid contents come from the fluid bar SMWTI draws for the fluid storage; only compost, which is not a fluid, needs a line.
+        if (v.contents() == BarrelView.Contents.COMPOST) {
+            out.add(Line.bar("contents", "compost " + v.amount() + " u", v.amount() / (double) BarrelView.CAPACITY));
         }
         if (v.stage() != BarrelView.Stage.IDLE) {
             out.add(Line.bar("stage", v.stage().name().toLowerCase(java.util.Locale.ROOT) + " " + pct(v.stageProgress()),
                     v.stageProgress()));
         }
-        if (!v.result().isEmpty()) {
+        if (v.pending().isEmpty() && !v.result().isEmpty()) {
             out.add(Line.text("result", name.apply(v.result())));
+        }
+        for (BarrelView.Pending p : v.pending()) {
+            out.add(Line.text("result", name.apply(p.item()) + (p.count() > 1 ? " x" + p.count() : "")));
         }
         for (BarrelView.Crystal c : v.crystals()) {
             out.add(Line.bar("crystal", (c.slot() + 1) + " " + pct(c.progress()), c.progress()));
-        }
-        if (v.heatproof()) {
-            out.add(Line.text("type", "clay"));
         }
         return out;
     }
 
     public static List<Line> crucible(CrucibleView v, Function<String, String> name) {
         List<Line> out = new ArrayList<>();
-        out.add(v.amount() <= 0 ? Line.text("contents", "-")
-                : Line.bar("contents", name.apply(v.contentId()) + " " + v.amount() + " mB", v.amount() / (double) CrucibleView.CAPACITY));
         if (v.solids() > 0) {
             out.add(Line.text("solids", v.solids() + " " + name.apply(v.solidItem())));
         }
