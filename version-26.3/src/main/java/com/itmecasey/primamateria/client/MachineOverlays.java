@@ -28,6 +28,8 @@ final class MachineOverlays {
 
     private static final double RANGE = 64.0;
     private static final double BARREL_WIDTH = 12.0 / 16.0;
+    /** The compost layer is half a texel wider on each side than the fluid layer. */
+    private static final double COMPOST_WIDTH = 13.0 / 16.0;
     private static final double BARREL_FLOOR = 2.0;
     private static final double BARREL_TOP = 14.5;
     private static final double CRUCIBLE_WIDTH = 9.0 / 16.0;
@@ -138,7 +140,8 @@ final class MachineOverlays {
             int rgb = ownColor ? 0xFFFFFF : (v.color() & 0xFFFFFF);
             argb = (alpha << 24) | rgb;
         }
-        putIfChanged(clientLevel, pos, new Spec(tex, yCentis, BARREL_WIDTH, argb, false));
+        double width = v.contents() == BarrelView.Contents.COMPOST ? COMPOST_WIDTH : BARREL_WIDTH;
+        putIfChanged(clientLevel, pos, new Spec(tex, yCentis, width, argb, false));
     }
 
     static void syncCrucible(Level level, BlockPos pos, CrucibleView v) {

@@ -57,7 +57,10 @@ public final class InfoLines {
         if (v.contents() == BarrelView.Contents.COMPOST) {
             out.add(Line.bar("contents", "compost " + v.amount() + " u", v.amount() / (double) BarrelView.CAPACITY));
         }
-        if (v.stage() != BarrelView.Stage.IDLE) {
+        if (v.stage() == BarrelView.Stage.GROWING) {
+            // each crystal seed has its own bar below, so the stage is just a label while they grow
+            out.add(Line.text("stage", "growing"));
+        } else if (v.stage() != BarrelView.Stage.IDLE) {
             out.add(Line.bar("stage", v.stage().name().toLowerCase(java.util.Locale.ROOT) + " " + pct(v.stageProgress()),
                     v.stageProgress()));
         }
