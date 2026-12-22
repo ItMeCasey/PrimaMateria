@@ -136,6 +136,6 @@ Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banan
 - [x] Clay bucket, patterns that can be used up, mesh tiers for metals and gems, no stuck drops (w:3)
 - [x] Builds, unit tests and server self tests pass on all seven builds (w:2)
 - [x] Real Barely Pipes feed every machine, take a barrel's results and fill it with water in one server run, Forge and NeoForge 26.3 (w:2)
-- [ ] Clay bucket, molten bucket hiding and the tray seen in a client (w:1)
+- [x] Clay bucket and the hidden molten buckets seen in a client with BEI, Forge and NeoForge 26.3 (w:1)
 - [ ] Tagged, on GitHub, the droplet Maven and CurseForge (w:2)
 - [ ] Wiki and CurseForge description updated (w:1)
