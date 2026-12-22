@@ -101,7 +101,9 @@ final class CrucibleSelfTest {
         CrucibleBlockEntity be = crucible(level, pos, Blocks.MAGMA_BLOCK);
         ItemStack cobble = new ItemStack(Items.COBBLESTONE, 3);
         SelfTest.verdict("solid_goes_in_by_hand", CrucibleLogic.useCrucible(level, pos, player, InteractionHand.MAIN_HAND, cobble).consumesAction()
-                && cobble.getCount() == 2 && be.state().solidCount() == 1, "stack 3 to " + cobble.getCount());
+                && cobble.isEmpty() && be.state().solidCount() == 3, "stack 3 to " + cobble.getCount());
+        be.state().setSolid(1, "");
+        be.state().setSolid(2, "");
         be.tick(level);
         SelfTest.verdict("heat_is_read_from_the_block_below", be.heat() == 3, "heat " + be.heat());
         melt(level, be, 400);
@@ -117,7 +119,7 @@ final class CrucibleSelfTest {
         CrucibleLogic.useCrucible(level, pos, player, InteractionHand.MAIN_HAND, dust);
         melt(level, be, 100);
         SelfTest.verdict("one_fluid_kind_at_a_time", be.state().amount() == 250 && be.state().solidCount() == 1, "copper dust waits");
-        SelfTest.verdict("empty_hand_takes_a_solid_back", tryTake(level, pos, player) && be.state().solidCount() == 0, "dust back out");
+        SelfTest.verdict("sneaking_takes_a_solid_back", tryTake(level, pos, player) && be.state().solidCount() == 0, "dust back out");
 
         // ---- no heat, no melting ----
         BlockPos cold = base.offset(4, 0, 0);
@@ -130,6 +132,7 @@ final class CrucibleSelfTest {
         BlockPos metal = base.offset(8, 0, 0);
         CrucibleBlockEntity metalBe = crucible(level, metal, Blocks.MAGMA_BLOCK);
         ItemStack three = new ItemStack(ModContent.item("copper_dust"), 3);
+        // a held use button clicks again with the hand empty: nothing may come back out
         for (int i = 0; i < 3; i++) {
             CrucibleLogic.useCrucible(level, metal, player, InteractionHand.MAIN_HAND, three);
         }
@@ -290,10 +293,13 @@ final class CrucibleSelfTest {
 
     /** Empty hand on the crucible: the last solid comes back. The fake player cannot take items, so the state is what counts. */
     private static boolean tryTake(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        player.setShiftKeyDown(true);
         try {
             return CrucibleLogic.useCrucible(level, pos, player, InteractionHand.MAIN_HAND, ItemStack.EMPTY).consumesAction();
         } catch (NullPointerException e) {
             return true;
+        } finally {
+            player.setShiftKeyDown(false);
         }
     }
 }

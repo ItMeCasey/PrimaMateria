@@ -58,6 +58,6 @@ public final class FluidTanks {
 
     private static TrayTank.Plan plan(@Nullable net.minecraft.world.level.Level level, String fluid, String pattern) {
         CrucibleRecipes.Cast cast = cast(level, fluid, pattern);
-        return cast == null ? null : new TrayTank.Plan(cast.amount(), cast.result(), 1, cast.time());
+        return cast == null ? null : new TrayTank.Plan(cast.amount(), cast.result(), 1, cast.time(), cast.consumePattern());
     }
 }

@@ -204,6 +204,24 @@ public final class IntegrationTour {
         frame("steeping_salt_brine", "primamateria:salt_dust", true);
         frame("melting_copper_dust", "primamateria:copper_dust", true);
         then(20, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            String[] bag = {"raw_clay_bucket", "clay_bucket", "clay_water_bucket", "clay_lava_bucket", "wooden_barrel", "crucible", "casting_tray", "sieve"};
+            for (int i = 0; i < bag.length; i++) {
+                minecraft.player.getInventory().setItem(i, com.itmecasey.primamateria.util.Transfer.stackOf("primamateria:" + bag[i], 1));
+            }
+            minecraft.player.getInventory().setItem(8, com.itmecasey.primamateria.util.Transfer.stackOf("minecraft:water_bucket", 1));
+            if ("bei".equals(VIEWER)) {
+                try {
+                    Method search = Class.forName("com.itmecasey.bei.client.BrowserPanel").getDeclaredMethod("setSearchText", String.class);
+                    search.setAccessible(true);
+                    search.invoke(null, "molten");
+                } catch (ReflectiveOperationException e) {
+                    LOGGER.warn("PRIMAMATERIA-TOUR no search", e);
+                }
+            }
+        });
+        frame("clay_buckets", "primamateria:clay_bucket", false);
+        then(20, () -> {
         });
     }
 }

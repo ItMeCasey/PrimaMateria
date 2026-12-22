@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:blackstone",
-  "result": "minecraft:ancient_debris",
-  "chance": 0.02,
-  "mesh_max": 1
-}

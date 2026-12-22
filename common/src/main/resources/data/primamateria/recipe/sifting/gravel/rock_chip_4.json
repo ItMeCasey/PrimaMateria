@@ -2,10 +2,11 @@
   "type": "primamateria:sifting",
   "input": "minecraft:gravel",
   "result": "primamateria:rock_chip",
-  "chance": 0.94,
+  "chance": 0.92,
   "count": [
     2,
-    5
+    4
   ],
-  "mesh_min": 5
+  "mesh_min": 4,
+  "mesh_max": 4
 }

@@ -11,11 +11,11 @@ public final class TrayTank implements MachineTank {
     /** What a tray takes per cast when the fluid is not known. */
     public static final int CAST_CAPACITY = 100;
 
-    /** One cast: the mB it costs, the item it makes and how many, and the cooling time in ticks. */
-    public record Plan(int cost, String result, int count, int coolTicks) {
+    /** One cast: the mB it costs, the item it makes and how many, the cooling time in ticks and whether it uses up the pattern. */
+    public record Plan(int cost, String result, int count, int coolTicks, boolean usesPattern) {
     }
 
-    private record Snap(int stage, String fluid, String result, int count, int cool, int ticks, String pattern) {
+    private record Snap(int stage, String fluid, String result, int count, int cool, int ticks, String pattern, boolean usesPattern) {
     }
 
     private final TrayState state;
@@ -56,7 +56,7 @@ public final class TrayTank implements MachineTank {
         if (plan.cost() <= 0 || amount < plan.cost()) {
             return 0;
         }
-        if (!simulate && !state.fill(fluid, plan.result(), plan.count(), plan.coolTicks())) {
+        if (!simulate && !state.fill(fluid, plan.result(), plan.count(), plan.coolTicks(), plan.usesPattern())) {
             return 0;
         }
         return plan.cost();
@@ -69,12 +69,13 @@ public final class TrayTank implements MachineTank {
 
     @Override
     public Object snapshot() {
-        return new Snap(state.stage().ordinal(), state.fluid(), state.result(), state.count(), state.cool(), state.ticks(), state.pattern());
+        return new Snap(state.stage().ordinal(), state.fluid(), state.result(), state.count(), state.cool(), state.ticks(), state.pattern(), state.usesPattern());
     }
 
     @Override
     public void restore(Object snapshot) {
         Snap s = (Snap) snapshot;
         state.restore(s.stage(), s.fluid(), s.result(), s.count(), s.cool(), s.ticks(), s.pattern());
+        state.restoreUsesPattern(s.usesPattern());
     }
 }

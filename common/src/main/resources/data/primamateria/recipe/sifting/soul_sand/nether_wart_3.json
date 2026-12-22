@@ -2,7 +2,7 @@
   "type": "primamateria:sifting",
   "input": "minecraft:soul_sand",
   "result": "minecraft:nether_wart",
-  "chance": 0.1,
-  "mesh_min": 4,
-  "mesh_max": 4
+  "chance": 0.05,
+  "mesh_min": 3,
+  "mesh_max": 3
 }

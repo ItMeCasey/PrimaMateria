@@ -60,6 +60,8 @@ All ids are `primamateria:<id>`. "v1" is the first release, `2026.11.1`. "later"
 
 Unfired clay pieces are items, not blocks (section 5).
 
+**Storage and clicks, every machine.** The contents are a real inventory, so hoppers, pipes and other mods fill and empty them: inputs go in where the machine takes them, only finished results come out by themselves. Use an item to put in as many as fit. A plain block the machine does not take is not placed against it; a block with its own block entity (hopper, pipe, chest, machine) is. Sneak-use takes one stack at a time until the machine is empty; what is being worked on stays in.
+
 ## 5. Items
 
 | Id | Name | What it does | Scope |
@@ -97,7 +99,7 @@ Vanilla items the mod hands out directly: flint, coal, redstone, bone meal, gunp
 
 ## 6. Sieve
 
-- **Mesh.** Use a mesh item on an empty sieve to fit it. Sneak-use with an empty hand on an empty sieve to take it out. A sieve without a mesh takes no material.
+- **Mesh.** Use a mesh item on an empty sieve to fit it. Sneak-use on an empty sieve to take it out. A sieve without a mesh takes no material.
 - **One block at a time.** Use a siftable block on the sieve to put it in. A sieve holds a single block and has no storage: nothing more goes in until that block is done. The block shows as a layer in the tray that thins as it is sifted.
 - **Shake.** Hold use on a filled sieve with any item or an empty hand. While you hold, the sieve shakes once every 4 ticks (the game repeats a held use that often). Nothing happens when you only tap; holding is the action. You may hold a stack of the same material in your hand: when a block finishes, the sieve takes the next one from that stack, so you never stop.
 - **Work.** A block needs 8 shakes with a mesh of speed 1.0. The mesh `speed` divides the shake count.
@@ -114,10 +116,10 @@ Mesh tiers are data (`data/<namespace>/primamateria/mesh/<id>.json`). A sifting 
 
 | Tier | Id | Recipe (shaped, 3 by 3) | Speed | Gives access to |
 |---|---|---|---|---|
-| 1 | `cloth_mesh` | 4 sticks in the corners, 5 plant fiber | 1.0 | Rock chips, seeds, saplings, flint, coal, copper dust, bone meal |
-| 2 | `copper_mesh` | 4 sticks in the corners, 5 copper ingots | 1.0 | Iron dust, salt dust, redstone, gunpowder, crops |
-| 3 | `iron_mesh` | 4 sticks in the corners, 5 iron ingots | 1.25 | Gold dust, glowstone dust, quartz, amethyst and lapis seeds |
-| 4 | `diamond_mesh` | 4 sticks in the corners, 5 diamonds | 1.5 | More diamond seeds, loose lapis, emerald seeds, netherite scrap, ender pearls |
+| 1 | `cloth_mesh` | 4 sticks in the corners, 5 plant fiber | 1.0 | Rock chips, seeds, saplings, flint, coal, copper dust, bone meal; no other metal and no gem |
+| 2 | `copper_mesh` | 4 sticks in the corners, 5 copper ingots | 1.0 | Iron dust, salt dust, redstone, gunpowder, crops, lapis, quartz, tin, zinc, nickel, lead, aluminum |
+| 3 | `iron_mesh` | 4 sticks in the corners, 5 iron ingots | 1.25 | Gold, amethyst, diamond, silver, osmium, cobalt, uranium; quartz, amethyst, lapis and diamond seeds |
+| 4 | `diamond_mesh` | 4 sticks in the corners, 5 diamonds | 1.5 | Emerald and emerald seeds, netherite scrap, ancient debris, platinum, iridium |
 | 5 | `netherite_mesh` | 1 diamond mesh and 1 netherite ingot (shapeless) | 2.0 | Best chances everywhere, shulker shells, wither skeleton skulls |
 
 Meshes have no durability. The cloth mesh is woven from plant fiber. A finer mesh still gives everything the coarser ones give unless a recipe sets a highest tier.
@@ -160,16 +162,16 @@ A drive works the machine above it: a sieve or an auto hammer.
 
 ### Auto hammer
 
-An auto hammer sits on a drive. Use a hammer on it to fit the hammer (sneak-use with an empty hand takes it out); the hammer's tier decides what the auto hammer can crush, and it loses 1 durability per block. Blocks go in by hand or hopper (buffer of 16). One block takes 6 strokes, and one stroke is one drive shake. Results follow the crushing recipes, bonus yield included, and go to the drive's buffer. Without a drive it does nothing.
+An auto hammer sits on a drive. Use a hammer on it to fit the hammer (sneak-use takes it out once the queue is empty); the hammer's tier decides what the auto hammer can crush, and it loses 1 durability per block. Blocks go in by hand or hopper (buffer of 16). One block takes 6 strokes, and one stroke is one drive shake. Results follow the crushing recipes, bonus yield included, and go to the drive's buffer. Without a drive it does nothing.
 
 All drives keep a 9-slot output buffer for drops, residue and crushed blocks. Hoppers and pipes take from the buffer through the bottom and sides. When the buffer is full the sieve stops after the current block. A redstone signal stops a drive.
 
 ## 8. Barrel
 
-A barrel holds either one fluid (1000 mB) or compost (1000 units), never both. It has one "soak slot" for the item or block being soaked, steeped or grown. Everything is done by hand in the world or through hoppers and pipes (items in from the top and sides, results out through the bottom; fluids through the loader's fluid handler).
+A barrel holds either one fluid (1000 mB) or compost (1000 units), never both. It has one "soak slot" for the item or block being soaked, steeped or grown. Everything is done by hand in the world or through hoppers and pipes (items in from the top and sides, results out on every side; fluids through the loader's fluid handler).
 
 - **Dew and rain.** A barrel with open sky above it gains 1 mB of water every 4 ticks (a full barrel in about 3 minutes 20 seconds) and 8 times that in rain. Config: `barrel.dew_ticks_per_mb`, `barrel.rain_multiplier`. This is how water exists before the first bucket.
-- **Buckets and bottles** fill and empty a barrel as usual.
+- **Buckets and bottles** fill and empty a barrel as usual. The clay bucket (three clay balls, fired) carries water and lava, never a molten metal.
 
 Barrel recipe families:
 
@@ -194,7 +196,7 @@ Barrel recipe families:
 | Family | Recipe type | First-release recipes |
 |---|---|---|
 | Melting | `primamateria:melting` | Cobblestone, stone, gravel = 200 mB lava. Netherrack = 500 mB lava. Copper, iron, gold dust = 20 mB of the molten metal. Raw copper, iron, gold and their ingots = 100 mB. |
-| Casting | `primamateria:casting` | 100 mB molten copper, iron, gold = 1 ingot of that metal, 3 s. |
+| Casting | `primamateria:casting` | (`consume_pattern: true` uses the pattern up.) 100 mB molten copper, iron, gold = 1 ingot of that metal, 3 s. |
 
 Crafting recipes for the blocks (rows top to bottom, `.` is empty):
 

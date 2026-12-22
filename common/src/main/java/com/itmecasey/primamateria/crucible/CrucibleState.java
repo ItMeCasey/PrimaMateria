@@ -26,7 +26,8 @@ public final class CrucibleState {
 
     private String fluid = "";
     private int amount;
-    private final List<String> solids = new ArrayList<>();
+    /** One solid per slot, empty text for a free one. The solid that is melting is always in slot 0. */
+    private final String[] slots = {"", "", "", ""};
     /** mB of the first solid still to melt, or -1 when it has not started. */
     private int meltLeft = -1;
     private int meltTotal;
@@ -40,16 +41,40 @@ public final class CrucibleState {
         return amount;
     }
 
+    /** The solids inside, slot by slot, without the free slots. */
     public List<String> solids() {
-        return List.copyOf(solids);
+        List<String> out = new ArrayList<>();
+        for (String s : slots) {
+            if (!s.isEmpty()) {
+                out.add(s);
+            }
+        }
+        return out;
     }
 
     public int solidCount() {
-        return solids.size();
+        return solids().size();
     }
 
     public boolean empty() {
-        return amount == 0 && solids.isEmpty();
+        return amount == 0 && solidCount() == 0;
+    }
+
+    /** The solid in a slot, or empty. */
+    public String solidAt(int slot) {
+        return slot >= 0 && slot < slots.length ? slots[slot] : "";
+    }
+
+    /** True for the solid that is partly melted: it cannot be taken out (its fluid would be made twice). */
+    public boolean melting(int slot) {
+        return slot == 0 && meltLeft >= 0;
+    }
+
+    /** Puts a solid in a slot, or empties the slot with an empty id. The melting solid stays where it is. */
+    public void setSolid(int slot, String item) {
+        if (slot >= 0 && slot < slots.length && !melting(slot)) {
+            slots[slot] = item == null ? "" : item;
+        }
     }
 
     /** Share of the first solid that has melted, 0 to 1. */
@@ -60,14 +85,23 @@ public final class CrucibleState {
     // ---- solids ----
 
     public boolean canAddSolid() {
-        return solids.size() < SOLID_SLOTS;
+        return freeSlot() >= 0;
+    }
+
+    private int freeSlot() {
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i].isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public boolean addSolid(String item) {
         if (item == null || item.isEmpty() || !canAddSolid()) {
             return false;
         }
-        solids.add(item);
+        slots[freeSlot()] = item;
         return true;
     }
 
@@ -76,10 +110,14 @@ public final class CrucibleState {
      * Returns the item id, or null when there is nothing to take.
      */
     public String removeLastSolid() {
-        if (solids.isEmpty() || (solids.size() == 1 && meltLeft >= 0)) {
-            return null;
+        for (int i = slots.length - 1; i >= 0; i--) {
+            if (!slots[i].isEmpty() && !melting(i)) {
+                String item = slots[i];
+                slots[i] = "";
+                return item;
+            }
         }
-        return solids.remove(solids.size() - 1);
+        return null;
     }
 
     // ---- fluid ----
@@ -124,7 +162,7 @@ public final class CrucibleState {
      * finished this tick (at most one).
      */
     public List<Done> tick(int heat, int mbPerTickPerHeat, Function<String, Melt> lookup) {
-        if (heat <= 0 || mbPerTickPerHeat <= 0 || solids.isEmpty()) {
+        if (heat <= 0 || mbPerTickPerHeat <= 0 || solidCount() == 0) {
             return List.of();
         }
         if (meltLeft < 0 && !startNext(lookup)) {
@@ -144,7 +182,8 @@ public final class CrucibleState {
         if (meltLeft > 0) {
             return List.of();
         }
-        String input = solids.remove(0);
+        String input = slots[0];
+        slots[0] = "";
         int total = meltTotal;
         String done = meltFluid;
         meltLeft = -1;
@@ -155,8 +194,8 @@ public final class CrucibleState {
 
     /** Moves the first solid that can melt now to the front and starts it. */
     private boolean startNext(Function<String, Melt> lookup) {
-        for (int i = 0; i < solids.size(); i++) {
-            Melt m = lookup.apply(solids.get(i));
+        for (int i = 0; i < slots.length; i++) {
+            Melt m = slots[i].isEmpty() ? null : lookup.apply(slots[i]);
             if (m == null || m.amount() <= 0) {
                 continue;
             }
@@ -167,7 +206,9 @@ public final class CrucibleState {
                 continue;
             }
             if (i > 0) {
-                solids.add(0, solids.remove(i));
+                String first = slots[0];
+                slots[0] = slots[i];
+                slots[i] = first;
             }
             meltFluid = m.fluid();
             meltTotal = m.amount();
@@ -180,7 +221,7 @@ public final class CrucibleState {
     // ---- saving as plain values ----
 
     public String encodeSolids() {
-        return String.join(";", solids);
+        return solidCount() == 0 ? "" : String.join(";", slots);
     }
 
     public int meltLeft() {
@@ -202,16 +243,15 @@ public final class CrucibleState {
         if (this.amount == 0) {
             this.fluid = "";
         }
-        solids.clear();
-        if (solidsText != null && !solidsText.isEmpty()) {
-            for (String s : solidsText.split(";")) {
-                if (!s.isEmpty() && solids.size() < SOLID_SLOTS) {
-                    solids.add(s);
-                }
-            }
+        String[] saved = solidsText == null ? new String[0] : solidsText.split(";", -1);
+        for (int i = 0; i < slots.length; i++) {
+            slots[i] = i < saved.length ? saved[i] : "";
+        }
+        for (int i = slots.length; i < saved.length; i++) {
+            addSolid(saved[i]);
         }
         boolean running = meltLeft >= 0 && meltTotal > 0 && meltLeft <= meltTotal && meltFluid != null && !meltFluid.isEmpty()
-                && !solids.isEmpty();
+                && !slots[0].isEmpty();
         this.meltLeft = running ? meltLeft : -1;
         this.meltTotal = running ? meltTotal : 0;
         this.meltFluid = running ? meltFluid : "";

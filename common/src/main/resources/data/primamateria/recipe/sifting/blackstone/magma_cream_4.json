@@ -2,6 +2,7 @@
   "type": "primamateria:sifting",
   "input": "minecraft:blackstone",
   "result": "minecraft:magma_cream",
-  "chance": 0.12,
-  "mesh_min": 5
+  "chance": 0.11,
+  "mesh_min": 4,
+  "mesh_max": 4
 }

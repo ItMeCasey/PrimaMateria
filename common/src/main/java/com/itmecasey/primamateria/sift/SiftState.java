@@ -28,6 +28,8 @@ public final class SiftState {
     private List<Drop> drops = List.of();
     private List<Drop> residue = List.of();
     private long lastShakeTick = Long.MIN_VALUE / 2;
+    /** True after a block was taken back out: the next one uses the same seed, so its finds cannot be rolled again. */
+    private boolean seedKept;
 
     public String meshId() {
         return meshId;
@@ -102,6 +104,7 @@ public final class SiftState {
         this.shakes = 0;
         this.needed = SiftMath.shakesNeeded(baseShakes, meshSpeed);
         this.seed = newSeed;
+        this.seedKept = false;
         this.drops = rolled.drops();
         this.residue = rolled.residue();
         return true;
@@ -120,6 +123,24 @@ public final class SiftState {
         lastShakeTick = gameTime;
         shakes++;
         return shakes >= needed ? Shake.DONE : Shake.PROGRESS;
+    }
+
+    /** Takes the unfinished block back out. Returns its id, or empty when there is none. */
+    public String takeBlock() {
+        String out = block;
+        if (filled()) {
+            clearBlock();
+            seedKept = true;
+        }
+        return out;
+    }
+
+    public boolean seedKept() {
+        return seedKept;
+    }
+
+    public void setSeedKept(boolean kept) {
+        seedKept = kept;
     }
 
     /** Empties the sieve of its block (after it finished or was taken out). The mesh stays. */

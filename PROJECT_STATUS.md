@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-18
-Summary: Prima Materia 2026.12.2 is migrated onto Barely Core 2026.12.11 and ported across 7 verified builds (NeoForge/Forge 26.1.2, 26.2, 26.3 and Fabric 26.3), with redesigned workshop models, tight bounding boxes, Barely Core fluid level overlays, localized configs, ElevenLabs sifting SFX, Ex Deorum recipe & compat parity, extensible Casting Tray patterns, and full 15-family ModJS/KubeJS runtime support.
+Updated: 2026-12-22
+Summary: Prima Materia 2026.12.9 turns every machine into a real inventory for hoppers and pipes, adds the clay bucket and new mesh tiers for finds, on Barely Core 2026.12.21, in seven builds (NeoForge and Forge 26.1.2, 26.2, 26.3 and Fabric 26.3).
 Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banana 3 image generation (sprites & block textures)
 
 ## Design
@@ -130,3 +130,12 @@ Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banan
 ## Listing gallery
 - [x] CurseForge gallery: 8 new Diorama pictures uploaded, titled and seen on the Media tab (w:2)
 - [x] CurseForge gallery: the four old pm_new sheets removed (w:1)
+
+## Release 2026.12.9
+- [x] Every machine offers its contents as a real inventory; right-click puts in as many as fit, sneak takes one stack at a time (w:5)
+- [x] Clay bucket, patterns that can be used up, mesh tiers for metals and gems, no stuck drops (w:3)
+- [x] Builds, unit tests and server self tests pass on all seven builds (w:2)
+- [x] Real Barely Pipes feed every machine, take a barrel's results and fill it with water in one server run, Forge and NeoForge 26.3 (w:2)
+- [ ] Clay bucket, molten bucket hiding and the tray seen in a client (w:1)
+- [ ] Tagged, on GitHub, the droplet Maven and CurseForge (w:2)
+- [ ] Wiki and CurseForge description updated (w:1)

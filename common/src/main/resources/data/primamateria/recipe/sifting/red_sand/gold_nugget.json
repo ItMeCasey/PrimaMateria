@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:red_sand",
-  "result": "minecraft:gold_nugget",
-  "chance": 0.09,
-  "mesh_max": 1
-}

@@ -221,6 +221,26 @@ class CrucibleTest {
     }
 
     @Test
+    void aCastCanUseUpItsPattern() {
+        TrayState t = new TrayState();
+        t.setPattern("primamateria:copper_mesh");
+        assertTrue(t.fill("primamateria:molten_iron", "primamateria:iron_mesh", 1, 2, true));
+        for (int i = 0; i < TrayState.FILL_TICKS + 1; i++) {
+            t.tick();
+        }
+        assertEquals("primamateria:copper_mesh", t.pattern(), "the pattern is there until the cast is done");
+        TrayState saved = new TrayState();
+        saved.restore(t.stage().ordinal(), t.fluid(), t.result(), t.count(), t.cool(), t.ticks(), t.pattern());
+        saved.restoreUsesPattern(t.usesPattern());
+        for (TrayState each : new TrayState[] {t, saved}) {
+            assertEquals("primamateria:iron_mesh", each.tick().result());
+            assertFalse(each.hasPattern());
+            assertEquals("primamateria:iron_mesh", each.takeResult());
+            assertFalse(each.canAccept(), "the next cast needs a new pattern");
+        }
+    }
+
+    @Test
     void aTraySavesAndRestores() {
         TrayState a = new TrayState();
         a.setPattern("primamateria:ingot_pattern");

@@ -7,6 +7,7 @@ import com.itmecasey.primamateria.crush.AutoHammerState;
 import com.itmecasey.primamateria.hammer.HammerLogic;
 import com.itmecasey.primamateria.item.HammerItem;
 import com.itmecasey.primamateria.machine.Drivable;
+import com.itmecasey.primamateria.machine.Stored;
 import com.itmecasey.primamateria.recipe.PrimaRecipes;
 import com.itmecasey.primamateria.sift.Drop;
 import com.itmecasey.primamateria.sift.SiftMath;
@@ -38,10 +39,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * An auto hammer: holds one hammer and a queue of up to 16 blocks, and when a drive under it works it, crushes the oldest block
- * in {@code auto_hammer.strokes_per_block} strokes. The results go into the container below (the drive). A hopper can offer blocks
- * from above and the sides; the slot always reads empty, a block is taken the moment it is offered.
+ * in {@code auto_hammer.strokes_per_block} strokes. The results go into the container below (the drive). It is a container
+ * with one slot per queued block: hoppers and pipes fill it from above and the sides.
  */
-public class AutoHammerBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer, Drivable {
+public class AutoHammerBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer, Drivable, Stored {
     private final AutoHammerState state = new AutoHammerState();
     private ItemStack hammer = ItemStack.EMPTY;
 
@@ -197,38 +198,76 @@ public class AutoHammerBlockEntity extends BlockEntity implements com.itmecasey.
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    // ---- hoppers ----
+    // ---- the item slots ----
+
+    private static final int[] SLOTS = java.util.stream.IntStream.range(0, AutoHammerState.CAPACITY).toArray();
+
+    /** Sends what a hopper or pipe put in to nearby players. */
+    public void settle(ServerLevel serverLevel) {
+        changed();
+    }
+
+    @Override
+    public boolean hasStored() {
+        return state.hasBlock() || !hammer.isEmpty();
+    }
+
+    /** The last kind of block in the queue, up to a stack of it; the hammer once the queue is empty. */
+    @Override
+    public ItemStack takeStored() {
+        List<String> contents = state.contents();
+        if (contents.isEmpty()) {
+            return swapHammer(ItemStack.EMPTY);
+        }
+        String id = contents.get(contents.size() - 1);
+        int count = 0;
+        int max = Math.max(1, Transfer.stackOf(id, 1).getMaxStackSize());
+        for (int i = AutoHammerState.CAPACITY - 1; i >= 0 && count < max; i--) {
+            if (state.blockAt(i).equals(id)) {
+                state.setBlock(i, "");
+                count++;
+            }
+        }
+        changed();
+        return Transfer.stackOf(id, count);
+    }
 
     @Override
     public int getContainerSize() {
-        return 1;
+        return AutoHammerState.CAPACITY;
     }
 
     @Override
     public boolean isEmpty() {
-        return true;
+        return !state.hasBlock();
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        return ItemStack.EMPTY;
+        return Transfer.stackOf(state.blockAt(slot), 1);
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        return ItemStack.EMPTY;
+        return amount < 1 ? ItemStack.EMPTY : removeItemNoUpdate(slot);
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        return ItemStack.EMPTY;
+        ItemStack out = getItem(slot);
+        if (!out.isEmpty()) {
+            setItem(slot, ItemStack.EMPTY);
+        }
+        return out;
     }
 
-    /** A hopper offers a block: it joins the queue. */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (level instanceof ServerLevel && canPlaceItem(slot, stack) && state.offer(Transfer.itemId(stack))) {
-            changed();
+        state.setBlock(slot, stack.isEmpty() ? "" : Transfer.itemId(stack));
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            // Only stored here: a pipe may be trying the move out and put the old stack back.
+            serverLevel.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         }
     }
 
@@ -239,12 +278,13 @@ public class AutoHammerBlockEntity extends BlockEntity implements com.itmecasey.
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return stack.getCount() == 1 && state.canAccept() && level instanceof ServerLevel serverLevel
+        return slot >= 0 && slot < getContainerSize() && state.blockAt(slot).isEmpty() && level instanceof ServerLevel serverLevel
                 && PrimaRecipes.crushFor(serverLevel.recipeAccess(), stack) != null;
     }
 
     @Override
     public void clearContent() {
+        state.clear();
     }
 
     @Override
@@ -254,7 +294,7 @@ public class AutoHammerBlockEntity extends BlockEntity implements com.itmecasey.
 
     @Override
     public int[] getSlotsForFace(Direction face) {
-        return face == Direction.DOWN ? new int[0] : new int[] {0};
+        return face == Direction.DOWN ? new int[0] : SLOTS;
     }
 
     @Override

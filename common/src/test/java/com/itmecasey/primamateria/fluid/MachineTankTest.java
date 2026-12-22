@@ -191,7 +191,7 @@ class MachineTankTest {
 
     // ---- casting tray ----
 
-    private static final TrayTank.Plan INGOT = new TrayTank.Plan(100, "minecraft:copper_ingot", 1, 40);
+    private static final TrayTank.Plan INGOT = new TrayTank.Plan(100, "minecraft:copper_ingot", 1, 40, false);
 
     private static TrayTank tray(TrayState s) {
         return new TrayTank(s, fluid -> fluid.equals(COPPER) ? INGOT : null);

@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:cobbled_deepslate",
-  "result": "#c:raw_materials/platinum",
-  "chance": 0.03,
-  "mesh_max": 1
-}

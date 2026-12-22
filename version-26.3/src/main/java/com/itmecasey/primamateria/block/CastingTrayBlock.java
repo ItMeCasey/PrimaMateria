@@ -1,6 +1,7 @@
 package com.itmecasey.primamateria.block;
 
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.ModShapes;
 import com.itmecasey.primamateria.blockentity.CastingTrayBlockEntity;
 import com.itmecasey.primamateria.machine.CrucibleLogic;
@@ -60,7 +61,7 @@ public class CastingTrayBlock extends BaseEntityBlock {
         if (level instanceof ServerLevel serverLevel) {
             return CrucibleLogic.useTray(serverLevel, pos, player, hand, stack);
         }
-        return InteractionResult.SUCCESS;
+        return MachineClicks.client(stack);
     }
 
     @Override

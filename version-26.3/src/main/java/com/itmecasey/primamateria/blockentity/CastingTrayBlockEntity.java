@@ -4,6 +4,8 @@ import com.itmecasey.primamateria.ModContent;
 import com.itmecasey.primamateria.crucible.TrayState;
 import com.itmecasey.primamateria.event.GameEvents;
 import com.itmecasey.primamateria.fluid.FluidLook;
+import com.itmecasey.primamateria.machine.LiveStacks;
+import com.itmecasey.primamateria.machine.Stored;
 import com.itmecasey.primamateria.recipe.CrucibleRecipes;
 import com.itmecasey.primamateria.util.Transfer;
 import com.itmecasey.primamateria.view.TrayView;
@@ -32,14 +34,35 @@ import net.minecraft.world.level.storage.ValueOutput;
  * One casting tray. A crucible against its side (or a bucket in a hand) pours into it, it cools, and then it holds the cast
  * item until a hand or a hopper takes it. It is a one-slot container that only gives items out.
  */
-public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer {
+public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer, Stored {
     private final TrayState state = new TrayState();
+    private boolean dirty;
+    private final LiveStacks results = new LiveStacks(1, new LiveStacks.Slots() {
+        @Override
+        public String item(int slot) {
+            return state.done() ? state.result() : "";
+        }
+
+        @Override
+        public int count(int slot) {
+            return state.done() ? state.count() : 0;
+        }
+
+        @Override
+        public void set(int slot, String item, int count) {
+            // The fluid stays with the result, so putting a stack back leaves the tray as it was.
+            state.restore(TrayView.Stage.DONE.ordinal(), state.fluid(), item, count, Math.max(1, state.cool()), state.ticks(), state.pattern());
+            dirty = true;
+            setChanged();
+        }
+    });
 
     public CastingTrayBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModContent.TRAY_BE, pos, blockState);
     }
 
     public TrayState state() {
+        results.absorb();
         return state;
     }
 
@@ -49,6 +72,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
     }
 
     public void changed() {
+        dirty = false;
         setChanged();
         if (level != null && !level.isClientSide()) {
             BlockState now = getBlockState();
@@ -58,7 +82,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     /** Starts a cast of {@code count} items (a crucible pours one, a bucket pours as many as it holds). */
     public boolean pour(String fluid, CrucibleRecipes.Cast cast, int count) {
-        boolean ok = state.fill(fluid, cast.result(), count, cast.time());
+        boolean ok = state.fill(fluid, cast.result(), count, cast.time(), cast.consumePattern());
         if (ok) {
             changed();
         }
@@ -73,6 +97,10 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     /** One server tick of cooling. Public so tests can run it directly. */
     public void tick(ServerLevel serverLevel) {
+        results.absorb();
+        if (dirty) {
+            changed();
+        }
         if (state.stage() == TrayView.Stage.EMPTY || state.done()) {
             return;
         }
@@ -82,7 +110,6 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
             GameEvents.CAST.fire(new GameEvents.Cast(
                     new GameEvents.Where(serverLevel, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), null),
                     cast.fluid(), cast.result(), cast.count()));
-            com.itmecasey.primamateria.ModSounds.play(serverLevel, worldPosition, "casting_tray.cool", 0.5F, 1.0F);
             changed();
         } else if (state.stage() != before) {
             changed();
@@ -115,6 +142,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        results.absorb();
         output.putInt("Stage", state.stage().ordinal());
         output.putString("Fluid", state.fluid());
         output.putString("Result", state.result());
@@ -122,6 +150,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
         output.putInt("Cool", state.cool());
         output.putInt("Ticks", state.ticks());
         output.putString("Pattern", state.pattern());
+        output.putBoolean("UsesPattern", state.usesPattern());
     }
 
     @Override
@@ -129,6 +158,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
         super.loadAdditional(input);
         state.restore(input.getIntOr("Stage", 0), input.getStringOr("Fluid", ""), input.getStringOr("Result", ""), input.getIntOr("Count", 0),
                 input.getIntOr("Cool", 1), input.getIntOr("Ticks", 0), input.getStringOr("Pattern", ""));
+        state.restoreUsesPattern(input.getBooleanOr("UsesPattern", false));
     }
 
     @Override
@@ -149,54 +179,46 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
     }
 
     @Override
+    public boolean hasStored() {
+        return state().done() || (state.stage() == TrayView.Stage.EMPTY && state.hasPattern());
+    }
+
+    @Override
+    public ItemStack takeStored() {
+        ItemStack out = ItemStack.EMPTY;
+        if (state().done()) {
+            String item = state.result();
+            out = Transfer.stackOf(item, state.removeCount(state.count()));
+        } else if (state.stage() == TrayView.Stage.EMPTY && state.hasPattern()) {
+            out = Transfer.stackOf(state.clearPattern(), 1);
+        }
+        changed();
+        return out;
+    }
+
+    @Override
     public boolean isEmpty() {
-        return !state.done();
+        return !state().done();
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        return slot == 0 && state.done() ? Transfer.stackOf(state.result(), state.count()) : ItemStack.EMPTY;
+        return results.get(slot);
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        if (slot != 0 || !state.done()) {
-            return ItemStack.EMPTY;
-        }
-        String item = state.result();
-        int taken = state.removeCount(amount);
-        if (taken > 0) {
-            changed();
-        }
-        return Transfer.stackOf(item, taken);
+        return results.take(slot, amount);
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        if (slot != 0 || !state.done()) {
-            return ItemStack.EMPTY;
-        }
-        String item = state.result();
-        int taken = state.removeCount(state.count());
-        return Transfer.stackOf(item, taken);
+        return results.take(slot, Integer.MAX_VALUE);
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (slot != 0) {
-            return;
-        }
-        if (stack.isEmpty()) {
-            if (state.done()) {
-                state.reset();
-                changed();
-            }
-            return;
-        }
-        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        state.restore(TrayView.Stage.DONE.ordinal(), state.fluid(), id, stack.getCount(), Math.max(1, state.cool()), state.ticks(),
-                state.pattern());
-        changed();
+        results.set(slot, stack);
     }
 
     @Override
@@ -206,6 +228,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     @Override
     public void clearContent() {
+        state.reset();
     }
 
     @Override
@@ -225,7 +248,7 @@ public class CastingTrayBlockEntity extends BlockEntity implements com.itmecasey
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) {
-        return slot == 0 && state.done();
+        return slot == 0 && state().done();
     }
 
     // ---- renderer access ----

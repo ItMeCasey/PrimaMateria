@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:gravel",
-  "result": "minecraft:diamond",
-  "chance": 0.02,
-  "mesh_max": 1
-}

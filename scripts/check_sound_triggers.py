@@ -24,8 +24,10 @@ text = "\n".join(p.read_text(encoding="utf-8") for p in sources)
 problems = []
 sounds = ids("SOUNDS")
 table = json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8"))
+# registered so old worlds and resource packs keep their id, but no longer played (the pack's #68)
+SILENT = {"casting_tray.cool"}
 for s in sounds:
-    if f'"{s}"' not in text:
+    if f'"{s}"' not in text and s not in SILENT:
         problems.append(f"sound {s} has no trigger in the code")
     if s not in table:
         problems.append(f"sound {s} has no entry in sounds.json")

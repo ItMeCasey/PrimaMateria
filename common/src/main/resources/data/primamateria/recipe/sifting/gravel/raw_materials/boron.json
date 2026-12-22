@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:gravel",
-  "result": "#c:raw_materials/boron",
-  "chance": 0.03,
-  "mesh_max": 1
-}

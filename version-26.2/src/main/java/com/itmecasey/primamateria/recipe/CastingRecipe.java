@@ -22,13 +22,14 @@ import net.minecraft.world.level.Level;
  * after it has cooled. When {@code pattern} is omitted it defaults to {@code primamateria:ingot_pattern}. Other mods and
  * datapacks can specify any pattern item id to extend casting trays cleanly.
  */
-public record CastingRecipe(Identifier fluid, Identifier pattern, int amount, Identifier result, int time) implements Recipe<NoInput> {
+public record CastingRecipe(Identifier fluid, Identifier pattern, int amount, Identifier result, int time, boolean consumePattern) implements Recipe<NoInput> {
     public static final MapCodec<CastingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Identifier.CODEC.fieldOf("fluid").forGetter(CastingRecipe::fluid),
             Identifier.CODEC.optionalFieldOf("pattern", ModContent.id(Ids.INGOT_PATTERN)).forGetter(CastingRecipe::pattern),
             Codec.intRange(1, 4000).fieldOf("amount").forGetter(CastingRecipe::amount),
             ItemRef.CODEC.fieldOf("result").forGetter(CastingRecipe::result),
-            Codec.intRange(1, 72000).fieldOf("time").forGetter(CastingRecipe::time))
+            Codec.intRange(1, 72000).fieldOf("time").forGetter(CastingRecipe::time),
+            Codec.BOOL.optionalFieldOf("consume_pattern", false).forGetter(CastingRecipe::consumePattern))
             .apply(i, CastingRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CastingRecipe> STREAM_CODEC = StreamCodec.of(
@@ -38,9 +39,10 @@ public record CastingRecipe(Identifier fluid, Identifier pattern, int amount, Id
                 buf.writeVarInt(r.amount);
                 buf.writeUtf(r.result.toString());
                 buf.writeVarInt(r.time);
+                buf.writeBoolean(r.consumePattern);
             },
             buf -> new CastingRecipe(Identifier.parse(buf.readUtf()), Identifier.parse(buf.readUtf()),
-                    buf.readVarInt(), Identifier.parse(buf.readUtf()), buf.readVarInt()));
+                    buf.readVarInt(), Identifier.parse(buf.readUtf()), buf.readVarInt(), buf.readBoolean()));
 
     public static final RecipeSerializer<CastingRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     public static final RecipeType<CastingRecipe> TYPE = new RecipeType<>() {

@@ -20,6 +20,9 @@ public final class PrimaClient {
 
     public static void install() {
         BarelyCoreClient.configScreen(Ids.MODID);
+        // the recipe lookup a dedicated server sent is dropped when the player leaves it
+        BarelyCoreClient.clientLeave(com.itmecasey.primamateria.data.LookupSync::onDisconnect);
+        BarelyCoreClient.blockTint(new FillTint(), () -> ModContent.block(Ids.SIEVE));
         BarelyCoreClient.blockEntityRenderer(() -> ModAnim.SIEVE_PREVIEW, SieveRenderer<SievePreviewBlockEntity>::new);
         BarelyCoreClient.blockEntityRenderer(() -> ModContent.SIEVE_BE, SieveRenderer<SieveBlockEntity>::new);
         BarelyCoreClient.blockEntityRenderer(() -> ModContent.BARREL_BE, MachineRenderer<BarrelBlockEntity>::new);

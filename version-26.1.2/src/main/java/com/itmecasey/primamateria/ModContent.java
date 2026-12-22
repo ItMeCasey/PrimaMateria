@@ -173,6 +173,14 @@ public final class ModContent {
                         props.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1));
             }
         }
+        if (name.equals(Ids.CLAY_BUCKET)) {
+            return new com.itmecasey.primamateria.item.ClayBucketItem(net.minecraft.world.level.material.Fluids.EMPTY, props.stacksTo(16));
+        }
+        if (name.equals(Ids.CLAY_WATER_BUCKET) || name.equals(Ids.CLAY_LAVA_BUCKET)) {
+            return new com.itmecasey.primamateria.item.ClayBucketItem(name.equals(Ids.CLAY_WATER_BUCKET)
+                    ? net.minecraft.world.level.material.Fluids.WATER : net.minecraft.world.level.material.Fluids.LAVA,
+                    props.craftRemainder(item(Ids.CLAY_BUCKET)).stacksTo(1));
+        }
         if (Ids.MESHES.contains(name)) {
             return new Item(props.stacksTo(1));
         }
@@ -267,7 +275,7 @@ public final class ModContent {
      * one item (ingot, nugget, dust or raw material) in the metal's convention tags. Metals of mods that are not installed have
      * none, so their buckets are hidden instead of listed with no way to make them.
      */
-    private static boolean obtainable(String itemName) {
+    public static boolean obtainable(String itemName) {
         for (com.itmecasey.primamateria.fluid.Metals.Metal metal : com.itmecasey.primamateria.fluid.Metals.ALL) {
             if (itemName.equals(metal.fluid() + "_bucket")) {
                 if (VANILLA_METALS.contains(metal.id())) {

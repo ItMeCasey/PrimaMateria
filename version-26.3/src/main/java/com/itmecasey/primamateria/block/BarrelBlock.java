@@ -1,6 +1,7 @@
 package com.itmecasey.primamateria.block;
 
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.ModShapes;
 import com.itmecasey.primamateria.barrel.BarrelLogic;
 import com.itmecasey.primamateria.barrel.BarrelState;
@@ -73,7 +74,7 @@ public class BarrelBlock extends BaseEntityBlock {
         if (level instanceof ServerLevel serverLevel) {
             return BarrelLogic.interact(serverLevel, pos, player, hand, stack);
         }
-        return InteractionResult.SUCCESS;
+        return MachineClicks.client(stack);
     }
 
     @Override

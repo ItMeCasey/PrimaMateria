@@ -6,6 +6,7 @@ import com.itmecasey.primamateria.crucible.CrucibleState;
 import com.itmecasey.primamateria.data.HeatSources;
 import com.itmecasey.primamateria.event.GameEvents;
 import com.itmecasey.primamateria.fluid.FluidLook;
+import com.itmecasey.primamateria.machine.Stored;
 import com.itmecasey.primamateria.recipe.CrucibleRecipes;
 import com.itmecasey.primamateria.util.Transfer;
 import com.itmecasey.primamateria.view.CrucibleView;
@@ -31,10 +32,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * One crucible: the fluid it holds, the solids waiting to melt, and the heat of the block below. It melts the solids, and pours
- * its fluid into casting trays against its four sides. It is also a one-slot container so hoppers can drop solids in (the slot
- * always reads empty; an item is taken the moment it is offered).
+ * its fluid into casting trays against its four sides. It is also a container with one slot per solid: hoppers and pipes fill
+ * it from above and the sides.
  */
-public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer {
+public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer, Stored {
     private final CrucibleState state = new CrucibleState();
     private int heat;
     private boolean dirty;
@@ -92,6 +93,9 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
     public void tick(ServerLevel serverLevel) {
         if (state.empty()) {
             heat = 0;
+            if (dirty) {
+                changed();
+            }
             return;
         }
         heat = HeatSources.heatAt(serverLevel, worldPosition.below());
@@ -190,39 +194,68 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    // ---- hoppers ----
+    // ---- the item slots ----
+
+    private static final int[] SLOTS = java.util.stream.IntStream.range(0, CrucibleState.SOLID_SLOTS).toArray();
+
+    /** True when a solid can be taken out: any but the one that is partly melted. */
+    @Override
+    public boolean hasStored() {
+        return state.solidCount() > (state.melting(0) ? 1 : 0);
+    }
+
+    /** The last kind of solid, up to a stack of it. */
+    @Override
+    public ItemStack takeStored() {
+        String id = state.removeLastSolid();
+        if (id == null) {
+            return ItemStack.EMPTY;
+        }
+        int count = 1;
+        for (int i = CrucibleState.SOLID_SLOTS - 1; i >= 0; i--) {
+            if (state.solidAt(i).equals(id) && !state.melting(i)) {
+                state.setSolid(i, "");
+                count++;
+            }
+        }
+        changed();
+        return Transfer.stackOf(id, count);
+    }
 
     @Override
     public int getContainerSize() {
-        return 1;
+        return CrucibleState.SOLID_SLOTS;
     }
 
     @Override
     public boolean isEmpty() {
-        return true;
+        return state.solidCount() == 0;
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        return ItemStack.EMPTY;
+        return Transfer.stackOf(state.solidAt(slot), 1);
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        return ItemStack.EMPTY;
+        return amount < 1 ? ItemStack.EMPTY : removeItemNoUpdate(slot);
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        return ItemStack.EMPTY;
+        ItemStack out = state.melting(slot) ? ItemStack.EMPTY : getItem(slot);
+        if (!out.isEmpty()) {
+            setItem(slot, ItemStack.EMPTY);
+        }
+        return out;
     }
 
-    /** A hopper offers a solid: it goes straight into the buffer. */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (canPlaceItem(slot, stack) && state.addSolid(Transfer.itemId(stack))) {
-            changed();
-        }
+        state.setSolid(slot, stack.isEmpty() ? "" : Transfer.itemId(stack));
+        setChanged();
+        dirty = true;
     }
 
     @Override
@@ -232,12 +265,16 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return stack.getCount() == 1 && level instanceof ServerLevel serverLevel && state.canAddSolid()
+        return slot >= 0 && slot < getContainerSize() && state.solidAt(slot).isEmpty() && level instanceof ServerLevel serverLevel
                 && CrucibleRecipes.meltFor(serverLevel.recipeAccess(), stack) != null;
     }
 
     @Override
     public void clearContent() {
+        for (int i = 0; i < CrucibleState.SOLID_SLOTS; i++) {
+            state.setSolid(i, "");
+        }
+        dirty = true;
     }
 
     @Override
@@ -247,7 +284,7 @@ public class CrucibleBlockEntity extends BlockEntity implements com.itmecasey.pr
 
     @Override
     public int[] getSlotsForFace(Direction face) {
-        return face == Direction.DOWN ? new int[0] : new int[] {0};
+        return face == Direction.DOWN ? new int[0] : SLOTS;
     }
 
     @Override

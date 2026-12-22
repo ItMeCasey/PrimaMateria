@@ -61,7 +61,21 @@ public final class Transfer {
 
     /** Puts a stack into a container from above; returns what did not fit. */
     public static ItemStack insert(@Nullable Container target, ItemStack stack) {
-        return target == null ? stack : HopperBlockEntity.addItem(null, target, stack, Direction.UP);
+        if (target == null) {
+            return stack;
+        }
+        // The game puts a whole stack in a free slot without asking how much the slot holds.
+        ItemStack left = stack.copy();
+        int max = Math.max(1, target.getMaxStackSize(stack));
+        while (!left.isEmpty()) {
+            int n = Math.min(max, left.getCount());
+            ItemStack back = HopperBlockEntity.addItem(null, target, left.copyWithCount(n), Direction.UP);
+            left.shrink(n - back.getCount());
+            if (!back.isEmpty()) {
+                break;
+            }
+        }
+        return left;
     }
 
     /**
@@ -84,7 +98,8 @@ public final class Transfer {
         return HopperBlockEntity.getContainerAt(level, pos.below());
     }
 
-    /** An item entity on top of the block: it hops toward the player when there is one, and falls just under the block otherwise. */
+    /** An item entity on top of the block: it hops toward the player when there is one, otherwise it falls out below, or hops off the top
+     * when the space below is solid. */
     public static void spawn(ServerLevel level, BlockPos pos, ItemStack stack, @Nullable Player player) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 1.05;
@@ -96,8 +111,12 @@ public final class Transfer {
                 to = to.normalize().scale(0.18);
             }
             velocity = new Vec3(to.x, 0.2, to.z);
-        } else {
+        } else if (level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) {
             y = pos.getY() - 0.1;
+        } else {
+            // something solid is right below: the item hops off the top instead of being stuck in or under the block
+            double angle = level.getRandom().nextDouble() * Math.PI * 2;
+            velocity = new Vec3(Math.cos(angle) * 0.12, 0.2, Math.sin(angle) * 0.12);
         }
         ItemEntity entity = new ItemEntity(level, x, y, z, stack, velocity.x, velocity.y, velocity.z);
         entity.setDefaultPickUpDelay();

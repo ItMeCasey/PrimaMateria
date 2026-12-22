@@ -79,6 +79,7 @@ public final class SelfTest {
             DriveSelfTest.run(server, server.overworld());
             loaderChecks.accept(server);
             CrucibleSelfTest.run(server, server.overworld());
+            StorageSelfTest.run(server, server.overworld());
             // each feature adds one line here: FeatureSelfTest.run(server, server.overworld());
             failures += IntegrationCheck.run(server);
             WorldSelfTest.run(server, server.overworld());
@@ -120,7 +121,7 @@ public final class SelfTest {
             verdict("sound_registered_" + name, BuiltInRegistries.SOUND_EVENT.containsKey(ModContent.id(name)), name);
         }
         verdict("creative_tab_registered", BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(ModContent.id(Ids.CREATIVE_TAB)), Ids.CREATIVE_TAB);
-        verdict("id_counts", ModContent.BLOCKS.size() == 12 && ModContent.ITEMS.size() == 12 + 31 - 3 + com.itmecasey.primamateria.fluid.Metals.ALL.size(),
+        verdict("id_counts", ModContent.BLOCKS.size() == 12 && ModContent.ITEMS.size() == 12 + 35 - 3 + com.itmecasey.primamateria.fluid.Metals.ALL.size(),
                 ModContent.BLOCKS.size() + " blocks, " + ModContent.ITEMS.size() + " items, " + ModContent.SOUNDS.size() + " sounds");
     }
 

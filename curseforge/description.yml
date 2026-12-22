@@ -14,6 +14,10 @@ sections:
 
     - **Crucible and casting tray** to melt dust and pour ingots.
 
+    - **Hoppers and pipes** fill and empty every machine.
+
+    - **Clay buckets** for water and lava before the first iron.
+
     - **Drives** that shake the sieves for you.
 
     - **A Void Island world type** to start on.'
@@ -28,7 +32,7 @@ sections:
     - Datapacks, KubeJS and ModJS can change every recipe and drop'
 faq:
 - - Does it need any other mod?
-  - No.
+  - Yes, Barely Core.
 - - Can I use it in my modpack?
   - Yes.
 series: ItMeCasey

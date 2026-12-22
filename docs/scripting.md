@@ -154,6 +154,8 @@ PrimaMateria.sifting.removeAll()
 PrimaMateria.sifting.add({ input: 'minecraft:gravel', result: 'minecraft:flint', chance: 0.5, mesh_min: 1 })
 ```
 
+A casting recipe with `consume_pattern: true` uses up the pattern in the tray when the cast is done; without it the pattern stays.
+
 ### Config
 
 `PrimaMateria.config.get('sieve.max_load')` returns the setting as text, `.number(key)` as a number and `.bool(key)` as true or false. It is read only. An unknown key returns an empty text.

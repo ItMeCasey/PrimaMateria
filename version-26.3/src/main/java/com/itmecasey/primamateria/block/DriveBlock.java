@@ -1,11 +1,11 @@
 package com.itmecasey.primamateria.block;
 
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.ModShapes;
 import com.itmecasey.primamateria.StateProps;
 import com.itmecasey.primamateria.blockentity.DriveBlockEntity;
 import com.itmecasey.primamateria.event.GameEvents;
-import com.itmecasey.primamateria.util.Transfer;
 import com.itmecasey.primamateria.view.DriveKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The windup, furnace and powered drives (one class, three kinds). A drive sits under a sieve or an auto hammer and shakes it.
  * Windup: hold use to crank. Furnace: use fuel on it, or feed the side from a hopper. Powered: feed it energy. An empty hand takes
- * what is in the output buffer (on the windup drive, sneak with an empty hand, because an empty hand cranks).
+ * what is in the output buffer (on the windup drive, sneak, because an empty hand cranks).
  */
 public class DriveBlock extends BaseEntityBlock {
     private final DriveKind kind;
@@ -98,27 +98,19 @@ public class DriveBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof DriveBlockEntity be) {
-            if (player.isShiftKeyDown()) {
-                ItemStack fuel = be.takeFuel();
-                if (!fuel.isEmpty()) {
-                    Transfer.giveBack(player, fuel);
-                    return InteractionResult.SUCCESS;
-                }
-                return InteractionResult.PASS;
+            if (player.isSecondaryUseActive()) {
+                return MachineClicks.take(level, pos, player);
             }
             int taken = be.insertFuel(stack);
             if (taken <= 0) {
-                if (hit.getDirection() == Direction.UP && stack.getItem() instanceof net.minecraft.world.item.BlockItem && !be.isFuel(stack)) {
-                    return InteractionResult.PASS;
-                }
-                return InteractionResult.FAIL;
+                return be.isFuel(stack) ? InteractionResult.CONSUME : MachineClicks.refuse(stack);
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(taken);
             }
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.SUCCESS;
+        return MachineClicks.client(stack);
     }
 
     @Override
@@ -129,19 +121,14 @@ public class DriveBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof DriveBlockEntity be)) {
             return InteractionResult.PASS;
         }
-        if (kind == DriveKind.FURNACE && player.isShiftKeyDown()) {
-            ItemStack fuel = be.takeFuel();
-            if (!fuel.isEmpty()) {
-                Transfer.giveBack(player, fuel);
-                return InteractionResult.SUCCESS;
-            }
+        if (player.isSecondaryUseActive()) {
+            return MachineClicks.take(level, pos, player);
         }
-        boolean crank = kind == DriveKind.WINDUP && !player.isShiftKeyDown();
-        if (crank) {
+        if (kind == DriveKind.WINDUP) {
             be.wind(serverLevel, player, false);
             return InteractionResult.SUCCESS;
         }
-        if (!be.isEmpty() && be.freeSlots() < DriveBlockEntity.BUFFER) {
+        if (be.freeSlots() < DriveBlockEntity.BUFFER) {
             be.handBufferTo(player);
             return InteractionResult.SUCCESS;
         }

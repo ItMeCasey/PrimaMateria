@@ -1,6 +1,7 @@
 package com.itmecasey.primamateria.block;
 
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.ModShapes;
 import com.itmecasey.primamateria.StateProps;
 import com.itmecasey.primamateria.blockentity.SieveBlockEntity;
@@ -67,6 +68,14 @@ public class SieveBlock extends BaseEntityBlock {
                 : createTickerHelper(type, ModContent.SIEVE_BE, SieveBlockEntity::serverTick);
     }
 
+    /** A hopper or pipe put something in. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof SieveBlockEntity be) {
+            be.settle(level);
+        }
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
@@ -76,7 +85,7 @@ public class SieveBlock extends BaseEntityBlock {
         if (level instanceof ServerLevel serverLevel) {
             return SieveLogic.interact(serverLevel, pos, player, hand, stack);
         }
-        return InteractionResult.SUCCESS;
+        return MachineClicks.client(stack);
     }
 
     @Override

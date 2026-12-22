@@ -20,6 +20,7 @@ public final class TrayState {
     private int count;
     private int cool;
     private int ticks;
+    private boolean usesPattern;
 
     public TrayView.Stage stage() {
         return stage;
@@ -60,8 +61,22 @@ public final class TrayState {
         return stage == TrayView.Stage.EMPTY && !pattern.isEmpty();
     }
 
-    /** Starts a cast: the tray is poured into and then cools for {@code coolTicks}. */
     public boolean fill(String fluidId, String resultItem, int resultCount, int coolTicks) {
+        return fill(fluidId, resultItem, resultCount, coolTicks, false);
+    }
+
+    /** Whether the cast in the tray turns its pattern into the result, so the pattern is gone when it is done. */
+    public boolean usesPattern() {
+        return usesPattern;
+    }
+
+    /** Sets {@link #usesPattern} from a saved state, after {@link #restore}. */
+    public void restoreUsesPattern(boolean uses) {
+        usesPattern = uses && (stage == TrayView.Stage.FILLING || stage == TrayView.Stage.COOLING);
+    }
+
+    /** Starts a cast: the tray is poured into and then cools for {@code coolTicks}. */
+    public boolean fill(String fluidId, String resultItem, int resultCount, int coolTicks, boolean usesUpPattern) {
         if (!canAccept() || resultItem == null || resultItem.isEmpty() || resultCount < 1) {
             return false;
         }
@@ -71,6 +86,7 @@ public final class TrayState {
         count = resultCount;
         cool = Math.max(1, coolTicks);
         ticks = 0;
+        usesPattern = usesUpPattern;
         return true;
     }
 
@@ -85,6 +101,10 @@ public final class TrayState {
         }
         if (stage == TrayView.Stage.COOLING && ++ticks >= cool) {
             stage = TrayView.Stage.DONE;
+            if (usesPattern) {
+                pattern = "";
+                usesPattern = false;
+            }
             return new Cast(fluid, result, count);
         }
         return null;
@@ -139,6 +159,7 @@ public final class TrayState {
         count = 0;
         cool = 0;
         ticks = 0;
+        usesPattern = false;
     }
 
     public int cool() {

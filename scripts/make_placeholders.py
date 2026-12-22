@@ -111,7 +111,8 @@ ITEMS = {
     "quartz_seed": ("Quartz Seed", False), "amethyst_seed": ("Amethyst Seed", False), "lapis_seed": ("Lapis Seed", False),
     "diamond_seed": ("Diamond Seed", False), "emerald_seed": ("Emerald Seed", False),
     "raw_crucible": ("Unfired Crucible", False), "raw_casting_tray": ("Unfired Casting Tray", False),
-    "raw_clay_barrel": ("Unfired Clay Barrel", False), "brine_bucket": ("Brine Bucket", False),
+    "raw_clay_barrel": ("Unfired Clay Barrel", False), "raw_clay_bucket": ("Unfired Clay Bucket", False),
+    "clay_bucket": ("Clay Bucket", False), "clay_water_bucket": ("Clay Water Bucket", False), "clay_lava_bucket": ("Clay Lava Bucket", False), "brine_bucket": ("Brine Bucket", False),
     "molten_copper_bucket": ("Molten Copper Bucket", False), "molten_iron_bucket": ("Molten Iron Bucket", False),
     "molten_gold_bucket": ("Molten Gold Bucket", False),
 }

@@ -4,6 +4,7 @@ import com.itmecasey.primamateria.Settings;
 import com.itmecasey.primamateria.blockentity.SieveBlockEntity;
 import com.itmecasey.primamateria.data.Meshes;
 import com.itmecasey.primamateria.event.GameEvents;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.recipe.PrimaRecipes;
 import com.itmecasey.primamateria.sift.Drop;
 import com.itmecasey.primamateria.sift.DropRoller;
@@ -80,7 +81,11 @@ public final class SieveLogic {
         if (!(level.getBlockEntity(pos) instanceof SieveBlockEntity be)) {
             return InteractionResult.PASS;
         }
+        be.settle(level);
         SiftState state = be.state();
+        if (player.isSecondaryUseActive()) {
+            return MachineClicks.take(level, pos, player);
+        }
         if (!stack.isEmpty()) {
             Meshes.Mesh mesh = Meshes.get(itemId(stack));
             if (mesh != null && !state.filled()) {
@@ -92,18 +97,14 @@ public final class SieveLogic {
                     putIn(level, pos, be, player, stack);
                     return InteractionResult.SUCCESS;
                 }
-                return InteractionResult.FAIL;
+                return MachineClicks.refuse(stack);
             }
         }
-        if (state.filled()) {
+        if (state.filled() && !MachineClicks.placesBesideMachines(stack)) {
             shakeTogether(level, pos, be, player, stack);
             return InteractionResult.SUCCESS;
         }
-        if (stack.isEmpty() && player.isShiftKeyDown() && state.hasMesh()) {
-            takeMesh(level, pos, be, player);
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        return MachineClicks.refuse(stack);
     }
 
     private static void fitMesh(ServerLevel level, BlockPos pos, SieveBlockEntity be, Player player, ItemStack stack, Meshes.Mesh mesh) {
@@ -112,13 +113,6 @@ public final class SieveLogic {
         state.setMesh(mesh.item(), mesh.tier(), mesh.speed());
         giveBack(player, old);
         consume(player, stack);
-        be.changed();
-    }
-
-    private static void takeMesh(ServerLevel level, BlockPos pos, SieveBlockEntity be, Player player) {
-        ItemStack back = stackOf(be.state().meshId(), 1);
-        be.state().setMesh("", 0, 1.0);
-        giveBack(player, back);
         be.changed();
     }
 
@@ -154,7 +148,7 @@ public final class SieveLogic {
         if (!sifts.siftableForTier(state.meshTier())) {
             return false;
         }
-        long seed = level.getRandom().nextLong();
+        long seed = state.seedKept() ? state.seed() : level.getRandom().nextLong();
         DropRoller.Rolled rolled = DropRoller.roll(sifts.drops(), sifts.residue(), state.meshTier(),
                 Settings.getDouble("sieve.drop_multiplier"), new Random(seed));
         boolean started = state.start(itemId(source), rolled, Settings.getInt("sieve.shakes_per_block"), seed);
@@ -238,12 +232,13 @@ public final class SieveLogic {
 
     /**
      * Drops go into the container below the sieve when it takes them and otherwise hop off the tray toward the player;
-     * residue falls straight down.
+     * residue falls straight down when the space below is open and hops off with the drops when it is not.
      */
     private static void deliver(ServerLevel level, BlockPos pos, @Nullable Player player, List<Drop> drops, List<Drop> residue) {
         Container below = Transfer.below(level, pos);
         Transfer.deliver(level, pos, below, player, drops);
-        Transfer.deliver(level, pos, below, null, residue);
+        boolean openBelow = level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
+        Transfer.deliver(level, pos, below, openBelow ? null : player, residue);
     }
 
     // ---- small effects ----

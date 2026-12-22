@@ -19,7 +19,7 @@ PM = "primamateria:"
 def merge_drops(table):
     """Given [(result, {tier: (count, chance), ...}), ...], return [(result, count, chance, lo, hi), ...]."""
     out = []
-    for result, tiers in table:
+    for result, tiers in gated(table):
         cur = None
         for t in range(1, 6):
             val = tiers.get(t)
@@ -69,11 +69,29 @@ BOP_SAPLINGS = [
 ]
 ARS_SAPLINGS = ["blue_archwood_sapling", "red_archwood_sapling", "purple_archwood_sapling", "green_archwood_sapling"]
 
+# The coarsest mesh each metal and gem comes through, whatever the block: cloth 1, copper 2, iron 3, diamond 4, netherite 5.
+# Copper is the only metal cloth finds. The rows below hold the chance per mesh; this cuts off the meshes that are too coarse.
+GATES = {
+    MC + "iron_nugget": 2, PM + "iron_dust": 2, MC + "redstone": 2, MC + "lapis_lazuli": 2, MC + "quartz": 2,
+    MC + "gold_nugget": 3, MC + "raw_gold": 3, PM + "gold_dust": 3, MC + "amethyst_shard": 3, MC + "diamond": 3,
+    MC + "emerald": 4, MC + "ancient_debris": 4, AE2 + "certus_quartz_crystal": 2, AE2 + "charged_certus_quartz_crystal": 3,
+    **{raw_tag(m): 2 for m in ("tin", "aluminum", "zinc", "lead", "nickel")},
+    **{raw_tag(m): 3 for m in ("silver", "osmium", "magnesium", "boron", "thorium", "uranium", "lithium", "cobalt")},
+    **{raw_tag(m): 4 for m in ("iridium", "platinum")},
+}
+
+
+def gated(table):
+    return [(r, {t: v for t, v in tiers.items() if t >= GATES.get(r, 1)}) for r, tiers in table]
+
+
 # input item -> list of (result, count (n or (min, max)), chance, mesh_min, mesh_max)  ; mesh_max 0 = no limit
 SIFTING = {
     "dirt": (MC + "dirt", merge_drops([
         by_tier(PM + "rock_chip", [((2, 6), 0.84), ((2, 6), 0.84), ((3, 7), 0.87), ((3, 7), 0.89), ((2, 5), 0.65)]),
         flat(PM + "plant_fiber", 1, 0.15, 1, 5),
+        flat(PM + "copper_dust", 1, 0.05, 1, 5),
+        flat(MC + "coal", 1, 0.05, 1, 5),
         flat(MC + "bone_meal", 1, 0.08, 1, 5),
         by_tier(MC + "flint", [(1, 0.25), (1, 0.30), (1, 0.30), ((1, 2), 0.45), ((1, 2), 0.60)]),
         by_tier(MC + "wheat_seeds", [(1, 0.125), (1, 0.15), (1, 0.20), None, None]),
@@ -295,11 +313,10 @@ def main():
         shutil.rmtree(DATA / sub, ignore_errors=True)
     n = 0
     for name, (item, drops) in SIFTING.items():
-        seen = {}
         for result, count, chance, lo, hi in drops:
             short = result.split(":")[1]
-            seen[short] = seen.get(short, 0) + 1
-            file = short if seen[short] == 1 else f"{short}_{seen[short]}"
+            # the number is the coarsest mesh, so a datapack's override keeps meaning the same drop
+            file = f"{short}_{lo}" if lo > 1 else short
             body = {"type": PM + "sifting", "input": item, "result": result, "chance": chance}
             if count != 1:
                 body["count"] = count_field(count)

@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "common/src/main/resources/assets/primamateria/textures"
-ARTIFACTS = Path(r"C:\Users\casey\.gemini\antigravity\brain\d840e98f-4f4b-4031-ad62-8cea34011de0")
+ARTIFACTS = Path.home() / ".gemini/antigravity/brain/d840e98f-4f4b-4031-ad62-8cea34011de0"
 
 MATERIALS_IMG = ARTIFACTS / "prima_materials_sheet_v2_1797603678016.jpg"
 HAMMERS_MESHES_IMG = ARTIFACTS / "prima_hammers_meshes_sheet_1797604220827.jpg"

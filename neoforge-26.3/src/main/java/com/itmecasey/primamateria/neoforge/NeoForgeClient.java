@@ -21,19 +21,6 @@ public final class NeoForgeClient {
         PrimaClient.install();
     }
 
-    /** The recipe lookup a dedicated server sent is dropped when the player leaves it. */
-    // core-bypass: BarelyCoreEvents does not wrap client network LoggingOut
-    @SubscribeEvent
-    public static void loggedOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
-        com.itmecasey.primamateria.data.LookupSync.onDisconnect();
-    }
-
-    // core-bypass: BarelyCoreClient does not wrap RegisterColorHandlersEvent.BlockTintSources
-    @SubscribeEvent
-    public static void tints(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) {
-        event.register(java.util.List.of(new com.itmecasey.primamateria.client.FillTint()), com.itmecasey.primamateria.ModContent.block(com.itmecasey.primamateria.Ids.SIEVE));
-    }
-
     // core-bypass: BarelyCoreClient does not wrap RegisterParticleProvidersEvent
     @SubscribeEvent
     public static void particles(RegisterParticleProvidersEvent event) {

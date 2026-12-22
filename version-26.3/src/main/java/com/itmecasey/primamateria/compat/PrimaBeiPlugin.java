@@ -125,8 +125,28 @@ public class PrimaBeiPlugin implements IBeiPlugin {
         }
     }
 
+    /** Takes the molten buckets of metals nothing here can make out of BEI's item list, as the creative tab does. */
+    private static void hideUnobtainable() {
+        try {
+            Class<?> hidden = Class.forName("com.itmecasey.bei.compat.JeiHidden");
+            java.lang.reflect.Method hide = hidden.getMethod("hideItem", String.class);
+            java.lang.reflect.Method show = hidden.getMethod("showItem", String.class);
+            boolean changed = false;
+            for (String fluid : Ids.FLUIDS) {
+                String bucket = fluid + "_bucket";
+                changed |= (Boolean) (com.itmecasey.primamateria.ModContent.obtainable(bucket) ? show : hide).invoke(null, Ids.full(bucket));
+            }
+            if (changed) {
+                Class.forName("com.itmecasey.bei.client.Groups").getMethod("refresh").invoke(null);
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            // a BEI without the hidden list shows them all
+        }
+    }
+
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        hideUnobtainable();
         for (Cards.Card card : Cards.all(com.itmecasey.primamateria.data.LookupBuilder.filterAvailable(RecipeLookup.get()))) {
             RecipeCategory category = category(card.category());
             CustomRecipe.Builder b = CustomRecipe.builder().id(card.id()).data(card);

@@ -6,6 +6,8 @@ import com.itmecasey.primamateria.barrel.BarrelLogic;
 import com.itmecasey.primamateria.barrel.BarrelState;
 import com.itmecasey.primamateria.block.BarrelBlock;
 import com.itmecasey.primamateria.event.GameEvents;
+import com.itmecasey.primamateria.machine.LiveStacks;
+import com.itmecasey.primamateria.machine.Stored;
 import com.itmecasey.primamateria.sift.Drop;
 import com.itmecasey.primamateria.util.Transfer;
 import com.itmecasey.primamateria.view.BarrelView;
@@ -29,13 +31,36 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The data of one barrel (wooden or clay): its fluid or compost, what it is working on and what waits to be taken. It is also a
- * two-slot container for hoppers: slot 0 takes one item from above or the side (the slot always reads empty; the item is used the
- * moment it is offered), slot 1 shows the first finished result and can be taken from below.
+ * container: slot 0 takes one item from above or the sides and the barrel uses it on the next tick, the slots after it hold the
+ * finished results, which come out at the bottom.
  */
-public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer {
+public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, com.itmecasey.primamateria.anim.MachineViewSource, WorldlyContainer, Stored {
     private final BarrelState state;
     private long lastTick = -1;
     private boolean dirty;
+    /** How many results have a slot; more wait behind them. */
+    public static final int RESULT_SLOTS = 9;
+    /** An item a hopper or pipe put in that the barrel has not used yet. */
+    private ItemStack waiting = ItemStack.EMPTY;
+    private final LiveStacks results = new LiveStacks(RESULT_SLOTS, new LiveStacks.Slots() {
+        @Override
+        public String item(int slot) {
+            Drop d = state.resultAt(slot);
+            return d == null ? "" : d.item();
+        }
+
+        @Override
+        public int count(int slot) {
+            Drop d = state.resultAt(slot);
+            return d == null ? 0 : d.count();
+        }
+
+        @Override
+        public void set(int slot, String item, int count) {
+            state.setResultAt(slot, item, count);
+            lazyChanged();
+        }
+    });
 
     public BarrelBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModContent.BARREL_BE, pos, blockState);
@@ -43,6 +68,7 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
     }
 
     public BarrelState state() {
+        results.absorb();
         return state;
     }
 
@@ -100,6 +126,7 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
+        be.settle(serverLevel);
         long now = level.getGameTime();
         boolean busy = be.state.busy();
         if (!busy && (now & 7L) != 0L) {
@@ -150,6 +177,11 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
     public void preRemoveSideEffects(BlockPos pos, BlockState blockState) {
         super.preRemoveSideEffects(pos, blockState);
         if (level instanceof ServerLevel serverLevel) {
+            if (!waiting.isEmpty()) {
+                Containers.dropItemStack(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, waiting);
+                waiting = ItemStack.EMPTY;
+            }
+            results.absorb();
             Drop d;
             while ((d = state.takeResult()) != null) {
                 for (ItemStack stack : Transfer.split(d)) {
@@ -164,13 +196,16 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putString("Barrel", state.save());
+        output.putString("Barrel", state().save());
+        output.store("Waiting", ItemStack.OPTIONAL_CODEC, waiting);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         state.load(input.getStringOr("Barrel", ""));
+        results.forget();
+        waiting = input.read("Waiting", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -183,72 +218,101 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    // ---- hoppers ----
+    // ---- the item slots ----
+
+    private static final int[] ALL = java.util.stream.IntStream.rangeClosed(0, RESULT_SLOTS).toArray();
+    private static final int[] OUTPUT = java.util.stream.IntStream.rangeClosed(1, RESULT_SLOTS).toArray();
+
+    /** Uses the item a hopper or pipe put in, and moves the results up when a slot was emptied. */
+    public void settle(ServerLevel serverLevel) {
+        results.absorb();
+        results.forget();
+        state.closeGaps();
+        if (!waiting.isEmpty() && BarrelLogic.offer(serverLevel, this, waiting)) {
+            waiting.shrink(1);
+            setChanged();
+        }
+    }
+
+    @Override
+    public boolean hasStored() {
+        return !waiting.isEmpty() || state().hasResult();
+    }
+
+    @Override
+    public ItemStack takeStored() {
+        ItemStack out = waiting;
+        waiting = ItemStack.EMPTY;
+        Drop first = out.isEmpty() ? state().peekResult() : null;
+        if (first != null) {
+            Drop taken = state.takeResult(Math.max(1, Transfer.stackOf(first.item(), 1).getMaxStackSize()));
+            out = Transfer.stackOf(taken.item(), taken.count());
+        }
+        changed();
+        return out;
+    }
 
     @Override
     public int getContainerSize() {
-        // slot 0 takes an item from a hopper; every finished result waits in its own slot after it, so inventory viewers list all of them
-        return 1 + Math.max(1, state.pending().size());
+        return 1 + RESULT_SLOTS;
     }
 
     @Override
     public boolean isEmpty() {
-        return !state.hasResult();
+        return waiting.isEmpty() && !state().hasResult();
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        java.util.List<Drop> waiting = state.pending();
-        if (slot < 1 || slot > waiting.size()) {
-            return ItemStack.EMPTY;
-        }
-        Drop d = waiting.get(slot - 1);
-        ItemStack stack = Transfer.stackOf(d.item(), 1);
-        if (stack.isEmpty()) {
-            return stack;
-        }
-        stack.setCount(Math.min(d.count(), stack.getMaxStackSize()));
-        return stack;
+        return slot == 0 ? waiting : results.get(slot - 1);
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        if (slot < 1) {
-            return ItemStack.EMPTY;
+        if (slot > 0) {
+            return results.take(slot - 1, amount);
         }
-        Drop d = state.takeResultAt(slot - 1, amount);
-        if (d == null) {
-            return ItemStack.EMPTY;
-        }
-        lazyChanged();
-        return Transfer.stackOf(d.item(), d.count());
+        return amount < 1 ? ItemStack.EMPTY : removeItemNoUpdate(0);
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        return removeItem(slot, 64);
+        if (slot > 0) {
+            return results.take(slot - 1, Integer.MAX_VALUE);
+        }
+        ItemStack out = waiting;
+        waiting = ItemStack.EMPTY;
+        return out;
     }
 
-    /** A hopper offers an item: it is used at once. */
+    /** Only stored here: a pipe may be trying the move out and put the old stack back. The next tick uses it. */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (slot == 0 && level instanceof ServerLevel serverLevel) {
-            BarrelLogic.offer(serverLevel, this, stack);
+        if (slot == 0) {
+            waiting = stack;
+            setChanged();
+        } else {
+            results.set(slot - 1, stack);
         }
     }
 
+    /** How much goes in at a time; a result slot can hold more. */
     @Override
     public int getMaxStackSize() {
-        return 64;
+        return 1;
     }
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot == 0 && stack.getCount() == 1 && level instanceof ServerLevel serverLevel && BarrelLogic.accepts(serverLevel, this, stack);
+        return slot == 0 && waiting.isEmpty() && level instanceof ServerLevel serverLevel && BarrelLogic.accepts(serverLevel, this, stack);
     }
 
     @Override
     public void clearContent() {
+        waiting = ItemStack.EMPTY;
+        for (int i = 0; i < RESULT_SLOTS; i++) {
+            results.set(i, ItemStack.EMPTY);
+        }
     }
 
     @Override
@@ -258,14 +322,7 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public int[] getSlotsForFace(Direction face) {
-        if (face != Direction.DOWN) {
-            return new int[] {0};
-        }
-        int[] slots = new int[Math.max(1, state.pending().size())];
-        for (int i = 0; i < slots.length; i++) {
-            slots[i] = i + 1;
-        }
-        return slots;
+        return face == Direction.DOWN ? OUTPUT : ALL;
     }
 
     @Override
@@ -275,7 +332,7 @@ public class BarrelBlockEntity extends BlockEntity implements com.itmecasey.prim
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) {
-        return slot >= 1 && face == Direction.DOWN;
+        return slot >= 1;
     }
 
     // ---- renderer access ----

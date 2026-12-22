@@ -6,6 +6,7 @@ import com.itmecasey.primamateria.data.CompostValues;
 import com.itmecasey.primamateria.fluid.FluidBuckets;
 import com.itmecasey.primamateria.fluid.ItemFluids;
 import com.itmecasey.primamateria.fluid.FluidIds;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.recipe.BarrelRecipes;
 import com.itmecasey.primamateria.recipe.CompostingRecipe;
 import com.itmecasey.primamateria.sift.Drop;
@@ -74,8 +75,19 @@ public final class BarrelLogic {
     }
 
     /** Uses one of the item in the barrel (the caller takes it from the stack). Returns whether it was used. */
-    @SuppressWarnings("unchecked")
     public static boolean offer(ServerLevel level, BarrelBlockEntity be, ItemStack stack) {
+        boolean ok = use(level, be, stack);
+        if (ok) {
+            if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
+                level.playSound(null, be.getBlockPos(), SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            }
+            be.changed();
+        }
+        return ok;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean use(ServerLevel level, BarrelBlockEntity be, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -85,7 +97,7 @@ public final class BarrelLogic {
         }
         BarrelState state = be.state();
         String itemId = Transfer.itemId(stack);
-        boolean ok = switch (action.kind()) {
+        return switch (action.kind()) {
             case COMPOST -> {
                 CompostValues.Value v = (CompostValues.Value) action.payload();
                 BarrelRecipes.Held<CompostingRecipe> held = BarrelRecipes.composting(level.recipeAccess());
@@ -108,13 +120,6 @@ public final class BarrelLogic {
                 yield state.plantSeed(h.recipe().rule(h.id()), timeMult());
             }
         };
-        if (ok) {
-            if (com.itmecasey.primamateria.Settings.soundEnabled("barrel")) {
-                level.playSound(null, be.getBlockPos(), SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
-            }
-            be.changed();
-        }
-        return ok;
     }
 
     /**
@@ -179,6 +184,10 @@ public final class BarrelLogic {
         if (!(level.getBlockEntity(pos) instanceof BarrelBlockEntity be)) {
             return InteractionResult.PASS;
         }
+        be.settle(level);
+        if (player.isSecondaryUseActive()) {
+            return MachineClicks.take(level, pos, player);
+        }
         if (takeResult(level, be, player)) {
             return InteractionResult.SUCCESS;
         }
@@ -199,12 +208,16 @@ public final class BarrelLogic {
         }
         if (offer(level, be, stack)) {
             Transfer.consume(player, stack);
+            while (!stack.isEmpty() && use(level, be, stack)) {
+                Transfer.consume(player, stack);
+            }
+            be.changed();
             return InteractionResult.SUCCESS;
         }
         if (CompostValues.of(stack) != null) {
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        return MachineClicks.refuse(stack);
     }
 
     /** An empty hand takes the finished result (one kind at a time) into the inventory. */

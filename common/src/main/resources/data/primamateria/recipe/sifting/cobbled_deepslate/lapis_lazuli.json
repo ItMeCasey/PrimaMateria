@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:cobbled_deepslate",
-  "result": "minecraft:lapis_lazuli",
-  "chance": 0.04,
-  "mesh_max": 1
-}

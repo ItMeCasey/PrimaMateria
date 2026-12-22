@@ -1,0 +1,6 @@
+{
+  "type": "primamateria:sifting",
+  "input": "minecraft:dirt",
+  "result": "primamateria:copper_dust",
+  "chance": 0.05
+}

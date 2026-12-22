@@ -23,4 +23,6 @@ Our own BEI, SMWTI and ModJS have builds for all four targets.
 
 ## Other
 
-No gap is open here as of 2026.11.2. Molten metals and brine are real fluids with fluid handlers on the barrels, the crucible and the casting tray, and players of a dedicated server receive the recipe lookup. The items that still need Casey's decision are listed in `COMPLETION_REPORT.md`.
+Tanks of other mods do not see the clay bucket as a fluid container; it works on our machines and in the world.
+
+No other gap is open here as of 2026.11.2. Molten metals and brine are real fluids with fluid handlers on the barrels, the crucible and the casting tray, and players of a dedicated server receive the recipe lookup. The items that still need Casey's decision are listed in `COMPLETION_REPORT.md`.

@@ -3,11 +3,14 @@ package com.itmecasey.primamateria.fluid;
 import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStack;
 import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStorage;
 import com.itmecasey.barelycore.api.compat.BarelyCoreTransfers;
+import com.itmecasey.primamateria.item.ClayBucketItem;
 import java.util.Optional;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * How the machines fill and empty the item in a player's hand: through {@link BarelyCoreTransfers}, so a bucket, a tank item
@@ -24,6 +27,9 @@ public final class ItemFluids {
     public static Optional<Held> contents(ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();
+        }
+        if (stack.getItem() instanceof ClayBucketItem clay) {
+            return clay.content() == Fluids.EMPTY ? Optional.empty() : Optional.of(new Held(FluidIds.idOf(clay.content()), FluidBuckets.BUCKET_AMOUNT));
         }
         BarelyCoreFluidStorage storage = BarelyCoreTransfers.fluids(stack.copyWithCount(1));
         if (storage == null) {
@@ -52,6 +58,9 @@ public final class ItemFluids {
         if (stack.isEmpty() || f.isEmpty()) {
             return false;
         }
+        if (stack.getItem() instanceof ClayBucketItem clay) {
+            return clay.content() == Fluids.EMPTY && !ClayBucketItem.holding(f.get()).isEmpty();
+        }
         BarelyCoreFluidStorage storage = BarelyCoreTransfers.fluids(stack.copyWithCount(1));
         return storage != null && storage.insert(new BarelyCoreFluidStack(f.get(), FluidBuckets.BUCKET_AMOUNT), true) >= FluidBuckets.BUCKET_AMOUNT;
     }
@@ -61,6 +70,14 @@ public final class ItemFluids {
         Optional<Fluid> f = fluid == null || fluid.isEmpty() ? Optional.empty() : FluidIds.fluidOf(fluid);
         if (f.isEmpty() || player.getItemInHand(hand).isEmpty()) {
             return false;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof ClayBucketItem) {
+            if (!canFillWith(held, fluid)) {
+                return false;
+            }
+            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, ClayBucketItem.holding(f.get())));
+            return true;
         }
         BarelyCoreFluidStorage storage = BarelyCoreTransfers.fluids(player, hand);
         if (storage == null) {
@@ -73,8 +90,18 @@ public final class ItemFluids {
 
     /** Pours 1000 mB out of the hand item. */
     public static boolean drainHeld(Player player, InteractionHand hand) {
-        if (player.getItemInHand(hand).isEmpty()) {
+        ItemStack inHand = player.getItemInHand(hand);
+        if (inHand.isEmpty()) {
             return false;
+        }
+        if (inHand.getItem() instanceof ClayBucketItem clay) {
+            if (clay.content() == Fluids.EMPTY) {
+                return false;
+            }
+            if (!player.hasInfiniteMaterials()) {
+                player.setItemInHand(hand, ClayBucketItem.holding(Fluids.EMPTY));
+            }
+            return true;
         }
         BarelyCoreFluidStorage storage = BarelyCoreTransfers.fluids(player, hand);
         if (storage == null) {

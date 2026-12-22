@@ -2,6 +2,7 @@
   "type": "primamateria:sifting",
   "input": "minecraft:cobbled_deepslate",
   "result": "primamateria:gold_dust",
-  "chance": 0.15,
-  "mesh_min": 5
+  "chance": 0.13,
+  "mesh_min": 4,
+  "mesh_max": 4
 }

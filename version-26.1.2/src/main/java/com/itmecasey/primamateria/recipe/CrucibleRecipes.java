@@ -21,8 +21,8 @@ public final class CrucibleRecipes {
     /** Extensible item tag: any mod or datapack can tag pattern items here (or simply reference them in casting recipes). */
     public static final TagKey<Item> PATTERN_TAG = TagKey.create(Registries.ITEM, ModContent.id("casting_patterns"));
 
-    /** What a fluid + pattern casts into: the result item id, the fluid amount in mB and the cooling time in ticks. */
-    public record Cast(String result, int amount, int time) {
+    /** What a fluid + pattern casts into: the result item id, the fluid amount in mB and the cooling time in ticks and whether the pattern is used up. */
+    public record Cast(String result, int amount, int time, boolean consumePattern) {
     }
 
     private static final Map<String, Optional<CrucibleState.Melt>> MELTS = new ConcurrentHashMap<>();
@@ -136,7 +136,7 @@ public final class CrucibleRecipes {
                 if (r.fluid().equals(fluid) && r.pattern().equals(pattern)) {
                     String resolved = resolveRef(r.result());
                     if (resolved != null) {
-                        return Optional.of(new Cast(resolved, r.amount(), r.time()));
+                        return Optional.of(new Cast(resolved, r.amount(), r.time(), r.consumePattern()));
                     }
                 }
             }
@@ -145,7 +145,7 @@ public final class CrucibleRecipes {
         for (RecipeHolder<?> holder : recipes.getRecipes()) {
             if (holder.value() instanceof CastingRecipe r && r.fluid().toString().equals(fluid)
                     && r.pattern().toString().equals(pattern) && ItemRef.resolve(r.result()) != null) {
-                return Optional.of(new Cast(ItemRef.resolveText(r.result()), r.amount(), r.time()));
+                return Optional.of(new Cast(ItemRef.resolveText(r.result()), r.amount(), r.time(), r.consumePattern()));
             }
         }
         return Optional.empty();

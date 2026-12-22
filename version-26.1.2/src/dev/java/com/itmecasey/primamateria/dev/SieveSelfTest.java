@@ -68,8 +68,8 @@ final class SieveSelfTest {
         PrimaRecipes.Sifts gravel = PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(Items.GRAVEL));
         PrimaRecipes.Sifts dirt = PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(Items.DIRT));
         PrimaRecipes.Sifts stone = PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(ModContent.item(Ids.STONE_MEAL)));
-        SelfTest.verdict("sifting_recipes_loaded", gravel.drops().size() == 49 && gravel.residue().size() == 1 && dirt.drops().size() == 46
-                && stone.drops().size() == 40, gravel.drops().size() + " gravel, " + dirt.drops().size() + " dirt, " + stone.drops().size() + " dust");
+        SelfTest.verdict("sifting_recipes_loaded", gravel.drops().size() == 38 && gravel.residue().size() == 1 && dirt.drops().size() == 48
+                && stone.drops().size() == 39, gravel.drops().size() + " gravel, " + dirt.drops().size() + " dirt, " + stone.drops().size() + " dust");
         SelfTest.verdict("not_siftable", !PrimaRecipes.siftsFor(level.recipeAccess(), new ItemStack(Items.STONE)).siftable(), "stone");
 
         ServerPlayer player = SelfTest.testPlayer(server, level, "sievetest");
@@ -81,7 +81,7 @@ final class SieveSelfTest {
         level.setBlockAndUpdate(pos.below(), Blocks.CHEST.defaultBlockState());
         SieveBlockEntity be = placeSieve(level, pos);
         ItemStack gravelStack = new ItemStack(Items.GRAVEL, 5);
-        SelfTest.verdict("block_refused_without_mesh", SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, gravelStack) == InteractionResult.PASS
+        SelfTest.verdict("block_refused_without_mesh", SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, gravelStack) == InteractionResult.CONSUME
                 && gravelStack.getCount() == 5 && !be.state().filled(), "no mesh, stack kept");
         ItemStack mesh = new ItemStack(ModContent.item("cloth_mesh"));
         InteractionResult fitted = SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, mesh);
@@ -89,7 +89,7 @@ final class SieveSelfTest {
                 && level.getBlockState(pos).getValue(StateProps.MESH) == 1, be.state().meshId());
         ItemStack invalid = new ItemStack(Items.STONE, 2);
         SelfTest.verdict("invalid_sieve_input_blocked",
-                SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, invalid) == InteractionResult.FAIL
+                SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, invalid) == InteractionResult.CONSUME
                         && invalid.getCount() == 2 && !be.state().filled(), "stone blocked");
         SelfTest.verdict("block_goes_in_one_at_a_time", SieveLogic.interact(level, pos, player, InteractionHand.MAIN_HAND, gravelStack).consumesAction()
                 && gravelStack.getCount() == 4 && be.state().filled() && be.state().block().equals("minecraft:gravel")
@@ -119,7 +119,9 @@ final class SieveSelfTest {
         GameEvents.SIFTED.clear();
 
         // a hopper offering a block
-        boolean offered = HopperBlockEntity.addItem(null, be, new ItemStack(Items.GRAVEL), Direction.UP).isEmpty() && be.state().filled();
+        boolean offered = HopperBlockEntity.addItem(null, be, new ItemStack(Items.GRAVEL), Direction.UP).isEmpty() && be.getItem(0).is(Items.GRAVEL);
+        be.settle(level);
+        offered &= be.state().filled() && be.getItem(0).is(Items.GRAVEL);
         SelfTest.verdict("hopper_can_insert_one_block", offered, "filled " + be.state().filled());
         ItemStack second = HopperBlockEntity.addItem(null, be, new ItemStack(Items.GRAVEL), Direction.UP);
         SelfTest.verdict("hopper_cannot_insert_a_second", !second.isEmpty(), "returned " + second.getCount());

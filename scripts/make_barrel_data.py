@@ -180,6 +180,10 @@ def main():
     write(DATA / "recipe/raw_clay_barrel.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["C C", "C C", "CBC"],
                                                  "key": {"C": MC + "clay_ball", "B": MC + "clay"},
                                                  "result": {"id": PM + "raw_clay_barrel", "count": 1}})
+    write(DATA / "recipe/raw_clay_bucket.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["C C", " C "],
+                                                 "key": {"C": "minecraft:clay_ball"}, "result": {"id": PM + "raw_clay_bucket", "count": 1}})
+    write(DATA / "recipe/clay_bucket_smelting.json", {"type": "minecraft:smelting", "category": "misc", "cookingtime": 200, "experience": 0.1,
+                                                      "ingredient": PM + "raw_clay_bucket", "result": {"id": PM + "clay_bucket"}})
     write(DATA / "recipe/clay_barrel_smelting.json", {"type": "minecraft:smelting", "category": "misc", "cookingtime": 200, "experience": 0.1,
                                                       "ingredient": PM + "raw_clay_barrel", "result": {"id": PM + "clay_barrel"}})
     n += 3

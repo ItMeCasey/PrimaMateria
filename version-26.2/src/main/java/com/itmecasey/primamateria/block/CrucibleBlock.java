@@ -1,6 +1,7 @@
 package com.itmecasey.primamateria.block;
 
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.ModShapes;
 import com.itmecasey.primamateria.blockentity.CrucibleBlockEntity;
 import com.itmecasey.primamateria.machine.CrucibleLogic;
@@ -71,7 +72,7 @@ public class CrucibleBlock extends BaseEntityBlock {
         if (level instanceof ServerLevel serverLevel) {
             return CrucibleLogic.useCrucible(serverLevel, pos, player, hand, stack);
         }
-        return InteractionResult.SUCCESS;
+        return MachineClicks.client(stack);
     }
 
     @Override

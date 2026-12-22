@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:gravel",
-  "result": "#c:raw_materials/thorium",
-  "chance": 0.05,
-  "mesh_max": 1
-}

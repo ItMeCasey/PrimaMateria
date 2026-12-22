@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:cobbled_deepslate",
-  "result": "#c:raw_materials/osmium",
-  "chance": 0.06,
-  "mesh_max": 1
-}

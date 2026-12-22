@@ -49,13 +49,18 @@ public final class Ids {
     public static final String RAW_CRUCIBLE = "raw_crucible";
     public static final String RAW_CASTING_TRAY = "raw_casting_tray";
     public static final String RAW_CLAY_BARREL = "raw_clay_barrel";
+    public static final String RAW_CLAY_BUCKET = "raw_clay_bucket";
+    public static final String CLAY_BUCKET = "clay_bucket";
+    public static final String CLAY_WATER_BUCKET = "clay_water_bucket";
+    public static final String CLAY_LAVA_BUCKET = "clay_lava_bucket";
     public static final String INGOT_PATTERN = "ingot_pattern";
     public static final String NUGGET_PATTERN = "nugget_pattern";
     public static final String BRINE_BUCKET = "brine_bucket";
 
     public static final List<String> MATERIALS = concat(List.of(PLANT_FIBER, ROCK_CHIP, COPPER_DUST, IRON_DUST, GOLD_DUST,
             SALT_DUST, "quartz_seed", "amethyst_seed", "lapis_seed", "diamond_seed", "emerald_seed", RAW_CRUCIBLE,
-            RAW_CASTING_TRAY, RAW_CLAY_BARREL, INGOT_PATTERN, NUGGET_PATTERN, BRINE_BUCKET),
+            RAW_CASTING_TRAY, RAW_CLAY_BARREL, RAW_CLAY_BUCKET, CLAY_BUCKET, CLAY_WATER_BUCKET, CLAY_LAVA_BUCKET, INGOT_PATTERN, NUGGET_PATTERN,
+            BRINE_BUCKET),
             com.itmecasey.primamateria.fluid.Metals.ALL.stream().map(m -> m.fluid() + "_bucket").toList());
 
     /** Every item that is not a block item: hammers, meshes, materials. */

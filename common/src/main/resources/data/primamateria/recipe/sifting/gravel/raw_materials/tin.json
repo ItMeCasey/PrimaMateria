@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:gravel",
-  "result": "#c:raw_materials/tin",
-  "chance": 0.06,
-  "mesh_max": 1
-}

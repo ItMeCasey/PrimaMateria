@@ -6,6 +6,7 @@ import com.itmecasey.primamateria.anim.SieveViewSource;
 import com.itmecasey.primamateria.data.Meshes;
 import com.itmecasey.primamateria.block.DriveBlock;
 import com.itmecasey.primamateria.machine.Drivable;
+import com.itmecasey.primamateria.machine.Stored;
 import com.itmecasey.primamateria.sieve.SieveLogic;
 import com.itmecasey.primamateria.sift.SiftMath;
 import com.itmecasey.primamateria.sift.SiftState;
@@ -34,11 +35,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The data of one sieve: its mesh, the block being sifted, the drops rolled for it and the shake count. It is also a one-slot
- * container so hoppers can drop a block in from above and the side (the slot always reads empty; a block is taken the moment it
- * is offered). Drops leave through whatever container is below, or hop onto the ground.
+ * container: hoppers and pipes put a block in from above and the sides, and it starts sifting on the next tick. Drops leave through whatever container is below, or hop onto the ground.
  */
-public class SieveBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, WorldlyContainer, Drivable, SieveViewSource {
+public class SieveBlockEntity extends BlockEntity implements com.itmecasey.primamateria.view.ViewProvider, WorldlyContainer, Drivable, Stored, SieveViewSource {
     private final SiftState state = new SiftState();
+    /** A block a hopper or pipe put in that has not started sifting yet. */
+    private ItemStack waiting = ItemStack.EMPTY;
     /** The picture the renderer reads: rebuilt whenever the state changes or arrives from the server, never per frame. */
     private SieveView cachedView = SieveView.EMPTY;
     private Object renderCache;
@@ -137,6 +139,10 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
             if (state.hasMesh()) {
                 stacks.add(SieveLogic.stackOf(state.meshId(), 1));
             }
+            if (!waiting.isEmpty()) {
+                stacks.add(waiting);
+                waiting = ItemStack.EMPTY;
+            }
             if (state.filled()) {
                 stacks.add(SieveLogic.stackOf(state.block(), 1));
             }
@@ -162,6 +168,8 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
         output.putString("Drops", SiftState.encode(state.drops()));
         output.putString("Residue", SiftState.encode(state.residue()));
         output.putLong("LastShake", state.lastShakeTick());
+        output.putBoolean("SeedKept", state.seedKept());
+        output.store("Waiting", ItemStack.OPTIONAL_CODEC, waiting);
     }
 
     @Override
@@ -170,6 +178,8 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
         state.restore(input.getStringOr("Mesh", ""), input.getIntOr("MeshTier", 0), input.getDoubleOr("MeshSpeed", 1.0),
                 input.getStringOr("Block", ""), input.getIntOr("Shakes", 0), input.getIntOr("Needed", 1), input.getLongOr("Seed", 0L),
                 input.getStringOr("Drops", ""), input.getStringOr("Residue", ""), input.getLongOr("LastShake", Long.MIN_VALUE / 2));
+        state.setSeedKept(input.getBooleanOr("SeedKept", false));
+        waiting = input.read("Waiting", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         refreshView();
     }
 
@@ -195,7 +205,34 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
         return SieveLogic.shakeByDrive(serverLevel, this, minTicks);
     }
 
-    // ---- hoppers ----
+    // ---- the item slot ----
+
+    /** Starts sifting the block a hopper or pipe put in. */
+    public void settle(ServerLevel serverLevel) {
+        if (!waiting.isEmpty() && SieveLogic.insert(serverLevel, this, waiting, null)) {
+            waiting.shrink(1);
+            setChanged();
+        }
+    }
+
+    @Override
+    public boolean hasStored() {
+        return !waiting.isEmpty() || state.filled() || state.hasMesh();
+    }
+
+    @Override
+    public ItemStack takeStored() {
+        ItemStack out = waiting;
+        waiting = ItemStack.EMPTY;
+        if (out.isEmpty() && state.filled()) {
+            out = SieveLogic.stackOf(state.takeBlock(), 1);
+        } else if (out.isEmpty() && state.hasMesh()) {
+            out = SieveLogic.stackOf(state.meshId(), 1);
+            state.setMesh("", 0, 1.0);
+        }
+        changed();
+        return out;
+    }
 
     @Override
     public int getContainerSize() {
@@ -204,29 +241,48 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
 
     @Override
     public boolean isEmpty() {
-        return true;
+        return waiting.isEmpty() && !state.filled();
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        return ItemStack.EMPTY;
+        if (slot != 0) {
+            return ItemStack.EMPTY;
+        }
+        return waiting.isEmpty() && state.filled() ? SieveLogic.stackOf(state.block(), 1) : waiting;
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        return ItemStack.EMPTY;
+        return amount < 1 ? ItemStack.EMPTY : removeItemNoUpdate(slot);
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        return ItemStack.EMPTY;
+        if (slot != 0 || isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack out = getItem(0);
+        setItem(0, ItemStack.EMPTY);
+        return out;
     }
 
-    /** A hopper offers a block: it goes straight into the tray. */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (level instanceof ServerLevel serverLevel && canPlaceItem(slot, stack)) {
-            SieveLogic.insert(serverLevel, this, stack, null);
+        if (slot != 0) {
+            return;
+        }
+        if (state.filled() && waiting.isEmpty()) {
+            if (!stack.isEmpty() && SieveLogic.itemId(stack).equals(state.block())) {
+                return;
+            }
+            state.takeBlock();
+        }
+        waiting = stack;
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            // Only stored here: a pipe may be trying the move out and put the old stack back.
+            serverLevel.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         }
     }
 
@@ -237,12 +293,14 @@ public class SieveBlockEntity extends BlockEntity implements com.itmecasey.prima
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return stack.getCount() == 1 && level instanceof ServerLevel serverLevel && state.canAccept()
+        return slot == 0 && waiting.isEmpty() && level instanceof ServerLevel serverLevel && state.canAccept()
                 && SieveLogic.siftable(serverLevel, stack, state.meshTier());
     }
 
     @Override
     public void clearContent() {
+        waiting = ItemStack.EMPTY;
+        state.clearBlock();
     }
 
     @Override

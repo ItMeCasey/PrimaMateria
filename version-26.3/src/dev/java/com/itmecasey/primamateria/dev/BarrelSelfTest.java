@@ -147,10 +147,11 @@ final class BarrelSelfTest {
         BarrelLogic.pour(level, wood, WATER);
         SelfTest.verdict("dirt_is_refused_by_a_dry_barrel", !BarrelLogic.accepts(level, place(level, base.offset(0, 0, 8), Ids.WOODEN_BARREL),
                 new ItemStack(Items.DIRT)), "no water");
-        SelfTest.verdict("hopper_offer_starts_a_soak", wood.canPlaceItem(0, stack(Ids.STONE_MEAL, 1)) && wood.canPlaceItemThroughFace(0, stack(Ids.STONE_MEAL, 1), Direction.UP)
+        boolean offerFits = wood.canPlaceItem(0, stack(Ids.STONE_MEAL, 1)) && wood.canPlaceItemThroughFace(0, stack(Ids.STONE_MEAL, 1), Direction.UP)
                 && !wood.canPlaceItemThroughFace(0, stack(Ids.STONE_MEAL, 1), Direction.DOWN)
-                && HopperBlockEntity.addItem(null, wood, stack(Ids.STONE_MEAL, 1), Direction.UP).isEmpty()
-                && wood.state().stage() == BarrelView.Stage.SOAKING && wood.state().amount() == 750, "soaking " + wood.state().amount());
+                && HopperBlockEntity.addItem(null, wood, stack(Ids.STONE_MEAL, 1), Direction.UP).isEmpty();
+        wood.settle(level);
+        SelfTest.verdict("hopper_offer_starts_a_soak", offerFits && wood.state().stage() == BarrelView.Stage.SOAKING && wood.state().amount() == 750, "soaking " + wood.state().amount());
         SelfTest.verdict("a_soaking_barrel_refuses_buckets_and_a_second_soak", wood.state().soakItem().equals("primamateria:stone_meal")
                 && !wood.canPlaceItem(0, stack(Ids.STONE_MEAL, 1)) && !BarrelLogic.scoop(level, wood, player, InteractionHand.MAIN_HAND), "busy");
         finish(level, wood);
@@ -172,6 +173,7 @@ final class BarrelSelfTest {
         boolean four = true;
         for (int i = 0; i < 4; i++) {
             four &= HopperBlockEntity.addItem(null, wood, stack(Ids.SALT_DUST, 1), Direction.UP).isEmpty();
+            wood.settle(level);
         }
         SelfTest.verdict("four_salt_dust_start_the_steep", four && wood.state().stage() == BarrelView.Stage.STEEPING
                 && !BarrelLogic.offer(level, wood, stack(Ids.SALT_DUST, 1)), "steeping");
@@ -219,7 +221,7 @@ final class BarrelSelfTest {
         Settings.reset();
         BarrelBlockEntity dewy = place(level, base.offset(0, 0, 20), Ids.WOODEN_BARREL);
         int added = dewy.dewTick(level, 40);
-        SelfTest.verdict("open_sky_collects_dew", added == 10 && dewy.state().amount() == 10 && dewy.state().fluid().equals(WATER), "added " + added);
+        SelfTest.verdict("open_sky_collects_water_only_in_rain", (added > 0) == level.isRainingAt(dewy.getBlockPos().above()) && dewy.state().amount() == added, "added " + added);
         Settings.set("barrel.dew_ticks_per_mb", 0);
         SelfTest.verdict("dew_can_be_switched_off", dewy.dewTick(level, 4000) == 0, "off");
         Settings.reset();

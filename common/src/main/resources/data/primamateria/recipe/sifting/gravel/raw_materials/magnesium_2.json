@@ -1,8 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:gravel",
-  "result": "#c:raw_materials/magnesium",
-  "chance": 0.075,
-  "mesh_min": 2,
-  "mesh_max": 2
-}

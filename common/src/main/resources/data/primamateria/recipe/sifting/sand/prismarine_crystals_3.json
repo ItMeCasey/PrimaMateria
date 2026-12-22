@@ -2,6 +2,7 @@
   "type": "primamateria:sifting",
   "input": "minecraft:sand",
   "result": "minecraft:prismarine_crystals",
-  "chance": 0.12,
-  "mesh_min": 5
+  "chance": 0.06,
+  "mesh_min": 3,
+  "mesh_max": 3
 }

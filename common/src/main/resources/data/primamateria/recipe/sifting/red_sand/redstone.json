@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "minecraft:red_sand",
-  "result": "minecraft:redstone",
-  "chance": 0.08,
-  "mesh_max": 1
-}

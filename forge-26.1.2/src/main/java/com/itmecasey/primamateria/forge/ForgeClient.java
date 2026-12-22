@@ -14,14 +14,6 @@ final class ForgeClient {
     static void install(FMLJavaModLoadingContext context) {
         PrimaClient.install();
         RegisterParticleProvidersEvent.BUS.addListener(ForgeClient::particles);
-        // the recipe lookup a dedicated server sent is dropped when the player leaves it
-        net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(
-                (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.itmecasey.primamateria.data.LookupSync.onDisconnect());
-        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.BUS.addListener(ForgeClient::tints);
-    }
-
-    private static void tints(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
-        event.register(java.util.List.of(new com.itmecasey.primamateria.client.FillTint()), com.itmecasey.primamateria.ModContent.block(com.itmecasey.primamateria.Ids.SIEVE));
     }
 
     private static void particles(RegisterParticleProvidersEvent event) {

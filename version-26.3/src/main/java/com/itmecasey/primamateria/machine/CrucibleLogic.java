@@ -38,26 +38,11 @@ public final class CrucibleLogic {
         if (!(level.getBlockEntity(pos) instanceof CrucibleBlockEntity be)) {
             return InteractionResult.PASS;
         }
+        if (player.isSecondaryUseActive()) {
+            return MachineClicks.take(level, pos, player);
+        }
         if (stack.isEmpty()) {
-            if (player.isShiftKeyDown()) {
-                String back = be.state().removeLastSolid();
-                if (back == null) {
-                    return InteractionResult.PASS;
-                }
-                be.changed();
-                Transfer.giveBack(player, Transfer.stackOf(back, 1));
-                return InteractionResult.SUCCESS;
-            }
-            if (be.pourIntoTrays(level)) {
-                return InteractionResult.SUCCESS;
-            }
-            String back = be.state().removeLastSolid();
-            if (back == null) {
-                return InteractionResult.PASS;
-            }
-            be.changed();
-            Transfer.giveBack(player, Transfer.stackOf(back, 1));
-            return InteractionResult.SUCCESS;
+            return be.pourIntoTrays(level) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         String id = Transfer.itemId(stack);
         Optional<String> bucketFluid = ItemFluids.carriedBy(stack);
@@ -80,13 +65,19 @@ public final class CrucibleLogic {
             }
             be.state().fill(held, FluidBuckets.BUCKET_AMOUNT);
         }
-        if (be.state().canAddSolid() && CrucibleRecipes.meltFor(level.recipeAccess(), stack) != null) {
-            be.state().addSolid(id);
-            be.changed();
-            Transfer.consume(player, stack);
-            return InteractionResult.SUCCESS;
+        if (CrucibleRecipes.meltFor(level.recipeAccess(), stack) == null) {
+            return MachineClicks.refuse(stack);
         }
-        return InteractionResult.PASS;
+        int put = 0;
+        while (!stack.isEmpty() && be.state().addSolid(id)) {
+            Transfer.consume(player, stack);
+            put++;
+        }
+        if (put == 0) {
+            return InteractionResult.CONSUME;
+        }
+        be.changed();
+        return InteractionResult.SUCCESS;
     }
 
     // ---- casting tray ----
@@ -95,11 +86,8 @@ public final class CrucibleLogic {
         if (!(level.getBlockEntity(pos) instanceof CastingTrayBlockEntity be)) {
             return InteractionResult.PASS;
         }
-        if (player.isShiftKeyDown() && be.state().stage() == TrayView.Stage.EMPTY && be.state().hasPattern()) {
-            String old = be.state().clearPattern();
-            be.changed();
-            Transfer.giveBack(player, Transfer.stackOf(old, 1));
-            return InteractionResult.SUCCESS;
+        if (player.isSecondaryUseActive()) {
+            return MachineClicks.take(level, pos, player);
         }
         if (stack.isEmpty()) {
             if (!be.state().done()) {
@@ -114,7 +102,7 @@ public final class CrucibleLogic {
         if (be.state().stage() == TrayView.Stage.EMPTY && CrucibleRecipes.isPattern(level.recipeAccess(), stack)) {
             String id = Transfer.itemId(stack);
             if (id.equals(be.state().pattern())) {
-                return InteractionResult.PASS;
+                return MachineClicks.refuse(stack);
             }
             String old = be.state().clearPattern();
             be.state().setPattern(id);
@@ -127,13 +115,17 @@ public final class CrucibleLogic {
         }
         Optional<String> bucketFluid = ItemFluids.carriedBy(stack);
         if (bucketFluid.isEmpty() || !accepts(level, bucketFluid.get())) {
-            return InteractionResult.PASS;
+            return MachineClicks.refuse(stack);
         }
         if (!be.state().canAccept()) {
             return InteractionResult.SUCCESS;
         }
         CrucibleRecipes.Cast cast = CrucibleRecipes.castFor(level.recipeAccess(), bucketFluid.get(), be.state().pattern());
         if (cast == null) {
+            return InteractionResult.SUCCESS;
+        }
+        if (cast.consumePattern() && cast.amount() < FluidBuckets.BUCKET_AMOUNT) {
+            // one pattern makes one item, so the rest of the bucket would be lost: a crucible pours this one
             return InteractionResult.SUCCESS;
         }
         // a bucket holds 1000 mB: it casts as many items as fit that amount (and one stack), so nothing is lost

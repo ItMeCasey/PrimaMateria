@@ -5,10 +5,8 @@ import com.itmecasey.primamateria.ModAnim;
 import com.itmecasey.primamateria.ModContent;
 import com.itmecasey.primamateria.client.PrimaClient;
 import com.itmecasey.primamateria.client.SiftParticles;
-import com.itmecasey.primamateria.data.LookupSync;
 import com.itmecasey.primamateria.fluid.ModFluids;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -19,8 +17,6 @@ public final class FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PrimaClient.install();
-        // core-bypass: BarelyCoreEvents does not wrap client disconnect
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> LookupSync.onDisconnect());
         // core-bypass: BarelyCoreClient does not wrap ParticleProviderRegistry
         ParticleProviderRegistry.getInstance().register(ModAnim.particle("fines"),
                 sprites -> (o, level, x, y, z, xa, ya, za, random) -> SiftParticles.fines(level, x, y, z, sprites));

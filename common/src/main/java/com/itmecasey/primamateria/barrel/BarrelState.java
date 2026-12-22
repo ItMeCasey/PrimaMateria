@@ -92,6 +92,7 @@ public final class BarrelState {
     private Soak soak;
     private Steep steep;
     private final List<Crystal> crystals = new ArrayList<>();
+    /** Finished results, each in its own slot; null is a slot that was emptied and is closed up on the next tick. */
     private final List<Drop> pending = new ArrayList<>();
     private int dewTicks;
 
@@ -126,15 +127,22 @@ public final class BarrelState {
     }
 
     public List<Drop> pending() {
-        return List.copyOf(pending);
+        List<Drop> out = new ArrayList<>(pending);
+        out.removeIf(java.util.Objects::isNull);
+        return out;
     }
 
     public boolean hasResult() {
-        return !pending.isEmpty();
+        for (Drop d : pending) {
+            if (d != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean empty() {
-        return amount == 0 && compost == 0 && soak == null && steep == null && crystals.isEmpty() && pending.isEmpty();
+        return amount == 0 && compost == 0 && soak == null && steep == null && crystals.isEmpty() && !hasResult();
     }
 
     /** True while a timer runs (the block entity ticks every tick only then). */
@@ -210,7 +218,7 @@ public final class BarrelState {
      * carried out. The base fluid is used up and one result waits to be taken; the caller empties the bucket.
      */
     public Finished mix(List<MixRule> rules, String added, int addedAmount) {
-        if (amount == 0 || soak != null || steep != null || !crystals.isEmpty() || compost > 0 || !pending.isEmpty()) {
+        if (amount == 0 || soak != null || steep != null || !crystals.isEmpty() || compost > 0 || hasResult()) {
             return null;
         }
         for (MixRule r : rules) {
@@ -231,7 +239,7 @@ public final class BarrelState {
 
     /** Whether an item with compost value could go in right now. */
     public boolean canCompost(double boost) {
-        if (amount > 0 || !pending.isEmpty() || soak != null || steep != null) {
+        if (amount > 0 || hasResult() || soak != null || steep != null) {
             return false;
         }
         if (maturing) {
@@ -269,7 +277,7 @@ public final class BarrelState {
     // ---- soaking, steeping, growing ----
 
     public boolean canSoak(SoakRule rule) {
-        return compost == 0 && soak == null && steep == null && pending.isEmpty() && fluid().equals(rule.fluid())
+        return compost == 0 && soak == null && steep == null && !hasResult() && fluid().equals(rule.fluid())
                 && amount >= rule.amount();
     }
 
@@ -291,7 +299,7 @@ public final class BarrelState {
     }
 
     public boolean canSteep(SteepRule rule) {
-        if (compost > 0 || soak != null || !crystals.isEmpty() || !pending.isEmpty() || !fluid().equals(rule.fluid())
+        if (compost > 0 || soak != null || !crystals.isEmpty() || hasResult() || !fluid().equals(rule.fluid())
                 || amount < rule.amount()) {
             return false;
         }
@@ -404,36 +412,55 @@ public final class BarrelState {
 
     /** The first finished result, or null. */
     public Drop peekResult() {
-        return pending.isEmpty() ? null : pending.get(0);
+        return resultAt(firstResult());
+    }
+
+    private int firstResult() {
+        for (int i = 0; i < pending.size(); i++) {
+            if (pending.get(i) != null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** The result in a slot, or null. */
+    public Drop resultAt(int slot) {
+        return slot >= 0 && slot < pending.size() ? pending.get(slot) : null;
+    }
+
+    /** Sets how many of an item wait in a slot; 0 empties the slot. */
+    public void setResultAt(int slot, String item, int count) {
+        if (slot < 0) {
+            return;
+        }
+        boolean empty = item == null || item.isEmpty() || count < 1;
+        while (!empty && pending.size() <= slot) {
+            pending.add(null);
+        }
+        if (slot < pending.size()) {
+            pending.set(slot, empty ? null : new Drop(item, count));
+        }
+    }
+
+    /** Closes the gaps left by emptied slots. */
+    public void closeGaps() {
+        pending.removeIf(java.util.Objects::isNull);
     }
 
     /** Takes up to {@code max} of the first result. Returns what was taken, or null when nothing waits. */
     public Drop takeResult(int max) {
-        if (pending.isEmpty() || max < 1) {
-            return null;
-        }
-        Drop first = pending.get(0);
-        int n = Math.min(max, first.count());
-        if (n >= first.count()) {
-            pending.remove(0);
-        } else {
-            pending.set(0, new Drop(first.item(), first.count() - n));
-        }
-        return new Drop(first.item(), n);
+        return takeResultAt(firstResult(), max);
     }
 
-    /** Takes up to {@code max} of the result at {@code index}. Returns what was taken, or null when there is no such result. */
-    public Drop takeResultAt(int index, int max) {
-        if (index < 0 || index >= pending.size() || max < 1) {
+    /** Takes up to {@code max} of the result in a slot. Returns what was taken, or null when there is no such result. */
+    public Drop takeResultAt(int slot, int max) {
+        Drop d = resultAt(slot);
+        if (d == null || max < 1) {
             return null;
         }
-        Drop d = pending.get(index);
         int n = Math.min(max, d.count());
-        if (n >= d.count()) {
-            pending.remove(index);
-        } else {
-            pending.set(index, new Drop(d.item(), d.count() - n));
-        }
+        setResultAt(slot, d.item(), d.count() - n);
         return new Drop(d.item(), n);
     }
 
@@ -452,7 +479,7 @@ public final class BarrelState {
     }
 
     public BarrelView.Stage stage() {
-        if (!pending.isEmpty()) {
+        if (hasResult()) {
             return BarrelView.Stage.DONE;
         }
         if (maturing) {
@@ -534,7 +561,7 @@ public final class BarrelState {
             cs.append(String.join("|", c.id, c.texture, c.result, Integer.toString(c.count), Integer.toString(c.left), Integer.toString(c.total)));
         }
         f.add(cs.toString());
-        f.add(com.itmecasey.primamateria.sift.SiftState.encode(pending));
+        f.add(com.itmecasey.primamateria.sift.SiftState.encode(pending()));
         f.add(Integer.toString(dewTicks));
         return String.join(SEP, f);
     }

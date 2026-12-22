@@ -1,8 +1,7 @@
 package com.itmecasey.primamateria.crush;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -12,15 +11,19 @@ import java.util.List;
 public final class AutoHammerState {
     public static final int CAPACITY = 16;
 
-    private final Deque<String> queue = new ArrayDeque<>();
-    private String current = "";
+    /** One block per slot, empty text for a free one. The block under the stamps (strokes above 0) is in slot 0. */
+    private final String[] slots = new String[CAPACITY];
     private int strokes;
     private int needed = 1;
     private long lastStrokeTick = Long.MIN_VALUE / 2;
 
+    public AutoHammerState() {
+        Arrays.fill(slots, "");
+    }
+
     /** Blocks waiting plus the one under the stamps. */
     public int queued() {
-        return queue.size() + (current.isEmpty() ? 0 : 1);
+        return contents().size();
     }
 
     public boolean canAccept() {
@@ -32,13 +35,48 @@ public final class AutoHammerState {
         if (blockId == null || blockId.isEmpty() || !canAccept()) {
             return false;
         }
-        queue.addLast(blockId);
+        closeGaps();
+        slots[queued()] = blockId;
         return true;
+    }
+
+    /** The block in a slot, or empty. */
+    public String blockAt(int slot) {
+        return slot >= 0 && slot < CAPACITY ? slots[slot] : "";
+    }
+
+    /** Puts a block in a slot, or empties it with an empty id. Taking the block under the stamps loses its strokes. */
+    public void setBlock(int slot, String blockId) {
+        if (slot < 0 || slot >= CAPACITY) {
+            return;
+        }
+        String next = blockId == null ? "" : blockId;
+        if (slot == 0 && !next.equals(slots[0])) {
+            strokes = 0;
+        }
+        slots[slot] = next;
+    }
+
+    /** Moves the waiting blocks up so there is no free slot between them; their order stays. */
+    private void closeGaps() {
+        int to = 0;
+        for (int i = 0; i < CAPACITY; i++) {
+            if (!slots[i].isEmpty()) {
+                String block = slots[i];
+                slots[i] = "";
+                slots[to++] = block;
+            }
+        }
     }
 
     /** The block that will be (or is being) struck next, or empty. */
     public String next() {
-        return current.isEmpty() ? (queue.isEmpty() ? "" : queue.peekFirst()) : current;
+        for (String block : slots) {
+            if (!block.isEmpty()) {
+                return block;
+            }
+        }
+        return "";
     }
 
     public boolean hasBlock() {
@@ -56,7 +94,7 @@ public final class AutoHammerState {
 
     /** 0 to 1 for the block under the stamps. */
     public float progress() {
-        return current.isEmpty() ? 0F : Math.min(1F, strokes / (float) needed);
+        return Math.min(1F, strokes / (float) needed);
     }
 
     /**
@@ -64,19 +102,18 @@ public final class AutoHammerState {
      * empty). The caller rolls and delivers the results.
      */
     public String stroke(long gameTime, int strokesPerBlock) {
-        if (current.isEmpty()) {
-            if (queue.isEmpty()) {
-                return null;
-            }
-            current = queue.pollFirst();
-            strokes = 0;
+        if (strokes == 0) {
+            closeGaps();
             needed = Math.max(1, strokesPerBlock);
+        }
+        if (slots[0].isEmpty()) {
+            return null;
         }
         lastStrokeTick = gameTime;
         strokes++;
         if (strokes >= needed) {
-            String done = current;
-            current = "";
+            String done = slots[0];
+            slots[0] = "";
             strokes = 0;
             return done;
         }
@@ -86,11 +123,13 @@ public final class AutoHammerState {
     // ---- saving ----
 
     public String encodeQueue() {
-        return String.join(";", queue);
+        List<String> waiting = contents();
+        return String.join(";", strokes > 0 ? waiting.subList(1, waiting.size()) : waiting);
     }
 
+    /** The block under the stamps, or empty. */
     public String current() {
-        return current;
+        return strokes > 0 ? slots[0] : "";
     }
 
     public int strokes() {
@@ -102,36 +141,37 @@ public final class AutoHammerState {
     }
 
     public void restore(String queueText, String currentId, int strokes, int needed, long lastStrokeTick) {
-        queue.clear();
+        Arrays.fill(slots, "");
+        int at = 0;
+        boolean working = currentId != null && !currentId.isEmpty();
+        if (working) {
+            slots[at++] = currentId;
+        }
         if (queueText != null && !queueText.isEmpty()) {
             for (String id : queueText.split(";")) {
-                if (!id.isEmpty() && queue.size() < CAPACITY) {
-                    queue.addLast(id);
+                if (!id.isEmpty() && at < CAPACITY) {
+                    slots[at++] = id;
                 }
             }
         }
-        this.current = currentId == null ? "" : currentId;
-        this.strokes = Math.max(0, strokes);
+        this.strokes = working ? Math.max(0, strokes) : 0;
         this.needed = Math.max(1, needed);
         this.lastStrokeTick = lastStrokeTick;
-        if (this.current.isEmpty()) {
-            this.strokes = 0;
-        }
     }
 
     /** Everything still inside (queue and current block), for dropping when the machine is broken. */
     public List<String> contents() {
         List<String> all = new ArrayList<>();
-        if (!current.isEmpty()) {
-            all.add(current);
+        for (String block : slots) {
+            if (!block.isEmpty()) {
+                all.add(block);
+            }
         }
-        all.addAll(queue);
         return all;
     }
 
     public void clear() {
-        queue.clear();
-        current = "";
+        Arrays.fill(slots, "");
         strokes = 0;
         needed = 1;
     }

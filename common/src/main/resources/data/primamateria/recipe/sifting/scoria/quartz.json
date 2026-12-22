@@ -1,7 +1,0 @@
-{
-  "type": "primamateria:sifting",
-  "input": "primamateria:scoria",
-  "result": "minecraft:quartz",
-  "chance": 0.08,
-  "mesh_max": 1
-}

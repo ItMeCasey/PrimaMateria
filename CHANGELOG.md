@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.9
+
+- Every machine is a real inventory: hoppers, pipes and any other mod that moves items can fill the sieve, barrels, crucible, casting tray, auto hammer and drives and take finished results out of them. A solid that is melting, a block being sifted and a barrel item at work stay where they are.
+- Right-clicking with an item puts in as many as fit. A block the machine does not take is no longer placed against it; hoppers, pipes, chests and other machines still are.
+- Sneak and right-click takes one stack at a time out of any machine until it is empty.
+- New: the Clay Bucket. Three clay balls make an unfired one, a furnace fires it. It carries water and lava, but no molten metal.
+- New: a casting recipe can use up its pattern (`"consume_pattern": true`).
+- Changed: what each mesh finds. The cloth mesh finds only copper among the metals. Iron, redstone, lapis, quartz, tin, zinc, nickel, lead and aluminum start at the copper mesh; gold, amethyst, diamond, silver, osmium, cobalt and uranium at the iron mesh; emerald, ancient debris, platinum and iridium at the diamond mesh.
+- Changed: dirt gives copper dust and coal again.
+- Changed: the casting tray cools without a sound.
+- Fixed: sifted items got stuck in the block under the sieve when there was no room below.
+- Fixed: molten buckets of metals that cannot be made are hidden in BEI too.
+- Requires Barely Core `2026.12.21`.
+
 ## 2026.12.8
 
 - Fluid names in the look-at tooltip are localized (`Water`, `Lava`) instead of showing translation keys.

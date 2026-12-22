@@ -54,7 +54,11 @@ public final class RecipeLookup {
     public record Melting(String id, String input, String fluid, int amount) {
     }
 
-    public record Casting(String id, String fluid, String pattern, int amount, String result, int time) {
+    public record Casting(String id, String fluid, String pattern, int amount, String result, int time, boolean consumePattern) {
+        public Casting(String id, String fluid, String pattern, int amount, String result, int time) {
+            this(id, fluid, pattern, amount, result, time, false);
+        }
+
         public Casting(String id, String fluid, int amount, String result, int time) {
             this(id, fluid, com.itmecasey.primamateria.Ids.full(com.itmecasey.primamateria.Ids.INGOT_PATTERN), amount, result, time);
         }

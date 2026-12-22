@@ -90,7 +90,8 @@ public final class ScriptContent {
             String pat = Fields.optional(m, "pattern");
             return new RecipeLookup.Casting(id, Fields.str(m, Fields.optional(m, "fluid").isEmpty() ? "melt" : "fluid"),
                     pat.isEmpty() ? com.itmecasey.primamateria.Ids.full(com.itmecasey.primamateria.Ids.INGOT_PATTERN) : pat,
-                    Fields.integer(m, "amount", 100), Fields.str(m, "result"), Fields.integer(m, "time", 60));
+                    Fields.integer(m, "amount", 100), Fields.str(m, "result"), Fields.integer(m, "time", 60),
+                    Fields.bool(m, "consume_pattern", false));
         });
         family("meshes", Snapshot::meshes, (id, m) -> new RecipeLookup.Mesh(id, Fields.str(m, "item"),
                 Fields.integer(m, "tier", 1), Fields.number(m, "speed", 1.0), Fields.optional(m, "texture"),

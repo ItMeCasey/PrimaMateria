@@ -1,6 +1,7 @@
 package com.itmecasey.primamateria.block;
 
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.machine.MachineClicks;
 import com.itmecasey.primamateria.ModShapes;
 import com.itmecasey.primamateria.StateProps;
 import com.itmecasey.primamateria.blockentity.AutoHammerBlockEntity;
@@ -29,8 +30,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The auto hammer. Use a hammer on it to fit it, use a crushable block on it to queue one, sneak with an empty hand to take the
- * hammer out. It works only when a drive under it works it. No screen.
+ * The auto hammer. Use a hammer on it to fit it, use crushable blocks on it to queue as many as fit, sneak and use it to take
+ * them out again, and the hammer last. It works only when a drive under it works it. No screen.
  */
 public class AutoHammerBlock extends BaseEntityBlock {
     public AutoHammerBlock(Properties properties) {
@@ -67,22 +68,12 @@ public class AutoHammerBlock extends BaseEntityBlock {
                 : createTickerHelper(type, ModContent.AUTO_HAMMER_BE, AutoHammerBlockEntity::serverTick);
     }
 
-    private static boolean extractAll(AutoHammerBlockEntity be, Player player) {
-        boolean extracted = false;
-        java.util.List<String> contents = be.state().contents();
-        if (!contents.isEmpty()) {
-            be.state().clear();
-            for (String id : contents) {
-                Transfer.giveBack(player, Transfer.stackOf(id, 1));
-            }
-            be.changed();
-            extracted = true;
+    /** A hopper or pipe put something in. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof AutoHammerBlockEntity be) {
+            be.settle(level);
         }
-        if (!be.hammer().isEmpty()) {
-            Transfer.giveBack(player, be.swapHammer(ItemStack.EMPTY));
-            extracted = true;
-        }
-        return extracted;
     }
 
     @Override
@@ -92,13 +83,13 @@ public class AutoHammerBlock extends BaseEntityBlock {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!(level instanceof ServerLevel serverLevel)) {
-            return InteractionResult.SUCCESS;
+            return MachineClicks.client(stack);
         }
         if (!(level.getBlockEntity(pos) instanceof AutoHammerBlockEntity be)) {
             return InteractionResult.PASS;
         }
         if (player.isShiftKeyDown()) {
-            return extractAll(be, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return MachineClicks.take(level, pos, player);
         }
         if (HammerItem.tierOf(stack) > 0) {
             ItemStack one = stack.copyWithCount(1);
@@ -107,24 +98,23 @@ public class AutoHammerBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (PrimaRecipes.crushFor(serverLevel.recipeAccess(), stack) == null) {
-            return InteractionResult.FAIL;
+            return MachineClicks.refuse(stack);
         }
-        if (be.state().canAccept() && be.state().offer(Transfer.itemId(stack))) {
+        String id = Transfer.itemId(stack);
+        int put = 0;
+        while (!stack.isEmpty() && be.state().offer(id)) {
             Transfer.consume(player, stack);
-            be.changed();
-            return InteractionResult.SUCCESS;
+            put++;
         }
-        return InteractionResult.FAIL;
+        if (put == 0) {
+            return InteractionResult.CONSUME;
+        }
+        be.changed();
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!(level instanceof ServerLevel)) {
-            return player.isShiftKeyDown() ? InteractionResult.SUCCESS : InteractionResult.PASS;
-        }
-        if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof AutoHammerBlockEntity be && extractAll(be, player)) {
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        return player.isShiftKeyDown() ? MachineClicks.take(level, pos, player) : InteractionResult.PASS;
     }
 }

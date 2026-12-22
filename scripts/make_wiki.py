@@ -113,7 +113,7 @@ Where two recipes match one block, the one that names fewer items wins, so a rec
 
 ## Auto Hammer
 
-Sits on a drive. Use a hammer on it to fit the hammer (sneak with an empty hand takes it out). Blocks go in by hand or by hopper, up to 16. A block takes `auto_hammer.strokes_per_block` strokes (one per drive shake), the hammer loses 1 durability per block, and the results follow the same crushing recipes, bonus included. They go into the drive below. Without a drive it does nothing.
+Sits on a drive. Use a hammer on it to fit the hammer. Blocks go in by hand, hopper or pipe, up to 16; a stack goes in as far as it fits. Sneak and use takes the waiting blocks out, then the hammer. A block takes `auto_hammer.strokes_per_block` strokes (one per drive shake), the hammer loses 1 durability per block, and the results follow the same crushing recipes, bonus included. They go into the drive below. Without a drive it does nothing.
 
 Crafting: `PHP` / `SIS` / `PPP` with planks (P), an iron hammer (H), sticks (S) and an iron ingot (I).
 """
@@ -135,12 +135,12 @@ The sieve turns a block into its drops. It is used in the world; it has no scree
 
 ## Using it
 
-- **Fit a mesh:** use a mesh item on the sieve. A sieve without a mesh takes no material. Sneak with an empty hand to take the mesh out of an empty sieve. Using a different mesh on an empty sieve swaps them.
-- **Put a block in:** use a siftable block on the sieve. It holds one block at a time and has no storage.
+- **Fit a mesh:** use a mesh item on the sieve. A sieve without a mesh takes no material. Sneak and use to take the block out, then the mesh. Using a different mesh on an empty sieve swaps them.
+- **Put a block in:** use a siftable block on the sieve. It holds one block at a time.
 - **Shake:** hold use. The sieve shakes once every 4 ticks. A block needs `sieve.shakes_per_block` shakes at mesh speed 1.0; the mesh speed divides that. When a block finishes and you hold more of the same block, the sieve takes the next one.
-- **Drops:** rolled when the block goes in, shown on the mesh as the layer thins, and handed out when the block is done: into the container below the sieve (a chest, a hopper, a drive) or hopping toward you. Finer residue (gravel leaves sand) falls straight down.
+- **Drops:** rolled when the block goes in, shown on the mesh as the layer thins, and handed out when the block is done: into the container below the sieve (a chest, a hopper, a drive) or, without one or when it is full, out into the world. Finer residue (gravel leaves sand) falls straight down.
 - **Linked sieves:** sieves within `sieve.link_radius` blocks at the same height (1 is a 3 by 3 square) are shaken and filled together, each with its own mesh and drops. `sieve.link=false` switches it off. A drive shakes only the sieve on top of it.
-- **Hoppers:** a hopper inserts one siftable block from above or the sides. A comparator reads the progress of the current block (1 to 15; 0 when empty).
+- **Hoppers and pipes** insert one siftable block at a time. A comparator reads the progress of the current block (1 to 15; 0 when empty).
 - **Breaking** the sieve drops it, its mesh and the unfinished block.
 
 Crafting: `P P` / `PSP` / `S S` with planks (P) and sticks (S).
@@ -193,9 +193,9 @@ Barrels are used in the world; they have no screen. A barrel holds either one fl
 
 - **Wooden Barrel:** `P P` / `P P` / `PPP` with planks. Holds cool fluids; it cannot hold lava or a molten metal.
 - **Clay Barrel:** `C C` / `C C` / `CBC` with clay balls and a clay block gives an Unfired Clay Barrel; smelt it. Also holds lava and does the mixing that needs a heatproof barrel.
-- **Buckets:** use a full bucket to pour in 1000 mB (it must fit); use an empty bucket to take 1000 mB out when nothing is working.
-- **Items:** use an item on the barrel to put it in. An empty hand takes a finished result. A hopper inserts one item from above or the sides and takes results from the bottom. A comparator reads how full it is.
-- **Dew and rain:** a barrel with open sky above it gains water by itself (`barrel.dew_ticks_per_mb`, faster in rain by `barrel.rain_multiplier`).
+- **Buckets:** use a full bucket to pour in 1000 mB (it must fit); use an empty bucket to take 1000 mB out when nothing is working. A **Clay Bucket** carries water and lava: `C C` / ` C ` with clay balls gives an unfired one; smelt it. It does not hold molten metals.
+- **Items:** use an item on the barrel to put in as many as fit. Use the barrel to take a finished result; sneak and use takes one stack at a time. Hoppers and pipes put items in and take results out. A comparator reads how full it is.
+- **Rain:** a barrel with open sky above it fills with water while it rains (`barrel.dew_ticks_per_mb`, `barrel.rain_multiplier`).
 - **Breaking** a barrel drops waiting results; its contents are lost.
 
 Brine and the molten metals are real fluids. They can be placed in the world with their buckets, and the barrels, the crucible and the casting tray expose the loader's fluid handler, so pipes and tanks from other mods fill and drain them.
@@ -247,7 +247,7 @@ A drive sits directly under a sieve or an Auto Hammer and works it. Each shake o
 | Furnace Drive | Furnace fuel in its fuel slot (by hand or hopper). It burns only while the machine above has work, and lights up. | one shake per `drive.furnace_ticks_per_shake` ticks | a furnace, a windup drive, 4 iron ingots and 2 gold ingots (shapeless) |
 | Powered Drive | Energy (FE) from any power mod, accepted on every side. It never gives energy back. | one shake per `drive.powered_ticks_per_shake` ticks, `drive.powered_fe_per_shake` FE each | a furnace drive, 4 redstone, 2 diamonds and 2 copper ingots (shapeless) |
 
-An empty hand takes the buffer's contents; on the windup drive sneak to do that, because an empty hand cranks.
+An empty hand takes the buffer's contents, except on the windup drive, where it cranks. Sneak and use takes one stack at a time from any drive, the fuel last.
 
 ## Settings
 
@@ -280,7 +280,7 @@ def crucible():
 A fired pot that melts solids into lava or a molten metal, 4000 mB, one fluid at a time. It needs a heat source in the block directly below it; the highest matching source counts, and with none it does not melt. It melts `crucible.mb_per_tick_per_heat` mB per tick for each point of heat.
 
 - **Fire it:** `C C` / `CCC` with clay balls gives an Unfired Crucible; smelt it.
-- **Solids:** use an item on the crucible to put it in (4 slots), or insert from a hopper. An empty hand takes the last one back. Breaking the crucible drops the solids.
+- **Solids:** use an item on the crucible to put in as many as fit (4 slots), or insert with a hopper or pipe. Sneak and use takes them back one stack at a time; the one that is melting stays. Breaking the crucible drops the solids.
 - **Buckets:** a lava bucket or a molten metal bucket fills it; an empty bucket takes 1000 mB of a bucketable fluid out. A water bucket does not go in.
 - **Pouring:** it pours into casting trays placed against its four sides, in the order north, east, south, west, while the tray is empty and it holds enough of a fluid that has a casting recipe.
 
@@ -296,7 +296,7 @@ Molten copper, iron and gold are real fluids: a bucket places one in the world, 
 
 ## Casting Tray
 
-`CCC` with clay balls gives an Unfired Casting Tray; smelt it. Placed against the side of a crucible it is filled by it, then the fluid cools for the recipe time and the tray holds the result. An empty hand or a hopper below takes it out. One crucible feeds up to four trays. A hot bucket used on a tray casts as many results as the bucket's 1000 mB makes.
+`CCC` with clay balls gives an Unfired Casting Tray; smelt it. Placed against the side of a crucible it is filled by it, then the fluid cools for the recipe time and the tray holds the result. Your hand, a hopper below or a pipe takes it out. A pattern in the tray decides the shape; a recipe can use it up (`consume_pattern`). One crucible feeds up to four trays. A hot bucket used on a tray casts as many results as the bucket's 1000 mB makes.
 
 {chr(10).join(cast)}
 
@@ -344,11 +344,11 @@ A plain reference of what the materials come from. Numbers are the shipped defau
 | 2 | Clay | Soak stone meal in water in a barrel |
 | 2 | Lava | Melt cobblestone, stone or gravel in a crucible over a heat source |
 | 2 | Copper, iron and gold ingots | Melt the dust or raw metal in a crucible and pour it into a casting tray |
-| 3 | Iron dust, salt dust, redstone, gunpowder | Sift gravel, sand and stone meal with a copper mesh |
-| 3 | Gold dust, glowstone dust, quartz and amethyst and lapis seeds | An iron mesh |
+| 3 | Iron dust, salt dust, redstone, gunpowder, lapis | Sift gravel, sand and stone meal with a copper mesh |
+| 3 | Gold dust, amethyst, diamond, quartz and amethyst and lapis seeds | An iron mesh |
 | 4 | Brine | Four salt dust in a barrel of water |
 | 4 | Quartz, amethyst, lapis, diamond, emerald | Grow the seed in a barrel of brine |
-| 4 | Diamond seeds, more lapis, emerald seeds | A diamond mesh (diamond seeds also from an iron mesh) |
+| 4 | Emerald, emerald seeds | A diamond mesh |
 | 5 | Scoria | Hammer netherrack with a copper hammer or better |
 | 5 | Pale sand | Hammer end stone with a diamond hammer or better |
 | 5 | Soul sand | Soak scoria in brine |
