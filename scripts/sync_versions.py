@@ -50,6 +50,9 @@ def patch_drive_fuel():
         + NL + "                net.minecraft.world.item.component.CookingFuel::burnTime, context, 0);" + NL
     )
     s = s[:i] + body + s[j:]
+    note = '    @SuppressWarnings("deprecation") // the game\'s fuel table, which holds NeoForge\'s furnace fuels too' + NL
+    assert s.count(note) == 1
+    s = s.replace(note, "")  # nothing in the 26.3 body is deprecated
     assert "fuelValues" not in s
     p.write_text(s, encoding="utf-8", newline=NL)
 
