@@ -41,6 +41,24 @@ public final class ForgeFluids implements ModFluids.Factory {
     }
 
     @Override
+    public net.minecraft.world.level.block.LiquidBlock liquidBlock(String id, net.minecraft.world.level.block.state.BlockBehaviour.Properties properties) {
+        // core-bypass: molten fluids need lava physics and custom FluidType properties
+        return new net.minecraft.world.level.block.LiquidBlock(() -> (net.minecraft.world.level.material.FlowingFluid) ModFluids.source(id), properties);
+    }
+
+    @Override
+    public boolean pour(net.minecraft.world.item.BucketItem bucket, net.minecraft.world.entity.LivingEntity user, net.minecraft.world.level.Level level,
+            net.minecraft.core.BlockPos pos, net.minecraft.world.phys.BlockHitResult hit, net.minecraft.world.item.ItemStack held) {
+        return bucket.emptyContents(user, level, pos, hit, held);
+    }
+
+    @Override
+    public java.util.Optional<net.minecraft.sounds.SoundEvent> pickupSound(net.minecraft.world.level.block.BucketPickup pickup,
+            net.minecraft.world.level.block.state.BlockState state) {
+        return pickup.getPickupSound(state);
+    }
+
+    @Override
     public Item bucket(String id, Item.Properties properties) {
         // Forge looks a fluid up in its registry when a bucket is given the fluid itself; the supplier is read later, once it is registered
         return new net.minecraft.world.item.BucketItem(() -> ModFluids.source(id), properties);

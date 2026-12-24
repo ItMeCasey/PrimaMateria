@@ -29,6 +29,16 @@ public final class SieveModels {
     /** Neutral sprite for blocks with no usable texture. */
     static final Identifier FALLBACK = Identifier.fromNamespaceAndPath("primamateria", "textures/block/stone_meal.png");
 
+    /** Collects the parts of a block's model; each loader has its own call for it. */
+    @FunctionalInterface
+    public interface PartCollector {
+        void collect(net.minecraft.client.renderer.block.dispatch.BlockStateModel model, net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.util.RandomSource random, java.util.List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts);
+    }
+
+    /** Set by the loader's client setup. */
+    public static PartCollector partCollector;
+
     private SieveModels() {
     }
 
@@ -107,9 +117,10 @@ public final class SieveModels {
             if (block == net.minecraft.world.level.block.Blocks.AIR) {
                 return null;
             }
-            var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(block.defaultBlockState());
+            var state = block.defaultBlockState();
+            var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
             java.util.List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new java.util.ArrayList<>();
-            model.collectParts(net.minecraft.util.RandomSource.create(0L), parts);
+            partCollector.collect(model, state, net.minecraft.util.RandomSource.create(0L), parts);
             for (var part : parts) {
                 for (var quad : part.getQuads(net.minecraft.core.Direction.UP)) {
                     var info = quad.materialInfo();

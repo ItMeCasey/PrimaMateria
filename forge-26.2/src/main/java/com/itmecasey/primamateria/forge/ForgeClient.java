@@ -13,6 +13,7 @@ final class ForgeClient {
 
     static void install(FMLJavaModLoadingContext context) {
         PrimaClient.install();
+        com.itmecasey.primamateria.client.SieveModels.partCollector = (model, state, random, parts) -> model.collectParts(random, parts, net.minecraftforge.client.model.data.ModelData.EMPTY);
         RegisterParticleProvidersEvent.BUS.addListener(ForgeClient::particles);
     }
 

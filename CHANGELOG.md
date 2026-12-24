@@ -3,6 +3,7 @@
 ## 2026.12.10
 
 - Sifting drops that belong to another mod are only loaded when that mod is installed.
+- Replaced calls that Minecraft and the loaders have deprecated.
 
 ## 2026.12.9
 

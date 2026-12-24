@@ -17,6 +17,7 @@ public final class FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PrimaClient.install();
+        com.itmecasey.primamateria.client.SieveModels.partCollector = (model, state, random, parts) -> model.collectParts(random, parts);
         // core-bypass: BarelyCoreClient does not wrap ParticleProviderRegistry
         ParticleProviderRegistry.getInstance().register(ModAnim.particle("fines"),
                 sprites -> (o, level, x, y, z, xa, ya, za, random) -> SiftParticles.fines(level, x, y, z, sprites));

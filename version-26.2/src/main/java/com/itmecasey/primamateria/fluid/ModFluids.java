@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 // core-bypass: molten fluids need lava physics and custom FluidType properties; BarelyCoreFluids is water-like only
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -37,6 +36,17 @@ public final class ModFluids {
 
         /** The bucket item for the source fluid of {@code id} (Forge wants the fluid handed over lazily, NeoForge directly). */
         Item bucket(String id, Item.Properties properties);
+
+        /** The liquid block of {@code id} (Forge wants the fluid handed over lazily here too). */
+        LiquidBlock liquidBlock(String id, BlockBehaviour.Properties properties);
+
+        /** Empties a full vanilla bucket at {@code pos}; {@code held} is the stack in the player's hand. */
+        boolean pour(net.minecraft.world.item.BucketItem bucket, net.minecraft.world.entity.LivingEntity user, net.minecraft.world.level.Level level,
+                net.minecraft.core.BlockPos pos, net.minecraft.world.phys.BlockHitResult hit, net.minecraft.world.item.ItemStack held);
+
+        /** The sound of scooping up the fluid of {@code state}. */
+        java.util.Optional<net.minecraft.sounds.SoundEvent> pickupSound(net.minecraft.world.level.block.BucketPickup pickup,
+                net.minecraft.world.level.block.state.BlockState state);
     }
 
     private static final String[] FACTORIES = {
@@ -70,11 +80,16 @@ public final class ModFluids {
             }));
             BLOCK_SUPPLIERS.put(id, BarelyCoreRegistrations.register(Ids.MODID, Registries.BLOCK, id, key -> {
                 // core-bypass: molten fluids need lava physics and custom FluidType properties
-                LiquidBlock block = new PrimaLiquidBlock((FlowingFluid) source(id), blockProps(id));
+                LiquidBlock block = FACTORY.liquidBlock(id, blockProps(id));
                 BLOCKS.put(id, block);
                 return block;
             }));
         }
+    }
+
+    /** The loader's own fluid calls. */
+    public static Factory loader() {
+        return FACTORY;
     }
 
     private ModFluids() {

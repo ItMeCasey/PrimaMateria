@@ -2,6 +2,7 @@ package com.itmecasey.primamateria.item;
 
 import com.itmecasey.primamateria.Ids;
 import com.itmecasey.primamateria.ModContent;
+import com.itmecasey.primamateria.fluid.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.stats.Stats;
@@ -65,7 +66,7 @@ public class ClayBucketItem extends Item {
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos.relative(face), face, stack)) {
             return InteractionResult.FAIL;
         }
-        ItemStack result = content == Fluids.EMPTY ? scoop(level, player, pos) : pour(level, player, pos, hit);
+        ItemStack result = content == Fluids.EMPTY ? scoop(level, player, pos) : pour(level, player, pos, hit, stack);
         if (result.isEmpty()) {
             return InteractionResult.FAIL;
         }
@@ -81,16 +82,16 @@ public class ClayBucketItem extends Item {
         if (filled.isEmpty() || !(state.getBlock() instanceof BucketPickup pickup) || pickup.pickupBlock(player, level, pos, state).isEmpty()) {
             return ItemStack.EMPTY;
         }
-        pickup.getPickupSound().ifPresent(sound -> player.playSound(sound, 1.0F, 1.0F));
+        ModFluids.loader().pickupSound(pickup, state).ifPresent(sound -> player.playSound(sound, 1.0F, 1.0F));
         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
         return filled;
     }
 
-    private ItemStack pour(Level level, Player player, BlockPos pos, BlockHitResult hit) {
+    private ItemStack pour(Level level, Player player, BlockPos pos, BlockHitResult hit, ItemStack held) {
         BlockState clicked = level.getBlockState(pos);
         boolean inside = content == Fluids.WATER && clicked.getBlock() instanceof LiquidBlockContainer container
                 && container.canPlaceLiquid(player, level, pos, clicked, content);
         BucketItem iron = (BucketItem) (content == Fluids.WATER ? Items.WATER_BUCKET : Items.LAVA_BUCKET);
-        return iron.emptyContents(player, level, inside ? pos : pos.relative(hit.getDirection()), hit) ? holding(Fluids.EMPTY) : ItemStack.EMPTY;
+        return ModFluids.loader().pour(iron, player, level, inside ? pos : pos.relative(hit.getDirection()), hit, held) ? holding(Fluids.EMPTY) : ItemStack.EMPTY;
     }
 }

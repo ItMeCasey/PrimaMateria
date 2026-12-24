@@ -19,6 +19,7 @@ public final class NeoForgeClient {
     /** Registers the shared Barely Core config screen and block entity renderers. */
     public static void install() {
         PrimaClient.install();
+        com.itmecasey.primamateria.client.SieveModels.partCollector = (model, state, random, parts) -> model.collectParts(net.minecraft.client.renderer.block.BlockAndTintGetter.EMPTY, net.minecraft.core.BlockPos.ZERO, state, random, parts);
     }
 
     // core-bypass: BarelyCoreClient does not wrap RegisterParticleProvidersEvent
