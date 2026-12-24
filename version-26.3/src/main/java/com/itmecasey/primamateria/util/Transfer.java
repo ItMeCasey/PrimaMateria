@@ -94,6 +94,7 @@ public final class Transfer {
     }
 
     /** The container under {@code pos} (a chest, hopper, drive...), or null. */
+    @SuppressWarnings("deprecation") // NeoForge prefers its item handlers; a plain container is what is wanted here
     public static Container below(ServerLevel level, BlockPos pos) {
         return HopperBlockEntity.getContainerAt(level, pos.below());
     }

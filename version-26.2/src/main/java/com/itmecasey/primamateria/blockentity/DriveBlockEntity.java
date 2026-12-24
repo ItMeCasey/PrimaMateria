@@ -219,6 +219,7 @@ public class DriveBlockEntity extends BlockEntity implements com.itmecasey.prima
      * How many ticks an item burns. This is the one place that differs between Minecraft versions (26.2 has a fuel table on the
      * level, 26.3 a cooking fuel component on the item), so the sync script replaces the body for 26.3.
      */
+    @SuppressWarnings("deprecation") // the game's fuel table, which holds NeoForge's furnace fuels too
     private static int burnTime(Level level, ItemStack stack) {
         // FUEL-VERSION-BEGIN
         return level.fuelValues().burnDuration(stack);

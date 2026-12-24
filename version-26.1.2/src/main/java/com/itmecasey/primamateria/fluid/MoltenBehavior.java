@@ -70,6 +70,7 @@ public final class MoltenBehavior {
         return false;
     }
 
+    @SuppressWarnings("deprecation") // the check vanilla lava makes
     private static boolean isFlammable(Level level, BlockPos pos, Direction face) {
         if (level.isInsideBuildHeight(pos.getY()) && !level.isLoaded(pos)) {
             return false;

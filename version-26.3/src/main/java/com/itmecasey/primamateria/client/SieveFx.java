@@ -34,6 +34,7 @@ final class SieveFx {
     }
 
     /** Fills the material class, map color and tint of a cache from the loaded block. */
+    @SuppressWarnings("deprecation") // there is no level here to ask with
     static void classify(SieveCache c, String blockId) {
         c.loadBlock = blockId;
         c.layerTexture = null;

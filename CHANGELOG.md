@@ -4,6 +4,7 @@
 
 - Sifting drops that belong to another mod are only loaded when that mod is installed.
 - Replaced calls that Minecraft and the loaders have deprecated.
+- Item tags have readable names in recipe viewers.
 
 ## 2026.12.9
 
