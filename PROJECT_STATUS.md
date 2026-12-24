@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-22
+Updated: 2026-12-24
 Summary: Prima Materia 2026.12.9 turns every machine into a real inventory for hoppers and pipes, adds the clay bucket and new mesh tiers for finds, on Barely Core 2026.12.21, in seven builds (NeoForge and Forge 26.1.2, 26.2, 26.3 and Fabric 26.3).
 Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banana 3 image generation (sprites & block textures)
 
@@ -139,3 +139,10 @@ Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banan
 - [x] Clay bucket and the hidden molten buckets seen in a client with BEI, Forge and NeoForge 26.3 (w:1)
 - [x] Tagged, on GitHub, the droplet Maven and CurseForge (w:2)
 - [x] Wiki and CurseForge description updated (w:1)
+
+## 2026.12.10 checks (4 builds)
+- [x] Load conditions on sifting drops, tag names, deprecated calls (w:2)
+- [x] Code review by an independent reviewer, findings fixed (w:1)
+- [x] Jar check and server start with the log read, on 4 builds (w:1)
+- [ ] Client start and joining a server with the log read, on 4 builds (w:2)
+- [ ] Released as 2026.12.10 (w:1)
