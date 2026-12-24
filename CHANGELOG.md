@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.10
+
+- Sifting drops that belong to another mod are only loaded when that mod is installed.
+
 ## 2026.12.9
 
 - Every machine is a real inventory: hoppers, pipes and any other mod that moves items can fill the sieve, barrels, crucible, casting tray, auto hammer and drives and take finished results out of them. A solid that is melting, a block being sifted and a barrel item at work stay where they are.

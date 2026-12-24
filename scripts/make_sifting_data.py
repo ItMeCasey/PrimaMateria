@@ -7,7 +7,6 @@ scripts change the same files at run time; nothing about drops is in Java.
 Usage: python scripts/make_sifting_data.py
 """
 import json
-import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -304,20 +303,32 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def conditions(result):
+    """Load conditions, in each loader's form, for a result that belongs to another mod."""
+    mod = result.lstrip("#").split(":")[0]
+    if result.startswith("#") or mod in ("minecraft", "primamateria"):
+        return {}
+    return {"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": mod}],
+            "forge:condition": {"type": "forge:mod_loaded", "modid": mod},
+            "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [mod]}]}
+
+
 def count_field(count):
     return count if isinstance(count, int) else list(count)
 
 
 def main():
     for sub in ("recipe/sifting", "recipe/sifting_residue", "primamateria/mesh"):
-        shutil.rmtree(DATA / sub, ignore_errors=True)
+        for old in (DATA / sub).rglob("*.json"):
+            if not old.name.startswith("compat_"):  # those are made by hand
+                old.unlink()
     n = 0
     for name, (item, drops) in SIFTING.items():
         for result, count, chance, lo, hi in drops:
             short = result.split(":")[1]
             # the number is the coarsest mesh, so a datapack's override keeps meaning the same drop
             file = f"{short}_{lo}" if lo > 1 else short
-            body = {"type": PM + "sifting", "input": item, "result": result, "chance": chance}
+            body = {**conditions(result), "type": PM + "sifting", "input": item, "result": result, "chance": chance}
             if count != 1:
                 body["count"] = count_field(count)
             if lo != 1:
