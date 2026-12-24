@@ -264,5 +264,6 @@
   "primamateria.configuration.sound.casting_tray": "Casting Tray Sounds",
   "primamateria.configuration.sound.casting_tray.tooltip": "Play casting tray cooling and pouring sounds.",
   "primamateria.configuration.sound.crucible": "Crucible Sounds",
-  "primamateria.configuration.sound.crucible.tooltip": "Play crucible sounds."
+  "primamateria.configuration.sound.crucible.tooltip": "Play crucible sounds.",
+  "tag.item.primamateria.casting_patterns": "Casting Patterns"
 }
