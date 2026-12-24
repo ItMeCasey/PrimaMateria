@@ -104,7 +104,7 @@ public final class FabricFluids implements ModFluids.Factory {
 
         @Override
         protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid other, Direction direction) {
-            return direction == Direction.DOWN && !other.is(FluidTags.WATER);
+            return direction == Direction.DOWN && !other.defaultFluidState().is(FluidTags.WATER);
         }
 
         @Override
@@ -255,7 +255,7 @@ public final class FabricFluids implements ModFluids.Factory {
 
         @Override
         protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid other, Direction direction) {
-            return state.getHeight(level, pos) >= 0.44444445F && other.is(FluidTags.WATER);
+            return state.getHeight(level, pos) >= 0.44444445F && other.defaultFluidState().is(FluidTags.WATER);
         }
     }
 

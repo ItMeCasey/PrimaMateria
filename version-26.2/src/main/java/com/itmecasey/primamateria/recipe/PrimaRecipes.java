@@ -136,7 +136,7 @@ public final class PrimaRecipes {
         long bestSize = Long.MAX_VALUE;
         for (RecipeHolder<?> holder : recipes.getRecipes()) {
             if (holder.value() instanceof CrushingRecipe r && r.input().test(stack)) {
-                long size = r.input().items().count();
+                long size = BuiltInRegistries.ITEM.listElements().filter(r.input()::acceptsItem).count();
                 if (size < bestSize) {
                     best = r;
                     bestSize = size;

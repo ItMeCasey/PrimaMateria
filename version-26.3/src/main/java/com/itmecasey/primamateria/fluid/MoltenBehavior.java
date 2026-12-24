@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -62,7 +61,7 @@ public final class MoltenBehavior {
         }
     }
 
-    private static boolean hasFlammableNeighbours(LevelReader level, BlockPos pos) {
+    private static boolean hasFlammableNeighbours(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             if (isFlammable(level, pos.relative(direction), direction.getOpposite())) {
                 return true;
@@ -71,8 +70,8 @@ public final class MoltenBehavior {
         return false;
     }
 
-    private static boolean isFlammable(LevelReader level, BlockPos pos, Direction face) {
-        if (level.isInsideBuildHeight(pos.getY()) && !level.hasChunkAt(pos)) {
+    private static boolean isFlammable(Level level, BlockPos pos, Direction face) {
+        if (level.isInsideBuildHeight(pos.getY()) && !level.isLoaded(pos)) {
             return false;
         }
         return level.getBlockState(pos).ignitedByLava();

@@ -161,7 +161,7 @@ public final class ForgeFluids implements ModFluids.Factory {
         @Override
         protected boolean canBeReplacedWith(FluidState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, Fluid other,
                                             net.minecraft.core.Direction direction) {
-            return state.getHeight(level, pos) >= 0.44444445F && other.is(net.minecraft.tags.FluidTags.WATER);
+            return state.getHeight(level, pos) >= 0.44444445F && other.defaultFluidState().is(net.minecraft.tags.FluidTags.WATER);
         }
     }
 
@@ -203,7 +203,7 @@ public final class ForgeFluids implements ModFluids.Factory {
         @Override
         protected boolean canBeReplacedWith(FluidState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, Fluid other,
                                             net.minecraft.core.Direction direction) {
-            return state.getHeight(level, pos) >= 0.44444445F && other.is(net.minecraft.tags.FluidTags.WATER);
+            return state.getHeight(level, pos) >= 0.44444445F && other.defaultFluidState().is(net.minecraft.tags.FluidTags.WATER);
         }
     }
 }
