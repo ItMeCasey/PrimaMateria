@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-24
+Updated: 2026-12-25
 Summary: Prima Materia 2026.12.9 turns every machine into a real inventory for hoppers and pipes, adds the clay bucket and new mesh tiers for finds, on Barely Core 2026.12.21, in seven builds (NeoForge and Forge 26.1.2, 26.2, 26.3 and Fabric 26.3).
 Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banana 3 image generation (sprites & block textures)
 
@@ -145,4 +145,4 @@ Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banan
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 7 builds (w:1)
 - [x] Client start and joining a server with the log read, on 7 builds (w:2)
-- [ ] Released as 2026.12.10 (w:1)
+- [x] Released as 2026.12.10 (w:1)
