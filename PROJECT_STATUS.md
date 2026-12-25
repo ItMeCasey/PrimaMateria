@@ -144,5 +144,5 @@ Spend: ElevenLabs SFX generation (sieve + workshop sound options) and Nano Banan
 - [x] Load conditions on sifting drops, tag names, deprecated calls (w:2)
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 4 builds (w:1)
-- [ ] Client start and joining a server with the log read, on 4 builds (w:2)
+- [x] Client start and joining a server with the log read, on 7 builds (w:2)
 - [ ] Released as 2026.12.10 (w:1)
